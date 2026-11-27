@@ -1,0 +1,130 @@
+/* ==========================================================
+   base.css: layout and structure shared by ALL themes.
+   Themes only change the CSS variables below (and a few
+   optional overrides), so layout stays consistent.
+   ========================================================== */
+
+:root {
+  --bg: #ffffff;
+  --fg: #111111;
+  --muted: #666666;
+  --accent: #2563eb;
+  --accent-fg: #ffffff;
+  --card: #f6f6f6;
+  --border: #e5e5e5;
+  --font-body: system-ui, sans-serif;
+  --font-head: var(--font-body);
+  --radius: 8px;
+  --max-width: 960px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  transition: background .3s, color .3s;
+}
+
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.15; margin: 0 0 .5em; }
+h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.15rem; }
+
+a { color: var(--accent); }
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.nav {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.logo { font-family: var(--font-head); font-weight: 700; text-decoration: none; color: var(--fg); font-size: 1.25rem; }
+.nav nav { display: flex; gap: 1.25rem; }
+.nav nav a { color: var(--fg); text-decoration: none; }
+.nav nav a:hover { color: var(--accent); }
+
+/* ---------- Hero ---------- */
+.hero { padding: 96px 16px 64px; }
+.eyebrow { color: var(--accent); font-weight: 600; margin: 0 0 .5rem; }
+.tagline { color: var(--muted); font-size: 1.25rem; max-width: 40ch; }
+
+/* ---------- Sections ---------- */
+.section { padding-top: 48px; padding-bottom: 48px; }
+
+.tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.tags li {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .25rem .75rem;
+  font-size: .9rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  transition: transform .2s;
+}
+.card:hover { transform: translateY(-3px); }
+.card p { color: var(--muted); }
+
+/* ---------- Buttons ---------- */
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.btn {
+  display: inline-block;
+  padding: .65rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 600;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn-primary:hover { color: var(--accent-fg); opacity: .9; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+/* ---------- Theme picker (temporary) ---------- */
+.theme-picker {
+  position: fixed; right: 16px; bottom: 16px; z-index: 100;
+  display: flex; align-items: center; gap: .5rem;
+  background: #111; color: #fff;
+  padding: .5rem .75rem; border-radius: 999px;
+  font: 600 .85rem system-ui, sans-serif;
+  box-shadow: 0 4px 16px rgba(0,0,0,.25);
+}
+.theme-picker select { font: inherit; border-radius: 6px; padding: .15rem .35rem; }
+
+@media (max-width: 560px) {
+  .nav nav { gap: .75rem; font-size: .9rem; }
+  .hero { padding-top: 64px; }
+}

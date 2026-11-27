@@ -1,0 +1,18 @@
+/* Brutalist: thick borders, hard shadows, loud color. */
+:root {
+  --bg: #fffbe6;
+  --fg: #000000;
+  --muted: #222222;
+  --accent: #ff4d00;
+  --accent-fg: #000000;
+  --card: #ffffff;
+  --border: #000000;
+  --font-body: "Space Grotesk", system-ui, sans-serif;
+  --font-head: "Space Grotesk", system-ui, sans-serif;
+  --radius: 0;
+}
+h1 { text-transform: uppercase; font-weight: 700; }
+.site-header, .site-footer { border-width: 3px; }
+.card, .btn, .tags li { border-width: 3px; box-shadow: 5px 5px 0 #000; }
+.card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #000; }
+.btn:hover { color: var(--fg); background: var(--accent); }
