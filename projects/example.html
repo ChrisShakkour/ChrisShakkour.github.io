@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Title One · Your Name</title>
+  <meta name="description" content="Project write-up template.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var d = document.documentElement; d.classList.add("js");
+      try { var t = localStorage.getItem("theme"); if (t) d.setAttribute("data-theme", t); } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell">
+      <a class="wordmark" href="../" aria-label="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="6" y="6" width="12" height="12"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/>
+          <path d="M9 2v4M12 2v4M15 2v4M9 18v4M12 18v4M15 18v4M2 9h4M2 12h4M2 15h4M18 9h4M18 12h4M18 15h4"/>
+        </svg>
+        your-name
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../#work">Work</a>
+        <a href="../#publications">Publications</a>
+        <a href="../#notes">Notes</a>
+        <a href="../#about">About</a>
+        <button class="theme-toggle" type="button" aria-label="Toggle theme">●</button>
+      </nav>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+  </header>
+
+  <main id="main" class="measure">
+    <article>
+      <header class="front" style="padding-top:48px">
+        <a class="back" href="../#work">← Selected work</a>
+        <p class="kicker" style="margin-top:20px">Project · Venue 2026</p>
+        <h1 id="title" style="font-size:var(--step-2)">Project Title One: A Descriptive Subtitle for the Write-Up</h1>
+        <dl class="article-meta">
+          <dt>Authors</dt><dd><strong>Your Name</strong>, Co-Author, Co-Author</dd>
+          <dt>Venue</dt><dd>Conference Name 2026</dd>
+          <dt>Status</dt><dd>Published</dd>
+        </dl>
+        <ul class="links">
+          <li><a href="#">paper</a></li><li><a href="#">code</a></li><li><a href="#">slides</a></li><li><a href="#">bibtex</a></li>
+        </ul>
+        <div class="abstract">
+          <p><span class="abstract-label">Abstract</span>
+            Placeholder abstract. State the problem, the gap in existing approaches, what you
+            built, and the headline result with a number. Lorem ipsum dolor sit amet,
+            consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.</p>
+        </div>
+      </header>
+
+      <section class="section" aria-labelledby="s-intro">
+        <h2 id="s-intro">Introduction</h2>
+        <aside class="sidenote"><span class="n">1</span>Sidenotes sit in the right margin on
+          wide screens and fall back to inline notes on phones and tablets.</aside>
+        <p>Placeholder paragraph introducing the problem. Lorem ipsum dolor sit amet, consectetur
+          adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam. Sed nisi.
+          Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum.</p>
+        <p>Second paragraph motivating why this matters for chip design, with an inline term like
+          <code>always_ff</code> to show inline code styling. Praesent mauris. Fusce nec tellus sed
+          augue semper porta. Mauris massa. Vestibulum lacinia arcu eget nulla.</p>
+      </section>
+
+      <section class="section" aria-labelledby="s-method">
+        <h2 id="s-method">Method</h2>
+        <p>Placeholder description of the architecture shown in the figure below.</p>
+
+        <figure class="wide" data-reveal>
+          <div class="frame">
+            <svg class="diagram" data-draw viewBox="0 0 880 300" role="img" aria-labelledby="p1-title">
+              <title id="p1-title">Hierarchical multi-agent architecture: a planner delegates to coder, verifier and debugger agents, which share an EDA tool layer.</title>
+              <defs>
+                <marker id="p1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0 0L10 5L0 10z" fill="currentColor"/>
+                </marker>
+              </defs>
+              <rect class="box s2 d-stroke" data-step="1" x="360" y="20" width="160" height="56"/>
+              <text class="d-fade" data-step="1" x="440" y="46" text-anchor="middle" font-weight="600">Planner</text>
+              <text class="mono d-fade" data-step="1" x="440" y="64" text-anchor="middle">task decomposition</text>
+
+              <path class="wire d-stroke" data-step="2" d="M440 76V110H160V136" marker-end="url(#p1-arrow)"/>
+              <path class="wire d-stroke" data-step="2" d="M440 110V136" marker-end="url(#p1-arrow)"/>
+              <path class="wire d-stroke" data-step="2" d="M440 110H720V136" marker-end="url(#p1-arrow)"/>
+              <circle class="dot d-fade" data-step="2" cx="440" cy="110" r="3"/>
+
+              <rect class="box d-stroke" data-step="3" x="80"  y="138" width="160" height="56"/>
+              <rect class="box d-stroke" data-step="3" x="360" y="138" width="160" height="56"/>
+              <rect class="box d-stroke" data-step="3" x="640" y="138" width="160" height="56"/>
+              <text class="d-fade" data-step="3" x="160" y="164" text-anchor="middle">Coder</text>
+              <text class="d-fade" data-step="3" x="440" y="164" text-anchor="middle">Verifier</text>
+              <text class="d-fade" data-step="3" x="720" y="164" text-anchor="middle">Debugger</text>
+              <text class="mono d-fade" data-step="3" x="160" y="182" text-anchor="middle">writes RTL</text>
+              <text class="mono d-fade" data-step="3" x="440" y="182" text-anchor="middle">writes SVA</text>
+              <text class="mono d-fade" data-step="3" x="720" y="182" text-anchor="middle">reads traces</text>
+
+              <path class="wire dashed d-fade" data-step="4" d="M240 166H358"/>
+              <path class="wire dashed d-fade" data-step="4" d="M520 166H638"/>
+
+              <path class="wire d-stroke" data-step="5" d="M160 194V236" marker-end="url(#p1-arrow)"/>
+              <path class="wire d-stroke" data-step="5" d="M440 194V236" marker-end="url(#p1-arrow)"/>
+              <path class="wire d-stroke" data-step="5" d="M720 194V236" marker-end="url(#p1-arrow)"/>
+
+              <rect class="box s1 d-stroke" data-step="6" x="40" y="238" width="800" height="46"/>
+              <text class="mono d-fade" data-step="6" x="440" y="265" text-anchor="middle" style="fill:var(--ink)">EDA tool layer · synthesis · simulation · formal · STA</text>
+            </svg>
+          </div>
+          <figcaption>Placeholder architecture. Solid arrows are delegation; dashed lines are
+            peer messages between agents.</figcaption>
+        </figure>
+
+        <aside class="sidenote"><span class="n">2</span>Keep one figure style everywhere:
+          1.5&thinsp;px strokes, grayscale fills, dashed for secondary flows.</aside>
+        <p>Placeholder paragraph explaining the loop, with a code listing below.</p>
+
+<pre><code>// Placeholder listing
+for (iter = 0; iter &lt; MAX_ITERS; iter++) {
+  rtl    = coder.generate(spec, feedback);
+  result = verifier.check(rtl);          // lint · sim · formal
+  if (result.pass) break;
+  feedback = debugger.explain(result);   // counterexample → hint
+}</code></pre>
+      </section>
+
+      <section class="section" aria-labelledby="s-results">
+        <h2 id="s-results">Results</h2>
+        <p>Placeholder paragraph summarising results.</p>
+        <div class="table-wrap" data-reveal>
+          <table>
+            <caption>Placeholder results on a benchmark suite. Best in bold.</caption>
+            <thead>
+              <tr><th>Method</th><th class="num">Pass@1</th><th class="num">Pass@5</th><th class="num">Iterations</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Baseline A</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">n/a</td></tr>
+              <tr><td>Baseline B</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.0</td></tr>
+              <tr class="best"><td>Ours</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="s-refs">
+        <h2 id="s-refs">References</h2>
+        <ol class="refs">
+          <li>Author, Author. “Reference Title.” <span class="venue">Venue</span>, 2025.</li>
+          <li>Author, Author. “Reference Title.” <span class="venue">Venue</span>, 2024.</li>
+        </ol>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <span>© <span id="year">2026</span> Your Name</span>
+      <a href="../">← Home</a>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
+  <script src="../assets/js/main.js" defer></script>
+  <script src="../assets/js/diagrams.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+/* ==========================================================================
+   site.css: "Paper" design system
+   Black & white, typeset like a technical paper. Diagrams are first-class.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  --paper:  #fcfcfa;
+  --ink:    #111111;
+  --ink-2:  #3d3d3d;
+  --ink-3:  #6b6b6b;
+  --rule:   #d6d6d0;
+  --fill-1: #efefea;
+  --fill-2: #dadad3;
+  --grid:   rgba(0, 0, 0, .075);
+
+  --serif: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+  --mono:  "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --measure: 680px;     /* reading column */
+  --wide:    1040px;    /* figures & header */
+  --gutter:  16px;
+
+  --step--1: clamp(.84rem, .8rem + .15vw, .9rem);
+  --step-0:  clamp(1.05rem, 1rem + .25vw, 1.18rem);
+  --step-1:  clamp(1.25rem, 1.15rem + .5vw, 1.5rem);
+  --step-2:  clamp(1.6rem, 1.4rem + 1vw, 2.1rem);
+  --step-3:  clamp(2.4rem, 1.9rem + 2.6vw, 3.9rem);
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --fast: 160ms;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:  #121212;
+    --ink:    #ecece7;
+    --ink-2:  #c2c2bc;
+    --ink-3:  #8f8f8a;
+    --rule:   #34342f;
+    --fill-1: #1d1d1b;
+    --fill-2: #2c2c29;
+    --grid:   rgba(255, 255, 255, .06);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:  #121212;
+  --ink:    #ecece7;
+  --ink-2:  #c2c2bc;
+  --ink-3:  #8f8f8a;
+  --rule:   #34342f;
+  --fill-1: #1d1d1b;
+  --fill-2: #2c2c29;
+  --grid:   rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--step-0);
+  line-height: 1.62;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  counter-reset: section figure table;
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0 0 1em; text-wrap: pretty; }
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+  text-decoration-color: var(--ink-3);
+  transition: text-decoration-color var(--fast) var(--ease);
+}
+a:hover { text-decoration-color: var(--ink); }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+
+::selection { background: var(--ink); color: var(--paper); }
+
+.mono { font-family: var(--mono); }
+.muted { color: var(--ink-3); }
+.smallcaps { font-variant: all-small-caps; letter-spacing: .06em; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 8px;
+  background: var(--ink); color: var(--paper); padding: 8px 12px; z-index: 50;
+}
+.skip-link:focus { left: 8px; }
+
+/* ---------- 3. Layout ---------- */
+.measure { max-width: calc(var(--measure) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.shell   { max-width: calc(var(--wide) + 2 * var(--gutter));    margin: 0 auto; padding: 0 var(--gutter); }
+
+/* Breaks out of the reading column, centred on the page */
+.wide {
+  width: min(var(--wide), calc(100vw - 2 * var(--gutter)));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ---------- 4. Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.site-header .shell {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; min-height: 60px; flex-wrap: wrap;
+}
+.wordmark {
+  font-family: var(--mono); font-size: .9rem; font-weight: 500;
+  text-decoration: none; letter-spacing: .02em;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.wordmark svg { width: 22px; height: 22px; }
+
+.site-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.site-nav a {
+  font-family: var(--mono); font-size: .8rem; text-decoration: none;
+  padding: 10px 10px; color: var(--ink-2); border-radius: 2px;
+  transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.site-nav a:hover { color: var(--ink); background: var(--fill-1); }
+.site-nav a[aria-current="true"] { color: var(--ink); box-shadow: inset 0 -1px 0 var(--ink); }
+
+.theme-toggle {
+  font: inherit; font-family: var(--mono); font-size: .8rem;
+  min-width: 44px; min-height: 40px; margin-left: 6px;
+  background: transparent; color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 2px; cursor: pointer;
+  transition: border-color var(--fast) var(--ease);
+}
+.theme-toggle:hover { border-color: var(--ink); }
+
+/* Reading progress (project pages) */
+.progress {
+  position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%;
+  background: var(--ink); transform-origin: 0 50%; transform: scaleX(0);
+}
+
+/* ---------- 5. Title block (paper front matter) ---------- */
+.front { padding: clamp(56px, 10vw, 112px) 0 32px; }
+.kicker {
+  font-family: var(--mono); font-size: .78rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink-3); margin: 0 0 20px;
+}
+.front h1 { font-size: var(--step-3); letter-spacing: -.015em; }
+.front .subtitle { font-size: var(--step-1); font-style: italic; color: var(--ink-2); margin: 14px 0 0; }
+.affil { font-family: var(--mono); font-size: .82rem; color: var(--ink-3); margin: 18px 0 0; }
+
+.abstract {
+  margin: 40px 0 0; padding: 20px 0 4px;
+  border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule);
+}
+.abstract-label {
+  font-variant: all-small-caps; letter-spacing: .08em; font-weight: 600;
+  margin-right: .5em;
+}
+.abstract p { font-size: calc(var(--step-0) * .96); }
+
+.links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+.links a { font-family: var(--mono); font-size: .8rem; display: inline-block; padding: 8px 0; }
+.links a::before { content: "["; color: var(--ink-3); }
+.links a::after  { content: "]"; color: var(--ink-3); }
+
+/* ---------- 6. Numbered sections ---------- */
+.section { padding: 56px 0 8px; }
+.section > h2 {
+  counter-increment: section;
+  font-size: var(--step-2);
+  display: flex; align-items: baseline; gap: 18px;
+  padding-bottom: 10px; margin-bottom: 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.section > h2::before {
+  content: counter(section);
+  font-family: var(--mono); font-size: .9rem; font-weight: 400; color: var(--ink-3);
+  min-width: 1.2em;
+}
+.section h3 { font-size: var(--step-1); margin: 28px 0 10px; }
+
+/* ---------- 7. Figures ---------- */
+figure { margin: 40px 0; }
+figure .frame {
+  border: 1px solid var(--rule);
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--grid) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  padding: clamp(12px, 3vw, 28px);
+  overflow-x: auto;
+}
+figure .frame svg { display: block; width: 100%; height: auto; min-width: 620px; }
+figure.compact .frame svg { min-width: 0; }
+
+figcaption {
+  counter-increment: figure;
+  font-size: var(--step--1); color: var(--ink-2); line-height: 1.5;
+  margin-top: 12px; max-width: var(--measure);
+}
+figcaption::before { content: "Figure " counter(figure) ". "; font-weight: 600; color: var(--ink); }
+.wide figcaption { margin-left: auto; margin-right: auto; }
+
+/* SVG diagram vocabulary: one consistent style for every figure */
+.diagram { color: var(--ink); overflow: visible; }
+.diagram .box    { fill: var(--paper); stroke: currentColor; stroke-width: 1.5; }
+.diagram .box.s1 { fill: var(--fill-1); }
+.diagram .box.s2 { fill: var(--fill-2); }
+.diagram .wire   { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.diagram .wire.dashed { stroke-dasharray: 5 4; }
+.diagram .dot    { fill: currentColor; }
+.diagram text    { fill: currentColor; font-family: var(--serif); font-size: 15px; }
+.diagram text.mono { font-family: var(--mono); font-size: 11px; fill: var(--ink-3); }
+.diagram text.lbl  { font-size: 14px; }
+.diagram .pulse  { fill: var(--ink); stroke: var(--paper); stroke-width: 2; opacity: 0; }
+
+/* ---------- 8. Selected work ---------- */
+.work { list-style: none; margin: 0; padding: 0; }
+.work-item {
+  display: grid; grid-template-columns: 168px 1fr; gap: 24px;
+  padding: 24px 0; border-bottom: 1px solid var(--rule);
+}
+.work-item:first-child { padding-top: 4px; }
+.thumb {
+  border: 1px solid var(--rule); aspect-ratio: 16 / 10;
+  background-image: radial-gradient(var(--grid) 1px, transparent 1.2px);
+  background-size: 10px 10px;
+  display: grid; place-items: center;
+  transition: border-color var(--fast) var(--ease);
+}
+.work-item:hover .thumb { border-color: var(--ink); }
+.thumb svg { width: 88%; height: auto; }
+.work-item h3 { font-size: var(--step-1); margin: 0 0 4px; }
+.work-item h3 a { text-decoration: none; }
+.work-item h3 a:hover { text-decoration: underline; }
+.meta { font-family: var(--mono); font-size: .78rem; color: var(--ink-3); margin: 0 0 8px; }
+.work-item p { margin: 0; color: var(--ink-2); }
+.work-item .links { margin-top: 8px; }
+
+/* ---------- 9. References ---------- */
+.refs { list-style: none; counter-reset: ref; margin: 0; padding: 0; }
+.refs > li {
+  counter-increment: ref; position: relative;
+  padding: 0 0 18px 3em; font-size: calc(var(--step-0) * .95);
+}
+.refs > li::before {
+  content: "[" counter(ref) "]";
+  position: absolute; left: 0; font-family: var(--mono); font-size: .82rem; color: var(--ink-3); top: .2em;
+}
+.refs .venue { font-style: italic; }
+.refs .links { margin-top: 2px; }
+
+/* ---------- 10. Knowledge graph preview ---------- */
+.kb-graph .node circle { fill: var(--paper); stroke: currentColor; stroke-width: 1.5; transition: fill var(--fast) var(--ease); }
+.kb-graph .node text   { font-family: var(--mono); font-size: 10.5px; fill: var(--ink-3); transition: fill var(--fast) var(--ease); }
+.kb-graph .edge        { stroke: var(--ink-3); stroke-width: 1; opacity: .55; transition: opacity var(--fast) var(--ease), stroke var(--fast) var(--ease); }
+.kb-graph.is-hovering .edge { opacity: .12; }
+.kb-graph.is-hovering .node:not(.hl) text { fill: var(--rule); }
+.kb-graph .edge.hl { opacity: 1; stroke: var(--ink); stroke-width: 1.5; }
+.kb-graph .node.hl circle { fill: var(--ink); }
+.kb-graph .node.hl text   { fill: var(--ink); }
+.kb-graph .node { cursor: default; }
+
+/* ---------- 11. Article (project pages) ---------- */
+.article-meta {
+  display: grid; grid-template-columns: max-content 1fr; gap: 4px 20px;
+  font-family: var(--mono); font-size: .8rem; color: var(--ink-3); margin: 24px 0 0;
+}
+.article-meta dt { color: var(--ink-3); }
+.article-meta dd { margin: 0; color: var(--ink); }
+
+.sidenote {
+  font-size: var(--step--1); color: var(--ink-2); line-height: 1.5;
+  border-left: 1px solid var(--ink); padding: 2px 0 2px 14px; margin: 0 0 1em;
+}
+.sidenote .n { font-family: var(--mono); font-size: .75rem; color: var(--ink-3); margin-right: 6px; }
+@media (min-width: 1240px) {
+  .sidenote {
+    float: right; clear: right; width: 220px; margin: 4px -264px 16px 0;
+    border-left: 0; border-top: 1px solid var(--ink); padding: 8px 0 0;
+  }
+}
+
+pre, code { font-family: var(--mono); font-size: .86em; }
+pre {
+  background: var(--fill-1); border-left: 2px solid var(--ink);
+  padding: 16px 18px; overflow-x: auto; line-height: 1.55; margin: 24px 0;
+}
+:not(pre) > code { background: var(--fill-1); padding: .08em .32em; border-radius: 2px; }
+
+/* booktabs-style table */
+.table-wrap { overflow-x: auto; margin: 32px 0; }
+table { border-collapse: collapse; width: 100%; font-size: calc(var(--step-0) * .92); font-variant-numeric: tabular-nums; }
+caption {
+  counter-increment: table; caption-side: top; text-align: left;
+  font-size: var(--step--1); color: var(--ink-2); padding-bottom: 10px;
+}
+caption::before { content: "Table " counter(table) ". "; font-weight: 600; color: var(--ink); }
+thead tr { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+tbody tr:last-child { border-bottom: 2px solid var(--ink); }
+th, td { padding: 8px 12px; text-align: left; white-space: nowrap; }
+th { font-weight: 600; }
+td.num, th.num { text-align: right; }
+tr.best td { font-weight: 600; }
+
+.back { font-family: var(--mono); font-size: .8rem; display: inline-block; padding: 10px 0; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+
+/* ---------- 12. Footer ---------- */
+.site-footer {
+  margin-top: 96px; border-top: 1px solid var(--rule);
+  padding: 28px 0 48px; font-family: var(--mono); font-size: .75rem; color: var(--ink-3);
+}
+.site-footer .shell { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- 13. Motion (progressive enhancement) ---------- */
+/* Only hidden when JS is running AND motion is allowed, so content never disappears. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0; translate: 0 14px;
+    transition: opacity 700ms var(--ease), translate 700ms var(--ease);
+  }
+  .js [data-reveal].is-visible { opacity: 1; translate: 0 0; }
+}
+
+/* ---------- 14. Responsive ---------- */
+@media (max-width: 640px) {
+  .work-item { grid-template-columns: 1fr; gap: 14px; }
+  .thumb { max-width: 260px; }
+  .site-nav { flex-wrap: nowrap; gap: 0; margin: 0 -6px; max-width: calc(100% + 12px); overflow-x: auto; }
+  .site-nav a { padding: 10px 6px; font-size: .74rem; white-space: nowrap; }
+  .theme-toggle { margin-left: 4px; flex: none; }
+  .section > h2 { gap: 12px; }
+}
+
+/* ---------- 15. Print: it's a paper, so print it like one ---------- */
+@media print {
+  .site-header, .theme-toggle, .site-footer, .skip-link { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .wide { width: 100%; margin-left: 0; transform: none; }
+  figure .frame { background-image: none; }
+  a { text-decoration: none; }
+}
