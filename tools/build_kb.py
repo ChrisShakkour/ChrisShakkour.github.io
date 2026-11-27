@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Build the website knowledge base from an Obsidian vault.
+
+Only notes whose frontmatter says `publish: true` are included. Links pointing at
+unpublished notes become plain text, so private notes never appear in the graph
+and their contents never leave your machine.
+
+Usage:
+    python tools/build_kb.py <vault_dir> [--out kb/data.js]
+
+Supports: [[Note]], [[Note|alias]], [[Note#Heading]], ![[Note]] embeds (as links),
+aliases: in frontmatter, tags (frontmatter + inline #tags), ==highlights==, %%comments%%.
+"""
+import argparse
+import datetime
+import json
+import re
+import sys
+from pathlib import Path
+from urllib.parse import quote
+
+SKIP_DIRS = {".obsidian", ".trash", ".git", "node_modules"}
+FM_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
+LINK_RE = re.compile(r"(!?)\[\[([^\[\]\n]+?)\]\]")
+COMMENT_RE = re.compile(r"%%.*?%%", re.S)
+HILITE_RE = re.compile(r"==(?=\S)(.+?)(?<=\S)==")
+CODE_RE = re.compile(r"(```.*?```|~~~.*?~~~|`[^`\n]*`)", re.S)
+TAG_RE = re.compile(r"(?<![\w/#&])#([A-Za-z][\w/-]*)")
+FILE_EMBED_RE = re.compile(r"\.(png|jpe?g|gif|svg|webp|bmp|pdf|mp4|webm|mp3|wav|canvas|excalidraw)$", re.I)
+
+
+def parse_frontmatter(text):
+    """Minimal YAML subset: `key: value`, `key: [a, b]`, and `key:` followed by `- item` lines."""
+    m = FM_RE.match(text)
+    if not m:
+        return {}, text
+    meta, key = {}, None
+    for line in m.group(1).splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        item = re.match(r"\s*-\s+(.*)", line)
+        if item and key is not None:
+            if not isinstance(meta.get(key), list):
+                meta[key] = []
+            meta[key].append(item.group(1).strip().strip("'\""))
+            continue
+        kv = re.match(r"([A-Za-z0-9_-]+)\s*:\s*(.*)", line)
+        if kv:
+            key, val = kv.group(1).lower(), kv.group(2).strip()
+            if val.startswith("[") and val.endswith("]"):
+                meta[key] = [v.strip().strip("'\"") for v in val[1:-1].split(",") if v.strip()]
+            elif val == "":
+                meta[key] = []
+            else:
+                meta[key] = val.strip("'\"")
+    return meta, text[m.end():]
+
+
+def truthy(v):
+    return str(v).strip().lower() in {"true", "yes", "1"}
+
+
+def as_list(v):
+    if isinstance(v, list):
+        return v
+    return [v] if v else []
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("vault", help="path to the Obsidian vault folder")
+    ap.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "kb" / "data.js"))
+    args = ap.parse_args()
+
+    vault = Path(args.vault).expanduser().resolve()
+    if not vault.is_dir():
+        sys.exit(f"Not a directory: {vault}")
+
+    # 1. Collect published notes
+    notes, private = {}, 0
+    for p in sorted(vault.rglob("*.md")):
+        if any(part in SKIP_DIRS for part in p.relative_to(vault).parts):
+            continue
+        meta, body = parse_frontmatter(p.read_text(encoding="utf-8", errors="replace"))
+        if not truthy(meta.get("publish", "")):
+            private += 1
+            continue
+        nid = p.stem
+        if nid in notes:
+            print(f"warning: duplicate note name '{nid}' ({p}); keeping the first", file=sys.stderr)
+            continue
+        notes[nid] = {"meta": meta, "body": body}
+
+    # 2. Link resolution table (case-insensitive names + aliases), published notes only
+    resolve = {}
+    for nid, n in notes.items():
+        resolve.setdefault(nid.lower(), nid)
+        for a in as_list(n["meta"].get("aliases") or n["meta"].get("alias")):
+            resolve.setdefault(str(a).lower(), nid)
+
+    # 3. Rewrite bodies, collect links + tags
+    links, nodes, out_notes = set(), [], {}
+    stats = {"dropped": 0, "files": 0}
+
+    for nid, n in notes.items():
+        tags = {str(t).lstrip("#") for t in as_list(n["meta"].get("tags"))}
+
+        def render_link(m):
+            embed, inner = m.group(1), m.group(2)
+            target, _, alias = inner.partition("|")
+            name, _, heading = target.partition("#")
+            name = name.strip().split("/")[-1]
+            if name.lower().endswith(".md"):
+                name = name[:-3]
+            heading = heading.lstrip("^").strip()
+            label = (alias.strip() or (f"{name} › {heading}" if name and heading else name or heading))
+            if embed and FILE_EMBED_RE.search(name):
+                stats["files"] += 1
+                return "*(embedded file not published)*"
+            tid = resolve.get(name.lower()) if name else nid
+            if tid is None:
+                stats["dropped"] += 1
+                return label  # unpublished or missing: plain text, no node, no edge
+            if tid != nid:
+                links.add((nid, tid))
+            return f"[{label}](#n={quote(tid, safe='')})"
+
+        body = COMMENT_RE.sub("", n["body"])
+        parts = CODE_RE.split(body)  # odd indices are code: leave untouched
+        for i in range(0, len(parts), 2):
+            seg = parts[i]
+            tags.update(TAG_RE.findall(seg))
+            seg = LINK_RE.sub(render_link, seg)
+            seg = HILITE_RE.sub(r"<mark>\1</mark>", seg)
+            parts[i] = seg
+
+        out_notes[nid] = "".join(parts).strip() + "\n"
+        nodes.append({"id": nid, "title": str(n["meta"].get("title") or nid), "tags": sorted(t for t in tags if t)})
+
+    data = {
+        "generated": datetime.date.today().isoformat(),
+        "nodes": nodes,
+        "links": [{"source": a, "target": b} for a, b in sorted(links)],
+        "notes": out_notes,
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        "// Generated by tools/build_kb.py. Do not edit by hand.\n"
+        "window.KB = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
+    print(f"published {len(nodes)} notes, {len(links)} links -> {out}")
+    print(f"skipped {private} unpublished notes; {stats['dropped']} links to them became plain text"
+          + (f"; {stats['files']} file embeds omitted" if stats["files"] else ""))
+
+
+if __name__ == "__main__":
+    main()

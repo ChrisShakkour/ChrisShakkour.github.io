@@ -52,7 +52,32 @@ Then visit http://localhost:8000. Opening `index.html` directly also works.
 git add . && git commit -m "Update site" && git push
 ```
 
+## Knowledge base (Obsidian-style graph)
+
+`/kb` is a graph view of an Obsidian vault: physics layout, drag nodes, scroll to zoom,
+hover to highlight neighbours, click to open a note (with backlinks and a local graph),
+search (`Ctrl+K`, also matches `#tags`), and a **Forces** panel like Obsidian's.
+The homepage shows a live preview of the same graph.
+
+Publish notes from a vault:
+
+1. In Obsidian, add `publish: true` to the frontmatter of each note you want public.
+2. Build:
+   ```
+   python tools/build_kb.py "C:/path/to/your/vault"
+   ```
+3. Commit and push `kb/data.js`.
+
+Privacy: only `publish: true` notes are included. Links to unpublished notes become
+plain text, so they create no node or edge, and their contents never leave your machine.
+Note that the repo is public: anything in `kb/data.js` is readable on GitHub.
+
+`tools/sample-vault/` holds the placeholder notes currently shown.
+
+Files: `kb/index.html` (page), `kb/data.js` (generated), `assets/js/kb-graph.js`
+(graph engine), `assets/js/kb.js` (note pane, search, routing), `tools/build_kb.py`.
+
 ## To do
 
 - Replace placeholders (name, abstract, projects, publications, links).
-- `kb/` is linked from the Knowledge Base section; set up Quartz there (see plan).
+- Publish real notes from a vault and delete `tools/sample-vault/`.

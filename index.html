@@ -213,14 +213,14 @@
       <!-- ============ 3 · Notes / knowledge base ============ -->
       <section id="notes" class="section" aria-labelledby="notes-h">
         <h2 id="notes-h">Knowledge Base</h2>
-        <p>Placeholder: a public, linked notebook of topics you study. Each node is a note;
-          edges are links between notes. Hover a topic to see its neighbours.</p>
-        <figure class="wide compact" data-reveal>
-          <div class="frame" id="kb-graph">
-            <p class="muted mono" style="margin:0">Graph preview requires JavaScript.</p>
+        <p>Placeholder: a public, linked notebook of topics you study, published from an
+          Obsidian vault. Each node is a note; each edge is a link between notes.</p>
+        <figure class="wide" data-reveal>
+          <div class="frame kb-preview" id="kb-graph">
+            <p class="muted mono kb-fallback">Graph preview requires JavaScript. <a href="kb/">Open the notes →</a></p>
           </div>
-          <figcaption>Preview of the knowledge-base graph. The full, searchable version will live at
-            <a href="kb/">/kb</a>.</figcaption>
+          <figcaption>Live graph of the knowledge base: hover to highlight a note's neighbours,
+            drag nodes, click to open. Full graph with search and settings at <a href="kb/">/kb</a>.</figcaption>
         </figure>
       </section>
 
@@ -256,6 +256,9 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" defer></script>
+  <script src="kb/data.js" defer></script>
+  <script src="assets/js/kb-graph.js" defer></script>
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/diagrams.js" defer></script>
 </body>
