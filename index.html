@@ -7,18 +7,14 @@
   <meta name="description" content="Research and projects in agentic AI for chip design.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Set theme + js flag before paint (no flash) -->
-  <script>
-    (function () {
-      var d = document.documentElement; d.classList.add("js");
-      try { var t = localStorage.getItem("theme"); if (t) d.setAttribute("data-theme", t); } catch (e) {}
-    })();
-  </script>
+  <!-- Style + theme + js flag, set before paint (no flash) -->
+  <script src="assets/js/boot.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,6 +34,7 @@
         <a href="#notes">Notes</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
+        <select class="style-select" aria-label="Visual style" title="Visual style" hidden></select>
         <button class="theme-toggle" type="button" aria-label="Toggle theme">●</button>
       </nav>
     </div>
@@ -51,6 +48,43 @@
         <h1 id="title">Your Name</h1>
         <p class="subtitle">A one-line statement of the problem you work on goes here.</p>
         <p class="affil">Affiliation · Department · City</p>
+
+        <!-- Blueprint style: drawing title block -->
+        <dl class="titleblock" aria-hidden="true">
+          <div><dt>Drawing</dt><dd>Research overview</dd></div>
+          <div><dt>Doc no.</dt><dd>YN-0001</dd></div>
+          <div><dt>Rev</dt><dd>A</dd></div>
+          <div><dt>Sheet</dt><dd>1 of 1</dd></div>
+        </dl>
+
+        <!-- Silicon style: the site as a chip floorplan; each block is a section -->
+        <svg class="floorplan" viewBox="0 0 680 300" role="img" aria-label="Site map drawn as a chip floorplan">
+          <defs>
+            <pattern id="fp-pad-h" width="24" height="10" patternUnits="userSpaceOnUse"><rect x="9" y="2" width="6" height="6"/></pattern>
+            <pattern id="fp-pad-v" width="10" height="24" patternUnits="userSpaceOnUse"><rect x="2" y="9" width="6" height="6"/></pattern>
+          </defs>
+          <rect class="fp-die" x="2" y="2" width="676" height="296"/>
+          <rect class="fp-pads" x="24" y="8" width="632" height="10" fill="url(#fp-pad-h)"/>
+          <rect class="fp-pads" x="24" y="282" width="632" height="10" fill="url(#fp-pad-h)"/>
+          <rect class="fp-pads" x="8" y="24" width="10" height="252" fill="url(#fp-pad-v)"/>
+          <rect class="fp-pads" x="662" y="24" width="10" height="252" fill="url(#fp-pad-v)"/>
+          <rect class="fp-core" x="28" y="28" width="624" height="244"/>
+
+          <path class="fp-route" d="M120 158V168H478M378 158V168M123 178V168M338 178V168M278 103H298M198 215H218"/>
+          <path class="fp-signal" d="M120 158V168H478"/>
+          <path class="fp-signal s2" d="M338 178V168H478"/>
+
+          <a href="#work"><rect class="fp-block" x="48" y="48" width="230" height="110"/>
+            <text x="62" y="76">Work</text><text class="mono" x="62" y="94">U1 · selected projects</text></a>
+          <a href="#publications"><rect class="fp-block" x="298" y="48" width="160" height="110"/>
+            <text x="312" y="76">Publications</text><text class="mono" x="312" y="94">U2 · papers</text></a>
+          <a href="#notes"><rect class="fp-block fp-macro" x="478" y="48" width="154" height="204"/>
+            <text x="492" y="76">Knowledge</text><text x="492" y="96">base</text><text class="mono" x="492" y="114">U3 · graph macro</text></a>
+          <a href="#about"><rect class="fp-block" x="48" y="178" width="150" height="74"/>
+            <text x="62" y="206">About</text><text class="mono" x="62" y="224">U4</text></a>
+          <a href="#contact"><rect class="fp-block" x="218" y="178" width="240" height="74"/>
+            <text x="232" y="206">Contact</text><text class="mono" x="232" y="224">U5 · I/O</text></a>
+        </svg>
 
         <div class="abstract">
           <p><span class="abstract-label">Abstract</span>
@@ -90,8 +124,8 @@
 
             <!-- 2 · Agent -->
             <path class="wire d-stroke" data-step="2" d="M150 150H228" marker-end="url(#f1-arrow)"/>
-            <rect class="box d-stroke" data-step="2" x="230" y="95" width="180" height="110"/>
-            <rect class="box s1 d-stroke" data-step="2" x="236" y="101" width="168" height="98"/>
+            <rect class="box role-a d-stroke" data-step="2" x="230" y="95" width="180" height="110"/>
+            <rect class="box s1 role-a d-stroke" data-step="2" x="236" y="101" width="168" height="98"/>
             <text class="d-fade" data-step="2" x="320" y="145" text-anchor="middle" font-weight="600">LLM Agent</text>
             <text class="mono d-fade" data-step="2" x="320" y="168" text-anchor="middle">plan · act · reflect</text>
 
@@ -103,9 +137,9 @@
             <circle class="dot d-fade" data-step="3" cx="455" cy="150" r="3"/>
 
             <!-- 4 · Tools -->
-            <rect class="box d-stroke" data-step="4" x="500" y="40"  width="160" height="50"/>
-            <rect class="box d-stroke" data-step="4" x="500" y="125" width="160" height="50"/>
-            <rect class="box d-stroke" data-step="4" x="500" y="210" width="160" height="50"/>
+            <rect class="box role-b d-stroke" data-step="4" x="500" y="40"  width="160" height="50"/>
+            <rect class="box role-c d-stroke" data-step="4" x="500" y="125" width="160" height="50"/>
+            <rect class="box role-c d-stroke" data-step="4" x="500" y="210" width="160" height="50"/>
             <text class="lbl d-fade" data-step="4" x="580" y="70"  text-anchor="middle">RTL generation</text>
             <text class="lbl d-fade" data-step="4" x="580" y="155" text-anchor="middle">Lint &amp; simulation</text>
             <text class="lbl d-fade" data-step="4" x="580" y="240" text-anchor="middle">Formal verification</text>
@@ -118,11 +152,11 @@
 
             <!-- 6 · Output + feedback -->
             <path class="wire d-stroke" data-step="6" d="M700 150H748" marker-end="url(#f1-arrow)"/>
-            <rect class="box s2 d-stroke" data-step="6" x="750" y="120" width="110" height="60"/>
+            <rect class="box s2 role-c d-stroke" data-step="6" x="750" y="120" width="110" height="60"/>
             <text class="d-fade" data-step="6" x="805" y="148" text-anchor="middle">Verified RTL</text>
             <text class="mono d-fade" data-step="6" x="805" y="166" text-anchor="middle">+ PPA report</text>
 
-            <path id="f1-feedback" class="wire dashed d-fade" data-step="7" d="M700 235V290H320V207" marker-end="url(#f1-arrow)"/>
+            <path id="f1-feedback" class="wire dashed role-d d-fade" data-step="7" d="M700 235V290H320V207" marker-end="url(#f1-arrow)"/>
             <text class="mono d-fade" data-step="7" x="510" y="282" text-anchor="middle">feedback: errors · counterexamples · coverage</text>
 
             <circle class="pulse" data-along="#f1-feedback" data-loops="3" r="5" cx="700" cy="235"/>

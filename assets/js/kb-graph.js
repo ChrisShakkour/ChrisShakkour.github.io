@@ -22,7 +22,8 @@
     return {
       ink: v("--ink", "#111"), ink2: v("--ink-2", "#444"), ink3: v("--ink-3", "#777"),
       rule: v("--rule", "#ddd"), paper: v("--paper", "#fff"),
-      font: v("--mono", "monospace")
+      accent: v("--accent", "#111"), node: v("--graph-node", "") || v("--ink-2", "#444"),
+      font: v("--ui", "monospace")
     };
   }
 
@@ -169,7 +170,7 @@
         if (focus) alpha = on ? 0.5 + 0.5 * dim : 0.5 * (1 - 0.85 * dim);
         else if (searching) alpha = matches.has(a.id) && matches.has(b.id) ? 0.6 : 0.08;
         ctx.globalAlpha = alpha;
-        ctx.strokeStyle = on ? C.ink : C.ink3;
+        ctx.strokeStyle = on ? C.accent : C.ink3;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -183,13 +184,13 @@
         if (focus && !lit(n.id)) alpha = 1 - 0.8 * dim;
         else if (searching && !matches.has(n.id)) alpha = 0.18;
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = (focus && lit(n.id) && dim > 0.5) || n.id === current ? C.ink : C.ink2;
+        ctx.fillStyle = (focus && lit(n.id) && dim > 0.5) || n.id === current ? C.accent : C.node;
         ctx.beginPath();
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fill();
         if (n.id === current || (searching && matches.has(n.id))) {
           ctx.globalAlpha = 1;
-          ctx.strokeStyle = C.ink;
+          ctx.strokeStyle = C.accent;
           ctx.lineWidth = 1.5 / sk;
           ctx.beginPath();
           ctx.arc(n.x, n.y, r + 3.5 / sk, 0, Math.PI * 2);
@@ -295,7 +296,8 @@
     /* ---------- Theme + resize observers ---------- */
     const recolor = () => { C = readColors(); requestDraw(); };
     const mo = new MutationObserver(recolor);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-style"] });
+    if (document.fonts) document.fonts.addEventListener("loadingdone", recolor);
     const mq = matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener("change", recolor);
     const ro = new ResizeObserver(resize);
@@ -351,6 +353,7 @@
       destroy() {
         sim.stop(); ro.disconnect(); mo.disconnect();
         mq.removeEventListener("change", recolor);
+        if (document.fonts) document.fonts.removeEventListener("loadingdone", recolor);
         cancelAnimationFrame(raf);
         canvas.remove();
       }

@@ -11,7 +11,9 @@ element and are drawn in with anime.js as they scroll into view.
 index.html               home: front matter, Figure 1, work, publications, KB, about, contact
 projects/example.html    template for a paper-style project write-up (copy per project)
 assets/css/site.css      the whole design system (tokens, layout, figures, tables, print)
-assets/js/main.js        theme toggle, scroll reveals, nav highlighting, reading progress
+assets/css/styles.css    alternative visual styles (Blueprint, Silicon, Distill)
+assets/js/boot.js        sets style + light/dark before first paint, loads style fonts
+assets/js/main.js        style switcher, theme toggle, scroll reveals, nav highlighting, reading progress
 assets/js/diagrams.js    anime.js diagram choreography + knowledge-graph preview
 assets/favicon.svg       chip icon
 .nojekyll                serve files as-is (no Jekyll build)
@@ -37,6 +39,23 @@ Colors come from CSS variables, so every diagram works in light and dark mode
 automatically. Figures and tables are numbered automatically.
 
 Motion respects `prefers-reduced-motion`, and every figure renders complete without JavaScript.
+
+## Visual styles
+
+The header has a style switcher. The choice is remembered per browser, and
+`?style=<name>` previews or shares one (e.g. `https://chrisshakkour.github.io/?style=silicon`).
+
+| Style | Feel |
+|---|---|
+| `paper` (default) | black & white technical paper |
+| `blueprint` | engineering drawing: Plex type, line grid, title block, accent wiring |
+| `silicon` | die shot, dark-first: copper/gold metal layers, homepage floorplan |
+| `distill` | research article: Inter UI, colour encodes agent roles |
+
+Diagram boxes can carry `role-a` (agent/planner), `role-b` (generation), `role-c`
+(verification) or `role-d` (debug/feedback). Paper ignores them; Distill colours them.
+To settle on one style: set it as the default in `boot.js`, or delete the others
+from `styles.css` and the list in `boot.js`, and remove the `<select class="style-select">`.
 
 ## Preview locally
 

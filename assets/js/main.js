@@ -8,6 +8,7 @@
   function currentTheme() {
     const set = root.getAttribute("data-theme");
     if (set) return set;
+    if (window.SiteStyle && SiteStyle.darkByDefault()) return "dark";
     return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   function label() {
@@ -25,6 +26,15 @@
       try { localStorage.setItem("theme", next); } catch (e) {}
       label();
     });
+  }
+
+  /* ---------- Style switcher (Paper / Blueprint / Silicon / Distill) ---------- */
+  const pick = document.querySelector(".style-select");
+  if (pick && window.SiteStyle) {
+    SiteStyle.list.forEach(function (x) { pick.add(new Option(x[1], x[0])); });
+    pick.value = SiteStyle.current();
+    pick.hidden = false;
+    pick.addEventListener("change", function () { SiteStyle.set(pick.value); label(); });
   }
 
   /* ---------- Scroll reveals ---------- */

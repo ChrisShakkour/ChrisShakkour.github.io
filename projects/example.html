@@ -6,16 +6,13 @@
   <title>Project Title One · Your Name</title>
   <meta name="description" content="Project write-up template.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    (function () {
-      var d = document.documentElement; d.classList.add("js");
-      try { var t = localStorage.getItem("theme"); if (t) d.setAttribute("data-theme", t); } catch (e) {}
-    })();
-  </script>
+  <!-- Style + theme + js flag, set before paint (no flash) -->
+  <script src="../assets/js/boot.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,6 +31,7 @@
         <a href="../#publications">Publications</a>
         <a href="../#notes">Notes</a>
         <a href="../#about">About</a>
+        <select class="style-select" aria-label="Visual style" title="Visual style" hidden></select>
         <button class="theme-toggle" type="button" aria-label="Toggle theme">●</button>
       </nav>
     </div>
@@ -87,7 +85,7 @@
                   <path d="M0 0L10 5L0 10z" fill="currentColor"/>
                 </marker>
               </defs>
-              <rect class="box s2 d-stroke" data-step="1" x="360" y="20" width="160" height="56"/>
+              <rect class="box s2 role-a d-stroke" data-step="1" x="360" y="20" width="160" height="56"/>
               <text class="d-fade" data-step="1" x="440" y="46" text-anchor="middle" font-weight="600">Planner</text>
               <text class="mono d-fade" data-step="1" x="440" y="64" text-anchor="middle">task decomposition</text>
 
@@ -96,9 +94,9 @@
               <path class="wire d-stroke" data-step="2" d="M440 110H720V136" marker-end="url(#p1-arrow)"/>
               <circle class="dot d-fade" data-step="2" cx="440" cy="110" r="3"/>
 
-              <rect class="box d-stroke" data-step="3" x="80"  y="138" width="160" height="56"/>
-              <rect class="box d-stroke" data-step="3" x="360" y="138" width="160" height="56"/>
-              <rect class="box d-stroke" data-step="3" x="640" y="138" width="160" height="56"/>
+              <rect class="box role-b d-stroke" data-step="3" x="80"  y="138" width="160" height="56"/>
+              <rect class="box role-c d-stroke" data-step="3" x="360" y="138" width="160" height="56"/>
+              <rect class="box role-d d-stroke" data-step="3" x="640" y="138" width="160" height="56"/>
               <text class="d-fade" data-step="3" x="160" y="164" text-anchor="middle">Coder</text>
               <text class="d-fade" data-step="3" x="440" y="164" text-anchor="middle">Verifier</text>
               <text class="d-fade" data-step="3" x="720" y="164" text-anchor="middle">Debugger</text>
