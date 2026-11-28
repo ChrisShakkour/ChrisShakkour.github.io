@@ -11,7 +11,7 @@
   const body = root.querySelector(".tl2-body");
   const axis = root.querySelector(".tl2-axis");
 
-  const PX_PER_YEAR = 110;
+  const PX_PER_YEAR = 170;
   const PAD_TOP = 34;      // room for the first year label
   const PAD_BOTTOM = 34;   // room for the "Now" marker
   const GAP = 14;          // min vertical gap between stacked cards
@@ -63,10 +63,13 @@
     bar.style.height = Math.max(4, (it.e - it.s) * PX_PER_YEAR - 3) + "px";
     bar.style.transitionDelay = (i * 90) + "ms";
     it.bar = bar;
+    const dot = add("tl2-dot " + it.side);              // start date
+    dot.style.top = y(it.s) + "px";
+    it.dot = dot;
 
     // Hovering or focusing a card highlights its bar (and vice versa visually)
-    const on = function () { it.el.classList.add("is-hot"); bar.classList.add("is-hot"); };
-    const off = function () { it.el.classList.remove("is-hot"); bar.classList.remove("is-hot"); };
+    const on = function () { [it.el, bar, dot].forEach(function (n) { n.classList.add("is-hot"); }); };
+    const off = function () { [it.el, bar, dot].forEach(function (n) { n.classList.remove("is-hot"); }); };
     it.el.addEventListener("mouseenter", on);
     it.el.addEventListener("mouseleave", off);
     it.el.tabIndex = 0;
@@ -86,7 +89,7 @@
     groups.forEach(function (g) {
       let cursor = -Infinity;
       g.slice().sort(function (a, b) { return a.s - b.s; }).forEach(function (it) {
-        const want = Math.max(0, y(it.s) - ANCHOR + 4);
+        const want = Math.max(0, y(it.s) - ANCHOR);    // connector lands on the start dot
         const at = Math.max(want, cursor + GAP);
         it.el.style.top = at + "px";
         cursor = at + it.el.offsetHeight;

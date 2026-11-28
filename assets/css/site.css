@@ -526,6 +526,15 @@ tr.best td { font-weight: 600; }
 .tl2-bar.ind { left: 10px; background: var(--tl-ind); }
 .tl2-bar.aca { right: 10px; border: 1.5px solid var(--tl-aca); background: var(--paper); }
 .tl2-bar.is-hot { width: 8px; }
+/* start-date dots: centred on each lane's bar (bar centre = 13px from the axis edge) */
+.tl2-dot {
+  position: absolute; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper); z-index: 1;
+  transition: transform var(--fast) var(--ease);
+}
+.tl2-dot.ind { left: 7px; background: var(--tl-ind); }
+.tl2-dot.aca { right: 7px; background: var(--paper); border: 2px solid var(--tl-aca); box-sizing: border-box; }
+.tl2-dot.is-hot { transform: scale(1.25); }
 .tl2-item.is-hot { border-color: var(--accent); }
 .tl2-item.is-hot::after { background: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
@@ -548,6 +557,8 @@ tr.best td { font-weight: 600; }
   .tl2-now { padding-left: 5px; }
   .tl2-bar.ind { left: 42px; right: auto; }
   .tl2-bar.aca { left: 53px; right: auto; }
+  .tl2-dot.ind { left: 39px; }
+  .tl2-dot.aca { left: 50px; right: auto; }
   .tl2-tag {
     display: inline; margin-left: 6px; font-size: .64rem; text-transform: uppercase; letter-spacing: .08em;
     color: var(--accent);
@@ -565,6 +576,23 @@ tr.best td { font-weight: 600; }
   .portrait { width: 128px; order: -1; }
   .spec div { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* Icon links (About page footer) */
+.icon-links {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;
+  list-style: none; margin: 0; padding: 0;
+}
+.icon-links a {
+  display: grid; justify-items: center; gap: 8px; width: 84px; padding: 14px 4px 10px;
+  text-decoration: none; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 2px;
+  font-family: var(--ui); font-size: .7rem; letter-spacing: .06em;
+  transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.icon-links a:hover, .icon-links a:focus-visible { color: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
+.icon-links svg { width: 26px; height: 26px; display: block; }
+.connect { margin: 64px 0 0; padding-top: 28px; border-top: 1px solid var(--rule); text-align: center; }
+.connect p { font-family: var(--ui); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); margin: 0 0 16px; }
+[data-style="distill"] .icon-links a { border-radius: 8px; }
 
 /* ---------- 12. Footer ---------- */
 .site-footer {
