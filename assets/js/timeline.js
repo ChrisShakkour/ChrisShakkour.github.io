@@ -14,8 +14,8 @@
   const PX_PER_YEAR = 170;
   const PAD_TOP = 34;      // room for the first year label
   const PAD_BOTTOM = 34;   // room for the "Now" marker
-  const GAP = 14;          // min vertical gap between stacked cards
-  const ANCHOR = 17;       // card's connector offset (matches CSS ::after top)
+  const GAP = 10;          // min vertical gap between stacked cards
+  const ANCHOR = 14;       // card's connector offset (matches CSS ::after top)
 
   const now = (function () {
     const d = new Date();
