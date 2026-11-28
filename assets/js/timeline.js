@@ -12,10 +12,9 @@
   const axis = root.querySelector(".tl2-axis");
 
   const PX_PER_YEAR = 170;
-  const PAD_TOP = 34;      // room for the first year label
+  const PAD_TOP = 64;      // room for the first card to centre on its dot
   const PAD_BOTTOM = 34;   // room for the "Now" marker
   const GAP = 10;          // min vertical gap between stacked cards
-  const ANCHOR = 14;       // card's connector offset (matches CSS ::after top)
 
   const now = (function () {
     const d = new Date();
@@ -89,7 +88,7 @@
     groups.forEach(function (g) {
       let cursor = -Infinity;
       g.slice().sort(function (a, b) { return a.s - b.s; }).forEach(function (it) {
-        const want = Math.max(0, y(it.s) - ANCHOR);    // connector lands on the start dot
+        const want = Math.max(0, y(it.s) - it.el.offsetHeight / 2);   // card centred on its start dot
         const at = Math.max(want, cursor + GAP);
         it.el.style.top = at + "px";
         cursor = at + it.el.offsetHeight;

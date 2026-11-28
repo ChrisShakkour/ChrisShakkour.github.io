@@ -512,7 +512,7 @@ tr.best td { font-weight: 600; }
 .tl2.is-laid .tl2-aca .tl2-item { left: 20px; }
 /* connector from card to its bar */
 .tl2.is-laid .tl2-item::after {
-  content: ""; position: absolute; top: 14px; width: 30px; height: 1px; background: var(--rule);
+  content: ""; position: absolute; top: 50%; width: 30px; height: 1px; background: var(--rule);
   transition: background var(--fast) var(--ease);
 }
 .tl2.is-laid .tl2-ind .tl2-item::after { right: -31px; }
