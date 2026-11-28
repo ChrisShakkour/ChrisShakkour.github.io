@@ -490,6 +490,8 @@ tr.best td { font-weight: 600; }
   font-family: var(--serif); font-weight: 600; font-size: .95rem; color: #4a4a4a;
 }
 .tl2-logo img { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); object-fit: contain; background: #fff; }
+.tl2-logo.fill img { inset: 0; width: 100%; height: 100%; object-fit: cover; }   /* logos on a solid colour field */
+.tl2-logo.logo-wide img { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }  /* wordmarks: use more of the circle */
 .tl2-text { min-width: 0; }
 .tl2.is-laid .tl2-ind .tl2-item { flex-direction: row-reverse; }   /* logo faces the axis */
 
