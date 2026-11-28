@@ -482,6 +482,16 @@ tr.best td { font-weight: 600; }
 .tl2-org { margin: 0; color: var(--ink-2); font-size: .86em; }
 .tl2-desc { margin: 4px 0 0; color: var(--ink-2); font-size: .9em; line-height: 1.45; }
 .tl2-tag { display: none; }
+/* Circle logo badge: shows the monogram until assets/logos/<name>.svg loads over it */
+.tl2-item { display: flex; align-items: center; gap: 10px; }
+.tl2-logo {
+  flex: none; position: relative; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center; background: #fff; border: 1px solid var(--rule);
+  font-family: var(--serif); font-weight: 600; font-size: .95rem; color: #4a4a4a;
+}
+.tl2-logo img { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); object-fit: contain; background: #fff; }
+.tl2-text { min-width: 0; }
+.tl2.is-laid .tl2-ind .tl2-item { flex-direction: row-reverse; }   /* logo faces the axis */
 
 /* No-JS fallback: two plain columns */
 .tl2-body { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -551,6 +561,7 @@ tr.best td { font-weight: 600; }
   .tl2.is-laid .tl2-side { grid-row: 1; grid-column: 2; }   /* both lists share one column */
   .tl2.is-laid .tl2-ind .tl2-item,
   .tl2.is-laid .tl2-aca .tl2-item { left: 10px; right: auto; text-align: left; max-width: calc(100% - 10px); }
+  .tl2.is-laid .tl2-ind .tl2-item { flex-direction: row; }
   .tl2.is-laid .tl2-ind .tl2-item::after { left: -27px; right: auto; width: 26px; }
   .tl2.is-laid .tl2-aca .tl2-item::after { left: -16px; right: auto; width: 15px; }
   .tl2-line { left: 34px; }
