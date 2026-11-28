@@ -1,8 +1,8 @@
 // timeline.js: two-sided, to-scale timeline (About page).
 // Markup: .tl2 > .tl2-body > ol.tl2-ind / .tl2-axis / ol.tl2-aca, each li.tl2-item with
 //   data-start="YYYY-MM" and data-end="YYYY-MM" | "present".
-// Newest at the top. Each entry gets a bar on the axis spanning its dates; its card sits
-// at the bar's top and is pushed down only if it would overlap the card above it.
+// Oldest at the top, "Now" at the bottom. Each entry gets a bar on the axis spanning its
+// dates; its card sits at the bar's start and is pushed down only if it would overlap the card above.
 (function () {
   "use strict";
 
@@ -12,8 +12,8 @@
   const axis = root.querySelector(".tl2-axis");
 
   const PX_PER_YEAR = 110;
-  const PAD_TOP = 34;      // room for the "Now" marker
-  const PAD_BOTTOM = 28;
+  const PAD_TOP = 34;      // room for the first year label
+  const PAD_BOTTOM = 34;   // room for the "Now" marker
   const GAP = 14;          // min vertical gap between stacked cards
   const ANCHOR = 17;       // card's connector offset (matches CSS ::after top)
 
@@ -39,7 +39,7 @@
 
   const top = Math.max.apply(null, items.map(function (i) { return i.e; }));
   const first = Math.min.apply(null, items.map(function (i) { return i.s; }));
-  const y = function (t) { return PAD_TOP + (top - t) * PX_PER_YEAR; };
+  const y = function (t) { return PAD_TOP + (t - first) * PX_PER_YEAR; };
 
   /* ---------- Axis: line, years, "Now", bars ---------- */
   const add = function (cls, text) {
@@ -50,15 +50,15 @@
     return n;
   };
   add("tl2-line");
-  for (let yr = Math.ceil(first); yr <= Math.floor(top); yr++) {
-    if (y(yr) - y(top) < 20) continue;               // too close to "Now"
+  for (let yr = Math.floor(first); yr <= Math.floor(top); yr++) {
+    if (y(yr) < 8 || y(top) - y(yr) < 20) continue;  // off the top, or too close to "Now"
     add("tl2-year", String(yr)).style.top = y(yr) + "px";
   }
   add("tl2-now", "Now").style.top = y(top) + "px";
 
   items.forEach(function (it, i) {
     const bar = add("tl2-bar " + it.side);
-    bar.style.top = y(it.e) + "px";
+    bar.style.top = y(it.s) + "px";
     // 3px shorter so back-to-back roles (e.g. one job ending the month the next starts) stay visibly separate
     bar.style.height = Math.max(4, (it.e - it.s) * PX_PER_YEAR - 3) + "px";
     bar.style.transitionDelay = (i * 90) + "ms";
@@ -82,11 +82,11 @@
     const groups = narrow.matches
       ? [items]
       : [items.filter(function (i) { return i.side === "ind"; }), items.filter(function (i) { return i.side === "aca"; })];
-    let bottom = y(first) + PAD_BOTTOM;
+    let bottom = y(top) + PAD_BOTTOM;
     groups.forEach(function (g) {
       let cursor = -Infinity;
-      g.slice().sort(function (a, b) { return b.e - a.e; }).forEach(function (it) {
-        const want = Math.max(0, y(it.e) - ANCHOR + 4);
+      g.slice().sort(function (a, b) { return a.s - b.s; }).forEach(function (it) {
+        const want = Math.max(0, y(it.s) - ANCHOR + 4);
         const at = Math.max(want, cursor + GAP);
         it.el.style.top = at + "px";
         cursor = at + it.el.offsetHeight;
