@@ -98,13 +98,14 @@
 
 
 /* ======================= SILICON (ivory + luxury gold; onyx in dark) ======================= */
-/* --accent: deep antique gold (text-safe) · --gold: bright metallic gold (wires, pads)
-   --teal: pale champagne (second signal; name kept for the floorplan rules) */
+/* --gold: honey gold #E8B84A (wires, pads, signals, highlights)
+   --accent: deep honey #8A5F0E in light mode so small text stays readable; honey itself in dark
+   --teal: second floorplan signal (name kept for the floorplan rules) */
 :root[data-style="silicon"] {
   --paper: #faf7f0; --ink: #17140f; --ink-2: #3f3a30; --ink-3: #6b6352;
   --rule: #ddd3bd; --fill-1: #f2ecdd; --fill-2: #e7dec8;
-  --grid: rgba(176, 138, 48, .10); --grid-2: rgba(176, 138, 48, .07);
-  --accent: #8b6914; --gold: #c19a3b; --teal: #a88a4a;
+  --grid: rgba(232, 184, 74, .16); --grid-2: rgba(232, 184, 74, .11);
+  --accent: #8a5f0e; --gold: #e8b84a; --teal: #d9a43a;
   --serif: "Space Grotesk", system-ui, sans-serif;
   color-scheme: light;
 }
@@ -112,16 +113,16 @@
   :root[data-style="silicon"]:not([data-theme="light"]) {
     --paper: #0b0a08; --ink: #efe9dc; --ink-2: #c6bda9; --ink-3: #8f8670;
     --rule: #2a261e; --fill-1: #14120e; --fill-2: #1f1b14;
-    --grid: rgba(212, 175, 55, .07); --grid-2: rgba(212, 175, 55, .045);
-    --accent: #d4af37; --gold: #e6c65c; --teal: #f1e0a6;
+    --grid: rgba(232, 184, 74, .07); --grid-2: rgba(232, 184, 74, .045);
+    --accent: #e8b84a; --gold: #e8b84a; --teal: #f6dc9c;
     color-scheme: dark;
   }
 }
 :root[data-style="silicon"][data-theme="dark"] {
   --paper: #0b0a08; --ink: #efe9dc; --ink-2: #c6bda9; --ink-3: #8f8670;
   --rule: #2a261e; --fill-1: #14120e; --fill-2: #1f1b14;
-  --grid: rgba(212, 175, 55, .07); --grid-2: rgba(212, 175, 55, .045);
-  --accent: #d4af37; --gold: #e6c65c; --teal: #f1e0a6;
+  --grid: rgba(232, 184, 74, .07); --grid-2: rgba(232, 184, 74, .045);
+  --accent: #e8b84a; --gold: #e8b84a; --teal: #f6dc9c;
   color-scheme: dark;
 }
 
@@ -154,7 +155,7 @@
 [data-style="silicon"] .diagram { color: var(--gold); }
 [data-style="silicon"] .diagram .box { stroke: var(--accent); fill: var(--paper); stroke-width: 1.25; }
 [data-style="silicon"] .diagram .box.s1 { fill: var(--fill-2); }
-[data-style="silicon"] .diagram .box.s2 { fill: color-mix(in srgb, var(--accent) 24%, var(--paper)); }
+[data-style="silicon"] .diagram .box.s2 { fill: color-mix(in srgb, var(--gold) 30%, var(--paper)); }
 [data-style="silicon"] .diagram text { fill: var(--ink); }
 [data-style="silicon"] .diagram text.mono { fill: var(--ink-3); }
 [data-style="silicon"] .diagram .pulse { fill: var(--gold); stroke: none; filter: drop-shadow(0 0 5px var(--gold)); }
@@ -179,9 +180,9 @@
 @keyframes fp-flow { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .floorplan .fp-signal { animation: none; opacity: 0; } }
 .floorplan .fp-block { fill: var(--paper); stroke: var(--accent); stroke-width: 1.25; transition: fill var(--fast) var(--ease); }
-.floorplan .fp-macro { fill: color-mix(in srgb, var(--accent) 10%, var(--paper)); }
+.floorplan .fp-macro { fill: color-mix(in srgb, var(--gold) 16%, var(--paper)); }
 .floorplan a:hover .fp-block,
-.floorplan a:focus-visible .fp-block { fill: color-mix(in srgb, var(--accent) 22%, var(--paper)); }
+.floorplan a:focus-visible .fp-block { fill: color-mix(in srgb, var(--gold) 30%, var(--paper)); }
 .floorplan a { text-decoration: none; }
 .floorplan a:focus { outline: none; }
 [data-style="silicon"] .note-body blockquote.callout { border-left-color: var(--accent); }
