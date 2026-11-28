@@ -80,6 +80,26 @@
     update();
   }
 
+  /* ---------- Copy buttons: <button data-copy="elementId"> ---------- */
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const el = document.getElementById(btn.dataset.copy);
+      if (!el) return;
+      const text = el.textContent.replace(/\s+/g, " ").trim();
+      const done = function () {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {   // fallback (file:// or old browsers): select the text so Ctrl+C works
+        const r = document.createRange(); r.selectNodeContents(el);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        try { if (document.execCommand("copy")) done(); } catch (e) {}
+      }
+    });
+  });
+
   /* ---------- Footer year ---------- */
   const y = document.getElementById("year");
   if (y) y.textContent = new Date().getFullYear();

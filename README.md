@@ -9,6 +9,7 @@ element and are drawn in with anime.js as they scroll into view.
 
 ```
 index.html               home: front matter, Figure 1, work, publications, KB, about, contact
+about/index.html         about page: intro + photo slot, now, at a glance, timeline, bios
 projects/example.html    template for a paper-style project write-up (copy per project)
 assets/css/site.css      the whole design system (tokens, layout, figures, tables, print)
 assets/css/styles.css    alternative visual styles (Blueprint, Silicon, Distill)

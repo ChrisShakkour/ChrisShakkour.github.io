@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About · Your Name</title>
+  <meta name="description" content="About Your Name: research in agentic AI for chip design.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <!-- Style + theme + js flag, set before paint (no flash) -->
+  <script src="../assets/js/boot.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell">
+      <a class="wordmark" href="../" aria-label="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="6" y="6" width="12" height="12"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/>
+          <path d="M9 2v4M12 2v4M15 2v4M9 18v4M12 18v4M15 18v4M2 9h4M2 12h4M2 15h4M18 9h4M18 12h4M18 15h4"/>
+        </svg>
+        your-name
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../#work">Work</a>
+        <a href="../#publications">Publications</a>
+        <a href="../kb/">Notes</a>
+        <a href="./" aria-current="true">About</a>
+        <select class="style-select" aria-label="Visual style" title="Visual style" hidden></select>
+        <button class="theme-toggle" type="button" aria-label="Toggle theme">●</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="measure">
+
+    <!-- ============ Intro ============ -->
+    <section class="front about-head" aria-labelledby="title">
+      <div>
+        <p class="kicker">About</p>
+        <h1 id="title">Your Name</h1>
+        <p class="subtitle">Researcher · Agentic AI for chip design</p>
+        <p class="about-intro">Placeholder intro in three sentences. I build
+          <a href="../#work">LLM agents</a> that write and verify hardware: the problem, your approach,
+          and what it enables. Mention your current role at <a href="#">Organisation</a> and point to a
+          flagship <a href="../projects/example.html">project</a> or the <a href="../kb/">knowledge base</a>.</p>
+        <ul class="links">
+          <li><a href="#">CV</a></li>
+          <li><a href="#">GitHub</a></li>
+          <li><a href="#">LinkedIn</a></li>
+          <li><a href="#">Email</a></li>
+        </ul>
+      </div>
+      <!-- Photo: replace the placeholder span with
+           <img src="portrait.jpg" alt="Your Name" width="400" height="500">  (put the file in /about/) -->
+      <figure class="portrait">
+        <span class="portrait-empty" aria-hidden="true">photo</span>
+      </figure>
+    </section>
+
+    <!-- ============ 1 · Now ============ -->
+    <section class="section" aria-labelledby="now-h">
+      <h2 id="now-h">Now</h2>
+      <p class="meta">Updated <time datetime="2026-11">November 2026</time></p>
+      <ul class="now" data-reveal>
+        <li>Placeholder: building a multi-agent flow for RTL generation and verification.</li>
+        <li>Placeholder: writing up results on agent-written assertions (SVA).</li>
+        <li>Placeholder: reading about memory and retrieval for long debug sessions.</li>
+      </ul>
+    </section>
+
+    <!-- ============ 2 · At a glance ============ -->
+    <section class="section" aria-labelledby="glance-h">
+      <h2 id="glance-h">At a glance</h2>
+      <dl class="spec" data-reveal>
+        <div><dt>Focus</dt><dd>LLM agents for RTL design and verification</dd></div>
+        <div><dt>Currently</dt><dd>Role · Organisation</dd></div>
+        <div><dt>Tools</dt><dd>SystemVerilog · SVA · Python · EDA flows · agent frameworks</dd></div>
+        <div><dt>Interests</dt><dd>Formal verification · HLS · evaluation of agents</dd></div>
+        <div><dt>Based in</dt><dd>City, Country</dd></div>
+        <div><dt>Open to</dt><dd>Collaborations · talks · reviewing</dd></div>
+      </dl>
+    </section>
+
+    <!-- ============ 3 · Timeline ============ -->
+    <section class="section" aria-labelledby="time-h">
+      <h2 id="time-h">Timeline</h2>
+      <ol class="timeline" data-reveal>
+        <li><span class="when">2026–</span><div><strong>Current role</strong>, Organisation
+          <p>One line on what you do there.</p></div></li>
+        <li><span class="when">2024–26</span><div><strong>Previous role</strong>, Organisation
+          <p>One line on what you did and shipped.</p></div></li>
+        <li><span class="when">2020–24</span><div><strong>Degree</strong>, University
+          <p>Thesis or focus area.</p></div></li>
+      </ol>
+    </section>
+
+    <!-- ============ 4 · Bio ============ -->
+    <section class="section" aria-labelledby="bio-h">
+      <h2 id="bio-h">Bio</h2>
+      <p class="muted">For talks, papers and introductions. Copy whichever length you need.</p>
+      <div class="bios" data-reveal>
+        <div class="bio">
+          <div class="bio-head"><span>Short</span><button class="kb-btn copy-btn" type="button" data-copy="bio-short">Copy</button></div>
+          <p id="bio-short">Your Name researches agentic AI for chip design.</p>
+        </div>
+        <div class="bio">
+          <div class="bio-head"><span>Medium</span><button class="kb-btn copy-btn" type="button" data-copy="bio-medium">Copy</button></div>
+          <p id="bio-medium">Your Name is a researcher at Organisation working on LLM agents that generate
+            and verify hardware. Their work combines language models with EDA tools such as simulation and
+            formal verification to make RTL design faster and more reliable.</p>
+        </div>
+        <div class="bio">
+          <div class="bio-head"><span>Long</span><button class="kb-btn copy-btn" type="button" data-copy="bio-long">Copy</button></div>
+          <p id="bio-long">Your Name is a researcher at Organisation working on agentic AI for chip design.
+            Placeholder for a 150-word version: background, the problems you focus on, notable projects or
+            publications, and the venues where your work has appeared. Lorem ipsum dolor sit amet,
+            consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <span>© <span id="year">2026</span> Your Name</span>
+      <a href="../">← Home</a>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>
