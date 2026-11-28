@@ -1,0 +1,119 @@
+// timeline.js: two-sided, to-scale timeline (About page).
+// Markup: .tl2 > .tl2-body > ol.tl2-ind / .tl2-axis / ol.tl2-aca, each li.tl2-item with
+//   data-start="YYYY-MM" and data-end="YYYY-MM" | "present".
+// Newest at the top. Each entry gets a bar on the axis spanning its dates; its card sits
+// at the bar's top and is pushed down only if it would overlap the card above it.
+(function () {
+  "use strict";
+
+  const root = document.querySelector(".tl2");
+  if (!root) return;
+  const body = root.querySelector(".tl2-body");
+  const axis = root.querySelector(".tl2-axis");
+
+  const PX_PER_YEAR = 110;
+  const PAD_TOP = 34;      // room for the "Now" marker
+  const PAD_BOTTOM = 28;
+  const GAP = 14;          // min vertical gap between stacked cards
+  const ANCHOR = 17;       // card's connector offset (matches CSS ::after top)
+
+  const now = (function () {
+    const d = new Date();
+    return d.getFullYear() + d.getMonth() / 12 + (d.getDate() - 1) / 365;
+  })();
+  const parse = function (s) {
+    if (!s || s === "present") return now;
+    const p = s.split("-").map(Number);
+    return p[0] + ((p[1] || 1) - 1) / 12;
+  };
+
+  const items = Array.from(root.querySelectorAll(".tl2-item")).map(function (el) {
+    return {
+      el: el,
+      s: parse(el.dataset.start),
+      e: parse(el.dataset.end),
+      side: el.closest(".tl2-ind") ? "ind" : "aca"
+    };
+  });
+  if (!items.length) return;
+
+  const top = Math.max.apply(null, items.map(function (i) { return i.e; }));
+  const first = Math.min.apply(null, items.map(function (i) { return i.s; }));
+  const y = function (t) { return PAD_TOP + (top - t) * PX_PER_YEAR; };
+
+  /* ---------- Axis: line, years, "Now", bars ---------- */
+  const add = function (cls, text) {
+    const n = document.createElement("div");
+    n.className = cls;
+    if (text) n.textContent = text;
+    axis.appendChild(n);
+    return n;
+  };
+  add("tl2-line");
+  for (let yr = Math.ceil(first); yr <= Math.floor(top); yr++) {
+    if (y(yr) - y(top) < 20) continue;               // too close to "Now"
+    add("tl2-year", String(yr)).style.top = y(yr) + "px";
+  }
+  add("tl2-now", "Now").style.top = y(top) + "px";
+
+  items.forEach(function (it, i) {
+    const bar = add("tl2-bar " + it.side);
+    bar.style.top = y(it.e) + "px";
+    // 3px shorter so back-to-back roles (e.g. one job ending the month the next starts) stay visibly separate
+    bar.style.height = Math.max(4, (it.e - it.s) * PX_PER_YEAR - 3) + "px";
+    bar.style.transitionDelay = (i * 90) + "ms";
+    it.bar = bar;
+
+    // Hovering or focusing a card highlights its bar (and vice versa visually)
+    const on = function () { it.el.classList.add("is-hot"); bar.classList.add("is-hot"); };
+    const off = function () { it.el.classList.remove("is-hot"); bar.classList.remove("is-hot"); };
+    it.el.addEventListener("mouseenter", on);
+    it.el.addEventListener("mouseleave", off);
+    it.el.tabIndex = 0;
+    it.el.addEventListener("focus", on);
+    it.el.addEventListener("blur", off);
+  });
+
+  root.classList.add("is-laid");
+
+  /* ---------- Place cards: at their bar's top, pushed down to avoid overlaps ---------- */
+  const narrow = matchMedia("(max-width: 760px)");
+  function layout() {
+    const groups = narrow.matches
+      ? [items]
+      : [items.filter(function (i) { return i.side === "ind"; }), items.filter(function (i) { return i.side === "aca"; })];
+    let bottom = y(first) + PAD_BOTTOM;
+    groups.forEach(function (g) {
+      let cursor = -Infinity;
+      g.slice().sort(function (a, b) { return b.e - a.e; }).forEach(function (it) {
+        const want = Math.max(0, y(it.e) - ANCHOR + 4);
+        const at = Math.max(want, cursor + GAP);
+        it.el.style.top = at + "px";
+        cursor = at + it.el.offsetHeight;
+        bottom = Math.max(bottom, cursor + 8);
+      });
+    });
+    body.style.height = bottom + "px";
+  }
+  layout();
+
+  let lastW = root.clientWidth;
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(function () {
+      if (root.clientWidth !== lastW) { lastW = root.clientWidth; layout(); }
+    }).observe(root);
+  }
+  narrow.addEventListener("change", layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  if (document.fonts) document.fonts.addEventListener("loadingdone", layout);
+
+  /* ---------- Grow the bars when the timeline scrolls into view ---------- */
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { root.classList.add("is-in"); io.disconnect(); }
+    }, { threshold: 0.15 });
+    io.observe(root);
+  } else {
+    root.classList.add("is-in");
+  }
+})();
