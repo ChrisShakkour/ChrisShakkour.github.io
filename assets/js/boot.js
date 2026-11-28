@@ -48,7 +48,7 @@
     list: STYLES,
     current: function () { return d.getAttribute("data-style") || "paper"; },
     set: function (s) { store("style", apply(s)); },
-    // Silicon is dark-first: with no explicit choice it renders dark.
-    darkByDefault: function () { return d.getAttribute("data-style") === "silicon"; }
+    // Hook for a style that should render dark when the visitor hasn't chosen (none currently).
+    darkByDefault: function () { return false; }
   };
 })();

@@ -49,7 +49,7 @@ The header has a style switcher. The choice is remembered per browser, and
 |---|---|
 | `paper` (default) | black & white technical paper |
 | `blueprint` | engineering drawing: Plex type, line grid, title block, accent wiring |
-| `silicon` | die shot, dark-first: copper/gold metal layers, homepage floorplan |
+| `silicon` | die shot in ivory and luxury gold (onyx in dark mode), homepage floorplan |
 | `distill` | research article: Inter UI, colour encodes agent roles |
 
 Diagram boxes can carry `role-a` (agent/planner), `role-b` (generation), `role-c`
