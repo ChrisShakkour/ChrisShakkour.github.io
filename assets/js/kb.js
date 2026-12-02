@@ -150,7 +150,7 @@
   function showIndex() {
     if (local) { local.destroy(); local = null; }
     graph.setCurrent(null);
-    document.title = "Knowledge Base · Your Name";
+    document.title = "Knowledge Base · Chris Shakkour";
     pane.innerHTML =
       '<article class="note">' +
         '<p class="kicker">Knowledge Base</p>' +
