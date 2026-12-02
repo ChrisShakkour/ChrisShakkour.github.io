@@ -8,8 +8,9 @@ element and are drawn in with anime.js as they scroll into view.
 ## Structure
 
 ```
-index.html               home: front matter, hero figure, projects, KB, about, contact
-about/index.html         about page: intro + photo slot, now, at a glance, two-sided timeline, bios
+index.html               home (about): intro + photo slot, now, at a glance, two-sided timeline, bios
+projects/index.html      project list
+about/index.html         redirect to the home page (keeps old links working)
 assets/js/timeline.js    to-scale industry/academia timeline (entries use data-start / data-end)
 projects/example.html    template for a paper-style project write-up (copy per project)
 assets/css/site.css      the whole design system (tokens, layout, figures, tables, print)

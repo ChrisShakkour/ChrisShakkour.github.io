@@ -13,5 +13,5 @@ Until a file exists, the circle shows a monogram instead.
 - Use the **square/icon version** of each logo (e.g. Google's "G", the Technion emblem):
   wordmarks shrink to unreadable in a 34px circle.
 - Get them from each organisation's official brand / press / media page, and follow its usage guidelines.
-- The file name and extension are set per card in `about/index.html`.
+- The file name and extension are set per card in `index.html`.
 - Add class `fill` to `.tl2-logo` for a logo on a solid colour background, `logo-wide` for a wordmark.

@@ -4,12 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chris Shakkour · Agentic AI for Chip Design</title>
-  <meta name="description" content="Research and projects in agentic AI for chip design.">
+  <meta name="description" content="About Chris Shakkour: research in agentic AI for chip design.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-
   <!-- Style + theme + js flag, set before paint (no flash) -->
   <script src="assets/js/boot.js"></script>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -29,223 +27,148 @@
         chris-shakkour
       </a>
       <nav class="site-nav" aria-label="Primary">
-        <a href="#projects">Projects</a>
-        <a href="#notes">Notes</a>
-        <a href="about/index.html">About</a>
+        <a href="index.html" aria-current="true">About</a>
+        <a href="projects/index.html">Projects</a>
+        <a href="kb/index.html">Notes</a>
         <select class="style-select" aria-label="Visual style" title="Visual style" hidden></select>
         <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
       </nav>
     </div>
   </header>
 
-  <main id="main">
-    <!-- ============ Front matter ============ -->
-    <div class="measure">
-      <section class="front" aria-labelledby="title">
-        <p class="kicker">Research · Agentic AI for Chip Design</p>
+  <main id="main" class="measure">
+
+    <!-- ============ Intro ============ -->
+    <section class="front about-head" aria-labelledby="title">
+      <div>
         <h1 id="title">Chris Shakkour</h1>
-        <p class="subtitle">A one-line statement of the problem you work on goes here.</p>
-        <p class="affil">Affiliation · Department · City</p>
-
-        <!-- Blueprint style: drawing title block -->
-        <dl class="titleblock" aria-hidden="true">
-          <div><dt>Drawing</dt><dd>Research overview</dd></div>
-          <div><dt>Doc no.</dt><dd>CS-0001</dd></div>
-          <div><dt>Rev</dt><dd>A</dd></div>
-          <div><dt>Sheet</dt><dd>1 of 1</dd></div>
-        </dl>
-
-        <!-- Silicon style: the site as a chip floorplan; each block is a section -->
-        <svg class="floorplan" viewBox="0 0 680 300" role="img" aria-label="Site map drawn as a chip floorplan">
-          <defs>
-            <pattern id="fp-pad-h" width="24" height="10" patternUnits="userSpaceOnUse"><rect x="9" y="2" width="6" height="6"/></pattern>
-            <pattern id="fp-pad-v" width="10" height="24" patternUnits="userSpaceOnUse"><rect x="2" y="9" width="6" height="6"/></pattern>
-          </defs>
-          <rect class="fp-die" x="2" y="2" width="676" height="296"/>
-          <rect class="fp-pads" x="24" y="8" width="632" height="10" fill="url(#fp-pad-h)"/>
-          <rect class="fp-pads" x="24" y="282" width="632" height="10" fill="url(#fp-pad-h)"/>
-          <rect class="fp-pads" x="8" y="24" width="10" height="252" fill="url(#fp-pad-v)"/>
-          <rect class="fp-pads" x="662" y="24" width="10" height="252" fill="url(#fp-pad-v)"/>
-          <rect class="fp-core" x="28" y="28" width="624" height="244"/>
-
-          <path class="fp-route" d="M120 158V168H478M378 158V168M123 178V168M338 178V168"/>
-          <path class="fp-signal" d="M120 158V168H478"/>
-          <path class="fp-signal s2" d="M338 178V168H478"/>
-
-          <a href="#projects"><rect class="fp-block" x="48" y="48" width="410" height="110"/>
-            <text x="62" y="76">Projects</text><text class="mono" x="62" y="94">selected projects</text></a>
-          <a href="#notes"><rect class="fp-block fp-macro" x="478" y="48" width="154" height="204"/>
-            <text x="492" y="76">Knowledge</text><text x="492" y="96">base</text><text class="mono" x="492" y="114">graph macro</text></a>
-          <a href="about/index.html"><rect class="fp-block" x="48" y="178" width="410" height="74"/>
-            <text x="62" y="206">About</text></a>
-        </svg>
-
-        <div class="abstract">
-          <p><span class="abstract-label">Abstract</span>
-            Placeholder for a three-to-four sentence summary of your research, written like
-            the abstract of a paper: the problem, your approach, and what it enables.
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-            incididunt ut labore et dolore magna aliqua.</p>
-        </div>
-
-        <ul class="links" aria-label="Quick links">
-          <li><a href="#">CV</a></li>
-          <li><a href="https://github.com/ChrisShakkour" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="mailto:chrisshakkour@gmail.com">Email</a></li>
-        </ul>
-      </section>
-
-      <!-- ============ Hero schematic ============ -->
-      <figure class="wide" data-reveal>
-        <div class="frame">
-          <svg class="diagram" data-draw viewBox="0 0 880 310" role="img"
-               aria-labelledby="f1-title f1-desc">
-            <title id="f1-title">Agentic loop for RTL design</title>
-            <desc id="f1-desc">A specification feeds an LLM agent, which calls RTL generation,
-              lint and simulation, and formal verification tools. Their results either
-              produce verified RTL or are fed back to the agent.</desc>
-            <defs>
-              <marker id="f1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0L10 5L0 10z" fill="currentColor"/>
-              </marker>
-            </defs>
-
-            <!-- 1 · Spec -->
-            <rect class="box d-stroke" data-step="1" x="20" y="120" width="130" height="60"/>
-            <text class="d-fade" data-step="1" x="85" y="148" text-anchor="middle">Specification</text>
-            <text class="mono d-fade" data-step="1" x="85" y="166" text-anchor="middle">natural language</text>
-
-            <!-- 2 · Agent -->
-            <path class="wire d-stroke" data-step="2" d="M150 150H228" marker-end="url(#f1-arrow)"/>
-            <rect class="box role-a d-stroke" data-step="2" x="230" y="95" width="180" height="110"/>
-            <rect class="box s1 role-a d-stroke" data-step="2" x="236" y="101" width="168" height="98"/>
-            <text class="d-fade" data-step="2" x="320" y="145" text-anchor="middle" font-weight="600">LLM Agent</text>
-            <text class="mono d-fade" data-step="2" x="320" y="168" text-anchor="middle">plan · act · reflect</text>
-
-            <!-- 3 · Fan-out to tools -->
-            <path class="wire d-stroke" data-step="3" d="M410 150H455"/>
-            <path class="wire d-stroke" data-step="3" d="M455 150V65H498" marker-end="url(#f1-arrow)"/>
-            <path class="wire d-stroke" data-step="3" d="M455 150H498" marker-end="url(#f1-arrow)"/>
-            <path class="wire d-stroke" data-step="3" d="M455 150V235H498" marker-end="url(#f1-arrow)"/>
-            <circle class="dot d-fade" data-step="3" cx="455" cy="150" r="3"/>
-
-            <!-- 4 · Tools -->
-            <rect class="box role-b d-stroke" data-step="4" x="500" y="40"  width="160" height="50"/>
-            <rect class="box role-c d-stroke" data-step="4" x="500" y="125" width="160" height="50"/>
-            <rect class="box role-c d-stroke" data-step="4" x="500" y="210" width="160" height="50"/>
-            <text class="lbl d-fade" data-step="4" x="580" y="70"  text-anchor="middle">RTL generation</text>
-            <text class="lbl d-fade" data-step="4" x="580" y="155" text-anchor="middle">Lint &amp; simulation</text>
-            <text class="lbl d-fade" data-step="4" x="580" y="240" text-anchor="middle">Formal verification</text>
-            <text class="mono d-fade" data-step="4" x="580" y="30" text-anchor="middle">EDA tools</text>
-
-            <!-- 5 · Merge -->
-            <path class="wire d-stroke" data-step="5" d="M660 65H700V235H660"/>
-            <path class="wire d-stroke" data-step="5" d="M660 150H700"/>
-            <circle class="dot d-fade" data-step="5" cx="700" cy="150" r="3"/>
-
-            <!-- 6 · Output + feedback -->
-            <path class="wire d-stroke" data-step="6" d="M700 150H748" marker-end="url(#f1-arrow)"/>
-            <rect class="box s2 role-c d-stroke" data-step="6" x="750" y="120" width="110" height="60"/>
-            <text class="d-fade" data-step="6" x="805" y="148" text-anchor="middle">Verified RTL</text>
-            <text class="mono d-fade" data-step="6" x="805" y="166" text-anchor="middle">+ PPA report</text>
-
-            <path id="f1-feedback" class="wire dashed role-d d-fade" data-step="7" d="M700 235V290H320V207" marker-end="url(#f1-arrow)"/>
-            <text class="mono d-fade" data-step="7" x="510" y="282" text-anchor="middle">feedback: errors · counterexamples · coverage</text>
-
-            <circle class="pulse" data-along="#f1-feedback" data-loops="3" r="5" cx="700" cy="235"/>
-          </svg>
-        </div>
-        <figcaption>Placeholder figure. An LLM agent plans, calls EDA tools, and iterates on their
-          feedback until the design verifies. Replace with the diagram that best summarises your work.</figcaption>
+        <p class="subtitle">Researcher · Agentic AI for chip design</p>
+        <p class="about-intro">Placeholder intro in three sentences. I build
+          <a href="projects/index.html">LLM agents</a> that write and verify hardware: the problem, your approach,
+          and what it enables. Mention your current role at <a href="#">Organisation</a> and point to a
+          flagship <a href="projects/example.html">project</a> or the <a href="kb/index.html">knowledge base</a>.</p>
+      </div>
+      <!-- Photo: replace the placeholder span with
+           <img src="portrait.jpg" alt="Chris Shakkour" width="400" height="500">  (put the file in /assets/) -->
+      <figure class="portrait">
+        <span class="portrait-empty" aria-hidden="true">photo</span>
       </figure>
-    </div>
+    </section>
 
-    <!-- ============ 1 · Projects ============ -->
-    <div class="measure">
-      <section id="projects" class="section" aria-labelledby="projects-h">
-        <h2 id="projects-h">Projects</h2>
-        <ul class="work">
-          <li class="work-item" data-reveal>
-            <div class="thumb" aria-hidden="true">
-              <svg class="diagram" data-draw data-speed="1.6" viewBox="0 0 160 100">
-                <defs><marker id="t1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-                <rect class="box d-stroke" data-step="1" x="6"   y="36" width="36" height="28"/>
-                <rect class="box s1 d-stroke" data-step="2" x="62"  y="36" width="36" height="28"/>
-                <rect class="box s2 d-stroke" data-step="3" x="118" y="36" width="36" height="28"/>
-                <path class="wire d-stroke" data-step="2" d="M42 50H60" marker-end="url(#t1a)"/>
-                <path class="wire d-stroke" data-step="3" d="M98 50H116" marker-end="url(#t1a)"/>
-              </svg>
-            </div>
-            <div>
-              <h3><a href="projects/example.html">Project Title One</a></h3>
-              <p class="meta">Venue 2026 · with Co-Author, Co-Author</p>
-              <p>One-sentence summary of the contribution and the headline result.</p>
-              <ul class="links"><li><a href="projects/example.html">write-up</a></li><li><a href="#">paper</a></li><li><a href="#">code</a></li></ul>
-            </div>
-          </li>
+    <!-- ============ Now ============ -->
+    <section class="section" aria-labelledby="now-h">
+      <h2 id="now-h">Now</h2>
+      <p class="meta">Updated <time datetime="2026-11">November 2026</time></p>
+      <ul class="now" data-reveal>
+        <li>Placeholder: building a multi-agent flow for RTL generation and verification.</li>
+        <li>Placeholder: writing up results on agent-written assertions (SVA).</li>
+        <li>Placeholder: reading about memory and retrieval for long debug sessions.</li>
+      </ul>
+    </section>
 
-          <li class="work-item" data-reveal>
-            <div class="thumb" aria-hidden="true">
-              <svg class="diagram" data-draw data-speed="1.6" viewBox="0 0 160 100">
-                <path class="wire d-stroke" data-step="2" d="M80 24L40 74M80 24L80 74M80 24L120 74"/>
-                <circle class="box s2 d-stroke" data-step="1" cx="80" cy="22" r="11"/>
-                <circle class="box d-stroke" data-step="3" cx="40" cy="76" r="9"/>
-                <circle class="box d-stroke" data-step="3" cx="80" cy="76" r="9"/>
-                <circle class="box d-stroke" data-step="3" cx="120" cy="76" r="9"/>
-              </svg>
-            </div>
-            <div>
-              <h3><a href="#">Project Title Two</a></h3>
-              <p class="meta">Venue 2025 · with Co-Author</p>
-              <p>One-sentence summary of the contribution and the headline result.</p>
-              <ul class="links"><li><a href="#">paper</a></li><li><a href="#">code</a></li><li><a href="#">slides</a></li></ul>
-            </div>
-          </li>
+    <!-- ============ At a glance ============ -->
+    <section class="section" aria-labelledby="glance-h">
+      <h2 id="glance-h">At a glance</h2>
+      <dl class="spec" data-reveal>
+        <div><dt>Focus</dt><dd>LLM agents for RTL design and verification</dd></div>
+        <div><dt>Currently</dt><dd>Role · Organisation</dd></div>
+        <div><dt>Tools</dt><dd>SystemVerilog · SVA · Python · EDA flows · agent frameworks</dd></div>
+        <div><dt>Interests</dt><dd>Formal verification · HLS · evaluation of agents</dd></div>
+        <div><dt>Based in</dt><dd>City, Country</dd></div>
+        <div><dt>Open to</dt><dd>Collaborations · talks · reviewing</dd></div>
+      </dl>
+    </section>
 
-          <li class="work-item" data-reveal>
-            <div class="thumb" aria-hidden="true">
-              <svg class="diagram" data-draw data-speed="1.6" viewBox="0 0 160 100">
-                <defs><marker id="t3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-                <rect class="box s1 d-stroke" data-step="1" x="56" y="32" width="48" height="36"/>
-                <path class="wire d-stroke" data-step="2" d="M104 50C140 50 140 88 80 88C20 88 20 50 54 50" marker-end="url(#t3a)"/>
-                <path class="wire dashed d-fade" data-step="3" d="M80 32V12"/>
-              </svg>
-            </div>
-            <div>
-              <h3><a href="#">Project Title Three</a></h3>
-              <p class="meta">Preprint 2025</p>
-              <p>One-sentence summary of the contribution and the headline result.</p>
-              <ul class="links"><li><a href="#">preprint</a></li><li><a href="#">code</a></li></ul>
-            </div>
-          </li>
-        </ul>
-      </section>
+    <!-- ============ Experience ============ -->
+    <section class="section" aria-labelledby="time-h">
+      <h2 id="time-h">Experience</h2>
+      <!-- Each entry: data-start="YYYY-MM", data-end="YYYY-MM" or "present".
+           Layout and bars are computed by assets/js/timeline.js; without JS this is a plain two-column list. -->
+      <div class="tl2">
+        <div class="tl2-heads" aria-hidden="true"><span>Industry</span><span></span><span>Academia</span></div>
+        <div class="tl2-body">
+          <ol class="tl2-side tl2-ind" aria-label="Industry">
+            <li class="tl2-item" data-start="2020-08" data-end="2021-08">
+              <span class="tl2-logo fill" aria-hidden="true">I<img src="assets/logos/intel.png" alt="" onerror="this.remove()"></span>
+              <div class="tl2-text">
+                <p class="tl2-when">Aug 2020 – Aug 2021 <span class="tl2-tag">Industry</span></p>
+                <h3>Emulation Student</h3>
+                <p class="tl2-org">Intel</p>
+              </div>
+            </li>
+            <li class="tl2-item" data-start="2021-08" data-end="2023-04">
+              <span class="tl2-logo logo-wide" aria-hidden="true">H<img src="assets/logos/hailo.png" alt="" onerror="this.remove()"></span>
+              <div class="tl2-text">
+                <p class="tl2-when">Aug 2021 – Apr 2023 <span class="tl2-tag">Industry</span></p>
+                <h3>VLSI Design Student</h3>
+                <p class="tl2-org">Hailo</p>
+              </div>
+            </li>
+            <li class="tl2-item" data-start="2023-04" data-end="2026-09">
+              <span class="tl2-logo logo-wide" aria-hidden="true">H<img src="assets/logos/hailo.png" alt="" onerror="this.remove()"></span>
+              <div class="tl2-text">
+                <p class="tl2-when">Apr 2023 – Sep 2026 <span class="tl2-tag">Industry</span></p>
+                <h3>VLSI Design Engineer</h3>
+                <p class="tl2-org">Hailo</p>
+              </div>
+            </li>
+            <li class="tl2-item" data-start="2026-09" data-end="present">
+              <span class="tl2-logo" aria-hidden="true">G<img src="assets/logos/google.jpg" alt="" onerror="this.remove()"></span>
+              <div class="tl2-text">
+                <p class="tl2-when">Sep 2026 – present <span class="tl2-tag">Industry</span></p>
+                <h3>VLSI Design Engineer</h3>
+                <p class="tl2-org">Google</p>
+              </div>
+            </li>
+          </ol>
+          <div class="tl2-axis" aria-hidden="true"></div>
+          <ol class="tl2-side tl2-aca" aria-label="Academia">
+            <li class="tl2-item" data-start="2019-03" data-end="2023-04">
+              <span class="tl2-logo" aria-hidden="true">T<img src="assets/logos/technion.png" alt="" onerror="this.remove()"></span>
+              <div class="tl2-text">
+                <p class="tl2-when">Mar 2019 – Apr 2023 <span class="tl2-tag">Academia</span></p>
+                <h3>B.Sc. Electrical Engineering</h3>
+                <p class="tl2-org">Technion</p>
+              </div>
+            </li>
+            <li class="tl2-item" data-start="2025-10" data-end="present">
+              <span class="tl2-logo" aria-hidden="true">T<img src="assets/logos/technion.png" alt="" onerror="this.remove()"></span>
+              <div class="tl2-text">
+                <p class="tl2-when">Oct 2025 – present <span class="tl2-tag">Academia</span></p>
+                <h3>M.Sc. Agentic AI for Chip Design</h3>
+                <p class="tl2-org">Technion</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
 
-      <!-- ============ 3 · Notes / knowledge base ============ -->
-      <section id="notes" class="section" aria-labelledby="notes-h">
-        <h2 id="notes-h">Knowledge Base</h2>
-        <p>Placeholder: a public, linked notebook of topics you study, published from an
-          Obsidian vault. Each node is a note; each edge is a link between notes.</p>
-        <figure class="wide" data-reveal>
-          <div class="frame kb-preview" id="kb-graph">
-            <p class="muted mono kb-fallback">Graph preview requires JavaScript. <a href="kb/index.html">Open the notes →</a></p>
-          </div>
-          <figcaption>Live graph of the knowledge base: hover to highlight a note's neighbours,
-            drag nodes, click to open. Full graph with search and settings at <a href="kb/index.html">/kb</a>.</figcaption>
-        </figure>
-      </section>
-
-      <!-- ============ 4 · About ============ -->
-      <section id="about" class="section" aria-labelledby="about-h">
-        <h2 id="about-h">About</h2>
-        <p data-reveal>Placeholder for a short biography in the third or first person: current
-          position, research interests, and background. Lorem ipsum dolor sit amet, consectetur
-          adipiscing elit. Integer nec odio praesent libero sed cursus ante dapibus diam.</p>
-        <p data-reveal>Second paragraph: what you are looking for (collaborations, positions,
-          students) and how to reach you.</p>
-        <p data-reveal><a class="back" href="about/index.html">More about me: now, timeline and bio →</a></p>
-      </section>
-    </div>
+    <!-- ============ Bio ============ -->
+    <section class="section" aria-labelledby="bio-h">
+      <h2 id="bio-h">Bio</h2>
+      <p class="muted">For talks, papers and introductions. Copy whichever length you need.</p>
+      <div class="bios" data-reveal>
+        <div class="bio">
+          <div class="bio-head"><span>Short</span><button class="kb-btn copy-btn" type="button" data-copy="bio-short">Copy</button></div>
+          <p id="bio-short">Chris Shakkour researches agentic AI for chip design.</p>
+        </div>
+        <div class="bio">
+          <div class="bio-head"><span>Medium</span><button class="kb-btn copy-btn" type="button" data-copy="bio-medium">Copy</button></div>
+          <p id="bio-medium">Chris Shakkour is a researcher at Organisation working on LLM agents that generate
+            and verify hardware. Their work combines language models with EDA tools such as simulation and
+            formal verification to make RTL design faster and more reliable.</p>
+        </div>
+        <div class="bio">
+          <div class="bio-head"><span>Long</span><button class="kb-btn copy-btn" type="button" data-copy="bio-long">Copy</button></div>
+          <p id="bio-long">Chris Shakkour is a researcher at Organisation working on agentic AI for chip design.
+            Placeholder for a 150-word version: background, the problems you focus on, notable projects or
+            publications, and the venues where your work has appeared. Lorem ipsum dolor sit amet,
+            consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer" id="contact">
@@ -268,11 +191,7 @@
     </div>
   </footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" defer></script>
-  <script src="kb/data.js" defer></script>
-  <script src="assets/js/kb-graph.js" defer></script>
   <script src="assets/js/main.js" defer></script>
-  <script src="assets/js/diagrams.js" defer></script>
+  <script src="assets/js/timeline.js" defer></script>
 </body>
 </html>
