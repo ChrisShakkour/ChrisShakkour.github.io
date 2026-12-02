@@ -11,7 +11,7 @@
   const body = root.querySelector(".tl2-body");
   const axis = root.querySelector(".tl2-axis");
 
-  const PX_PER_YEAR = 170;
+  const PX_PER_YEAR = 140;
   const PAD_TOP = 64;      // room for the first card to centre on its dot
   const PAD_BOTTOM = 34;   // room for the "Now" marker
   const GAP = 10;          // min vertical gap between stacked cards
