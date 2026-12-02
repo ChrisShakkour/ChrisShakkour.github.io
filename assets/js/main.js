@@ -11,10 +11,14 @@
     if (window.SiteStyle && SiteStyle.darkByDefault()) return "dark";
     return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
+  // Shows the theme you would switch TO: a moon in light mode, a sun in dark mode.
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/>' +
+    '<path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
   function label() {
     if (!toggle) return;
     const next = currentTheme() === "dark" ? "light" : "dark";
-    toggle.textContent = currentTheme() === "dark" ? "○" : "●";
+    toggle.innerHTML = next === "dark" ? MOON : SUN;
     toggle.setAttribute("aria-label", "Switch to " + next + " theme");
     toggle.title = "Switch to " + next + " theme";
   }
@@ -33,7 +37,7 @@
   if (pick && window.SiteStyle) {
     SiteStyle.list.forEach(function (x) { pick.add(new Option(x[1], x[0])); });
     pick.value = SiteStyle.current();
-    pick.hidden = false;
+    pick.hidden = SiteStyle.list.length < 2;
     pick.addEventListener("change", function () { SiteStyle.set(pick.value); label(); });
   }
 

@@ -192,7 +192,10 @@
   --rule: #e4e4e4; --fill-1: #f6f6f5; --fill-2: #ebebea; --grid: rgba(0, 0, 0, .045);
   --role-a: #3567b0; --role-b: #c0602b; --role-c: #2e8657; --role-d: #8a4cab;
   --accent: var(--role-a);
-  --ui: "Inter", system-ui, sans-serif;
+  /* One typeface for all text: body, headings, labels, captions, diagrams */
+  --serif: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: var(--serif);
+  --ui: var(--serif);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -253,7 +256,6 @@
 [data-style="distill"] .kb-toolbar input,
 [data-style="distill"] .kb-forces,
 [data-style="distill"] .kb-tags li,
-[data-style="distill"] .theme-toggle,
 [data-style="distill"] .style-select { border-radius: 6px; }
 [data-style="distill"] .kb-graph-pane, [data-style="distill"] .kb-local { background-image: none; }
 [data-style="distill"] .note-body blockquote.callout { border-left-color: var(--accent); border-radius: 0 6px 6px 0; }

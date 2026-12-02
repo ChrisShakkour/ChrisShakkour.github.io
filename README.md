@@ -44,8 +44,9 @@ Motion respects `prefers-reduced-motion`, and every figure renders complete with
 
 ## Visual styles
 
-The header has a style switcher. The choice is remembered per browser, and
-`?style=<name>` previews or shares one (e.g. `https://chrisshakkour.github.io/?style=silicon`).
+The site uses the **Distill** style, with Inter for all text (JetBrains Mono only in code
+blocks). It is fixed in `boot.js` (`DEFAULT`), and the style switcher is hidden. The other
+styles below are kept in `styles.css`: to offer them again, set `list: STYLES` in `boot.js`.
 
 | Style | Feel |
 |---|---|
