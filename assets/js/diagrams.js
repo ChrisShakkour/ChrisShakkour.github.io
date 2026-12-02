@@ -22,7 +22,7 @@
         zoom: false,                       // never hijack page scrolling
         maxScale: 1.3,
         forces: { textFade: 0.3 },
-        onOpen: function (id) { location.href = "kb/#n=" + encodeURIComponent(id); }
+        onOpen: function (id) { location.href = "kb/index.html#n=" + encodeURIComponent(id); }
       });
       const hint = document.createElement("p");
       hint.className = "kb-preview-hint";
