@@ -109,7 +109,19 @@ def build_graph_only(vault, out, exclude):
             if tid and tid != nid:
                 links.add(tuple(sorted((nid, tid))))  # undirected: link direction is not published
 
-    nodes = [{"id": nid, "title": str(n["meta"].get("title") or nid), "tags": []} for nid, n in notes.items()]
+    # Short canvas label from the file name ("ChipNeMo – Domain-Adapted …" -> "ChipNeMo");
+    # names that would collide keep the start of their subtitle so they stay distinct.
+    short = {nid: nid.split(" – ", 1)[0] if " – " in nid and str(n["meta"].get("type", "")).strip('"') == "paper" else nid
+             for nid, n in notes.items()}
+    count = {}
+    for v in short.values():
+        count[v] = count.get(v, 0) + 1
+    for nid, v in short.items():
+        if count[v] > 1 and " – " in nid:
+            words = nid.split(" – ", 1)[1].split()
+            short[nid] = v + " – " + " ".join(words[:4]) + ("…" if len(words) > 4 else "")
+    nodes = [{"id": nid, "title": str(n["meta"].get("title") or nid), "label": short[nid], "tags": []}
+             for nid, n in notes.items()]
     data = {
         "generated": datetime.date.today().isoformat(),
         "graphOnly": True,

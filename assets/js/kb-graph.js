@@ -44,11 +44,10 @@
     let fade = 0, fadeTarget = 0, raf = 0;
 
     /* ---------- Data ---------- */
-    // Canvas label: a short name ("ChipNeMo" for "ChipNeMo: Domain-Adapted LLMs …"); the pane shows the full title.
-    const shortName = (t) => { const i = t.indexOf(": "); return i > 0 && i <= 32 ? t.slice(0, i) : t; };
+    // Canvas label: an optional short name from build_kb.py ("ChipNeMo"); the pane shows the full title.
     const all = data.nodes.map((n) => {
       const title = n.title || n.id;
-      return { id: n.id, title, label: n.label || shortName(title), tags: n.tags || [] };
+      return { id: n.id, title, label: n.label || title, tags: n.tags || [] };
     });
     const byId = new Map(all.map((n) => [n.id, n]));
     const edges = [], seen = new Set();
