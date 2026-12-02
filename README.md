@@ -80,9 +80,19 @@ git add . && git commit -m "Update site" && git push
 `/kb` is a graph view of an Obsidian vault: physics layout, drag nodes, scroll to zoom,
 hover to highlight neighbours, click to open a note (with backlinks and a local graph),
 search (`Ctrl+K`, also matches `#tags`), and a **Forces** panel like Obsidian's.
-The homepage shows a live preview of the same graph.
+The site currently shows the **graph only** of the private vault
+`Agentic-Ai-For-Chip-Design` (titles and links, no note text). Rebuild it after changing the vault:
 
-Publish notes from a vault:
+```
+python tools/build_kb.py ../Agentic-Ai-For-Chip-Design --graph-only --exclude README.md
+```
+
+`--graph-only` writes each note's title and the links between notes, nothing else: no note
+text, tags, frontmatter, folder names, file paths or attachments. Add `graph: false` to a
+note's frontmatter (or `--exclude <folder>`) to leave it out entirely. Check the titles
+before pushing: a title is public even when the note is not.
+
+To publish full notes instead:
 
 1. In Obsidian, add `publish: true` to the frontmatter of each note you want public.
 2. Build:
@@ -95,7 +105,7 @@ Privacy: only `publish: true` notes are included. Links to unpublished notes bec
 plain text, so they create no node or edge, and their contents never leave your machine.
 Note that the repo is public: anything in `kb/data.js` is readable on GitHub.
 
-`tools/sample-vault/` holds the placeholder notes currently shown.
+`tools/sample-vault/` holds placeholder notes for trying out the full-note mode.
 
 Files: `kb/index.html` (page), `kb/data.js` (generated), `assets/js/kb-graph.js`
 (graph engine), `assets/js/kb.js` (note pane, search, routing), `tools/build_kb.py`.

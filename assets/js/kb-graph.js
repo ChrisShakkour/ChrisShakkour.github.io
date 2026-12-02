@@ -44,7 +44,12 @@
     let fade = 0, fadeTarget = 0, raf = 0;
 
     /* ---------- Data ---------- */
-    const all = data.nodes.map((n) => ({ id: n.id, title: n.title || n.id, tags: n.tags || [] }));
+    // Canvas label: a short name ("ChipNeMo" for "ChipNeMo: Domain-Adapted LLMs …"); the pane shows the full title.
+    const shortName = (t) => { const i = t.indexOf(": "); return i > 0 && i <= 32 ? t.slice(0, i) : t; };
+    const all = data.nodes.map((n) => {
+      const title = n.title || n.id;
+      return { id: n.id, title, label: n.label || shortName(title), tags: n.tags || [] };
+    });
     const byId = new Map(all.map((n) => [n.id, n]));
     const edges = [], seen = new Set();
     data.links.forEach((l) => {
@@ -213,9 +218,9 @@
         if (alpha < 0.02) continue;
         ctx.globalAlpha = alpha;
         const y = n.y + radius(n) + 3 / sk;
-        ctx.strokeText(n.title, n.x, y);
+        ctx.strokeText(n.label, n.x, y);
         ctx.fillStyle = strong ? C.ink : C.ink2;
-        ctx.fillText(n.title, n.x, y);
+        ctx.fillText(n.label, n.x, y);
       }
       ctx.globalAlpha = 1;
     }
@@ -310,6 +315,9 @@
     sim.alpha(1);
     for (let i = 0; i < 300; i++) sim.tick();
     fit(0);
+    // Where each node ends up; used to aim focusNode() while the bloom is still moving.
+    const settled = new Map(nodes.map((n) => [n.id, [n.x, n.y]]));
+    let blooming = !reduce;
     if (reduce) {
       requestDraw();
     } else {
@@ -318,6 +326,7 @@
       // Re-frame once when the bloom settles, unless the reader already zoomed or dragged.
       sim.on("end.fit", () => {
         sim.on("end.fit", null);
+        blooming = false;
         if (!touched) fit(600);
       });
     }
@@ -330,7 +339,8 @@
         if (!n || !nodes.includes(n) || !W) return;
         touched = true;   // don't let the settle-refit undo this
         const k = Math.max(transform.k, minScale || 1.3);
-        setTransform(d3.zoomIdentity.translate(W / 2 - n.x * k, H / 2 - n.y * k).scale(k), 650);
+        const [x, y] = blooming && settled.has(id) ? settled.get(id) : [n.x, n.y];
+        setTransform(d3.zoomIdentity.translate(W / 2 - x * k, H / 2 - y * k).scale(k), 650);
       },
       search(q) {
         q = (q || "").trim().toLowerCase();

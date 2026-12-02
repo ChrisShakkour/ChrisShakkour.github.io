@@ -22,6 +22,9 @@
     nbrs.get(l.target).add(l.source);
   });
 
+  // Graph-only data (private vault): titles and links only, no note text.
+  const graphOnly = !!KB.graphOnly;
+
   const go = (id) => { location.hash = "n=" + encodeURIComponent(id); };
   const href = (id) => "#n=" + encodeURIComponent(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -37,6 +40,7 @@
 
   /* ---------- Search ---------- */
   const search = document.getElementById("kb-search");
+  if (graphOnly) search.placeholder = "Search notes…";
   let hits = [];
   search.addEventListener("input", () => {
     hits = graph.search(search.value);
@@ -125,12 +129,16 @@
       '<article class="note">' +
         '<p class="kicker">Note</p>' +
         "<h1>" + esc(n.title) + "</h1>" +
-        (n.tags.length ? '<ul class="kb-tags">' + n.tags.map((t) => "<li>#" + esc(t) + "</li>").join("") + "</ul>" : "") +
+        (n.tags && n.tags.length ? '<ul class="kb-tags">' + n.tags.map((t) => "<li>#" + esc(t) + "</li>").join("") + "</ul>" : "") +
         '<div data-body></div>' +
-        '<section class="kb-sub"><h2>Linked mentions</h2>' + list(back.get(id)) + "</section>" +
+        (graphOnly
+          ? '<p class="muted">The notes themselves are private; only titles and links are shown here.</p>' +
+            '<section class="kb-sub"><h2>Linked notes</h2>' + list(nbrs.get(id)) + "</section>"
+          : '<section class="kb-sub"><h2>Linked mentions</h2>' + list(back.get(id)) + "</section>") +
         '<section class="kb-sub"><h2>Local graph</h2><div class="kb-local"></div></section>' +
       "</article>";
-    pane.querySelector("[data-body]").replaceWith(render(KB.notes[id] || "", n.title));
+    const slot = pane.querySelector("[data-body]");
+    if (graphOnly) slot.remove(); else slot.replaceWith(render((KB.notes || {})[id] || "", n.title));
 
     // Local graph: this note + its neighbours
     if (local) local.destroy();
@@ -155,8 +163,12 @@
       '<article class="note">' +
         '<p class="kicker">Knowledge Base</p>' +
         "<h1>Notes</h1>" +
-        '<div class="note-body"><p>Placeholder: a public, linked notebook on agentic AI for chip design. ' +
-        "Each node is a note and each edge a link. Click a node, or pick a note below.</p></div>" +
+        '<div class="note-body"><p>' + (graphOnly
+          ? "A map of my research notes on agentic AI for chip design: papers on LLMs for RTL, verification " +
+            "and EDA, and the knowledge and retrieval methods they build on. Each node is a note and each edge a link. " +
+            "The notes themselves are private. Click a node to see what it connects to."
+          : "Placeholder: a public, linked notebook on agentic AI for chip design. " +
+            "Each node is a note and each edge a link. Click a node, or pick a note below.") + "</p></div>" +
         '<p class="mono muted kb-meta">' + KB.nodes.length + " notes · updated " + esc(KB.generated || "") + "</p>" +
         '<section class="kb-sub"><h2>Index</h2>' + list(byId.keys()) + "</section>" +
       "</article>";
