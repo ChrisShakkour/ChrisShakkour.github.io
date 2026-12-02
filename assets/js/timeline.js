@@ -82,6 +82,10 @@
   /* ---------- Place cards: at their bar's top, pushed down to avoid overlaps ---------- */
   const narrow = matchMedia("(max-width: 760px)");
   function layout() {
+    // Same size for every card: equal width comes from CSS, equal height from the tallest card.
+    items.forEach(function (it) { it.el.style.height = ""; });
+    const h = Math.max.apply(null, items.map(function (it) { return it.el.offsetHeight; }));
+    items.forEach(function (it) { it.el.style.height = h + "px"; });
     const groups = narrow.matches
       ? [items]
       : [items.filter(function (i) { return i.side === "ind"; }), items.filter(function (i) { return i.side === "aca"; })];

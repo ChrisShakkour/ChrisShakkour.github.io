@@ -515,7 +515,7 @@ tr.best td { font-weight: 600; }
 .tl2.is-laid .tl2-body { position: relative; grid-template-columns: 1fr var(--axis) 1fr; gap: 0; }
 .tl2.is-laid .tl2-side { position: relative; }
 .tl2.is-laid .tl2-item { position: absolute; margin: 0; }
-.tl2.is-laid .tl2-item { width: max-content; max-width: min(300px, calc(100% - 20px)); }
+.tl2.is-laid .tl2-item { width: min(290px, calc(100% - 20px)); box-sizing: border-box; }   /* every card the same size (height set in timeline.js) */
 .tl2.is-laid .tl2-ind .tl2-item { right: 20px; text-align: right; }
 .tl2.is-laid .tl2-aca .tl2-item { left: 20px; }
 /* connector from card to its bar */
