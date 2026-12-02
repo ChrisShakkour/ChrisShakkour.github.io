@@ -190,7 +190,8 @@
         if (focus && !lit(n.id)) alpha = 1 - 0.8 * dim;
         else if (searching && !matches.has(n.id)) alpha = 0.18;
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = (focus && lit(n.id) && dim > 0.5) || isCur(n.id) ? C.accent : (n.color || C.node);
+        // Only the hovered note and the open note take the accent; linked notes keep their colour group.
+        ctx.fillStyle = (focus && n.id === focus && dim > 0.5) || isCur(n.id) ? C.accent : (n.color || C.node);
         ctx.beginPath();
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fill();
