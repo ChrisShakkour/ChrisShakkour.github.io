@@ -465,7 +465,7 @@ tr.best td { font-weight: 600; }
 
 /* Two-sided timeline (assets/js/timeline.js): industry | axis | academia, drawn to scale */
 .tl2 {
-  --tl-current: var(--gold, #E8B84A);  /* ongoing roles: filled gold */
+  --tl-current: var(--accent);         /* ongoing roles: filled with the accent */
   --tl-past: var(--accent);            /* finished roles: hollow outline */
   --axis: 96px;
   width: min(880px, calc(100vw - 2 * var(--gutter)));
