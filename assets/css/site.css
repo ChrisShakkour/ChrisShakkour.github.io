@@ -80,7 +80,7 @@ body {
   line-height: 1.62;
   font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
-  counter-reset: figure table;
+  counter-reset: table;
 }
 
 h1, h2, h3 { font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
@@ -225,11 +225,9 @@ figure .frame svg { display: block; width: 100%; height: auto; min-width: 620px;
 figure.compact .frame svg { min-width: 0; }
 
 figcaption {
-  counter-increment: figure;
   font-size: var(--step--1); color: var(--ink-2); line-height: 1.5;
   margin-top: 12px; max-width: var(--measure);
 }
-figcaption::before { content: "Figure " counter(figure) ". "; font-weight: 600; color: var(--ink); }
 .wide figcaption { margin-left: auto; margin-right: auto; }
 
 /* SVG diagram vocabulary: one consistent style for every figure */

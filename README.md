@@ -8,7 +8,7 @@ element and are drawn in with anime.js as they scroll into view.
 ## Structure
 
 ```
-index.html               home: front matter, Figure 1, work, publications, KB, about, contact
+index.html               home: front matter, hero figure, projects, KB, about, contact
 about/index.html         about page: intro + photo slot, now, at a glance, two-sided timeline, bios
 assets/js/timeline.js    to-scale industry/academia timeline (entries use data-start / data-end)
 projects/example.html    template for a paper-style project write-up (copy per project)
@@ -38,7 +38,7 @@ Every figure is inline SVG using one shared vocabulary:
 | `<circle class="pulse" data-along="#path">` | token that travels a path after drawing |
 
 Colors come from CSS variables, so every diagram works in light and dark mode
-automatically. Figures and tables are numbered automatically.
+automatically. Tables are numbered automatically; figures are not.
 
 Motion respects `prefers-reduced-motion`, and every figure renders complete without JavaScript.
 
