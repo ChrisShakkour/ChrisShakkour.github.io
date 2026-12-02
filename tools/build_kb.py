@@ -120,11 +120,37 @@ def build_graph_only(vault, out, exclude):
         if count[v] > 1 and " – " in nid:
             words = nid.split(" – ", 1)[1].split()
             short[nid] = v + " – " + " ".join(words[:4]) + ("…" if len(words) > 4 else "")
-    nodes = [{"id": nid, "title": str(n["meta"].get("title") or nid), "label": short[nid], "tags": []}
-             for nid, n in notes.items()]
+    # Colour groups from the vault's Obsidian graph settings ("tag:#pillar-a" -> colour).
+    # Only a group number and the colour are published, never the tag names.
+    groups = []
+    try:
+        cfg = json.loads((vault / ".obsidian" / "graph.json").read_text(encoding="utf-8"))
+        for g in cfg.get("colorGroups", []):
+            m = re.fullmatch(r"\s*tag:#?([\w/-]+)\s*", g.get("query", ""))
+            if m:
+                groups.append((m.group(1).lower(), "#%06x" % int(g["color"]["rgb"])))
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+
+    def group_of(n):
+        tags = {str(t).lstrip("#").lower() for t in as_list(n["meta"].get("tags"))}
+        tags |= {t.lower() for t in TAG_RE.findall(CODE_RE.sub("", COMMENT_RE.sub("", n["body"])))}
+        for i, (tag, _) in enumerate(groups):   # first matching group wins, as in Obsidian
+            if tag in tags or any(t.startswith(tag + "/") for t in tags):
+                return i
+        return None
+
+    nodes = []
+    for nid, n in notes.items():
+        node = {"id": nid, "title": str(n["meta"].get("title") or nid), "label": short[nid], "tags": []}
+        g = group_of(n)
+        if g is not None:
+            node["g"] = g
+        nodes.append(node)
     data = {
         "generated": datetime.date.today().isoformat(),
         "graphOnly": True,
+        "colors": [c for _, c in groups],
         "nodes": nodes,
         "links": [{"source": a, "target": b} for a, b in sorted(links)],
     }

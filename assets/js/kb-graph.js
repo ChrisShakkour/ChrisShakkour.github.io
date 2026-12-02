@@ -47,7 +47,8 @@
     // Canvas label: an optional short name from build_kb.py ("ChipNeMo"); the pane shows the full title.
     const all = data.nodes.map((n) => {
       const title = n.title || n.id;
-      return { id: n.id, title, label: n.label || title, tags: n.tags || [] };
+      return { id: n.id, title, label: n.label || title, tags: n.tags || [],
+               color: n.g != null && data.colors ? data.colors[n.g] : null };
     });
     const byId = new Map(all.map((n) => [n.id, n]));
     const edges = [], seen = new Set();
@@ -68,7 +69,7 @@
     });
 
     let nodes = [], links = [];
-    const radius = (n) => (2.5 + Math.sqrt(n.deg) * 2.3) * F.nodeSize;
+    const radius = (n) => (3 + Math.sqrt(n.deg) * 1.5) * F.nodeSize;
 
     /* ---------- Physics ---------- */
     const sim = d3.forceSimulation()
@@ -85,11 +86,9 @@
     function applyForces() {
       sim.force("link").distance(F.linkDistance).strength(F.linkStrength);
       sim.force("charge").strength(-F.repel).distanceMax(700);
-      // Aspect-aware centering: wide frames get a weaker horizontal pull so the graph fills them.
-      const ax = W && H ? clamp(H / W, 0.3, 1) : 1;
-      const ay = W && H ? clamp(W / H, 0.3, 1) : 1;
-      sim.force("x").strength(F.center * ax);
-      sim.force("y").strength(F.center * ay);
+      // Equal pull in x and y, like Obsidian: with no link force the notes settle into a round disc.
+      sim.force("x").strength(F.center);
+      sim.force("y").strength(F.center);
       sim.force("collide").radius((d) => radius(d) + 3);
     }
     function applyData() {
@@ -188,7 +187,7 @@
         if (focus && !lit(n.id)) alpha = 1 - 0.8 * dim;
         else if (searching && !matches.has(n.id)) alpha = 0.18;
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = (focus && lit(n.id) && dim > 0.5) || n.id === current ? C.accent : C.node;
+        ctx.fillStyle = (focus && lit(n.id) && dim > 0.5) || n.id === current ? C.accent : (n.color || C.node);
         ctx.beginPath();
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fill();
@@ -369,13 +368,15 @@
     };
   }
 
+  // Close to Obsidian's graph: no link pull, short links, a firm pull to the centre,
+  // so notes settle into a round, evenly spaced disc and links are drawn across it.
   KBGraph.defaults = {
-    center: 0.08,        // pull toward the middle
-    repel: 160,          // node repulsion
-    linkDistance: 70,
-    linkStrength: 0.5,
+    center: 0.12,        // pull toward the middle
+    repel: 140,          // node repulsion
+    linkDistance: 30,
+    linkStrength: 0,     // 0 = links do not pull notes together (Obsidian "link force")
     nodeSize: 1,
-    textFade: 1.0,       // zoom level at which labels are fully visible
+    textFade: 1.6,       // zoom level at which labels are fully visible
     orphans: true        // show notes with no links
   };
 
