@@ -293,7 +293,9 @@ figcaption {
 /* Home: the research map. Round layout, so a near-square stage, no frame. */
 .kb-home { margin: 24px 0 0; }
 .kb-home .kb-preview {
-  height: clamp(340px, 82vw, 560px); max-width: 640px; margin: 0 auto;
+  /* wider than the text column on desktop, centred on the page; full width on phones */
+  width: min(860px, calc(100vw - 32px)); margin-left: 50%; translate: -50% 0;
+  height: clamp(360px, 92vw, 700px);
   border-radius: 12px; background: radial-gradient(closest-side, var(--fill-1, rgba(127,127,127,.06)), transparent);
 }
 .kb-preview .kb-canvas { touch-action: pan-y; }   /* never trap page scrolling */

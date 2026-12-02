@@ -4,6 +4,7 @@
 //
 //   const g = KBGraph(container, { nodes:[{id,title,tags}], links:[{source,target}] }, {
 //     zoom: true,            // wheel / pinch zoom + pan (false for embedded previews)
+//     fitPad: 48,            // margin kept around the graph when fitting it to the frame
 //     drift: 0,              // > 0: gentle idle motion after the layout settles (e.g. 0.012)
 //     current: "Note id",    // ring around the open note
 //     onOpen: id => {},      // node clicked
@@ -117,7 +118,7 @@
       if (!nodes.length || !W) return;
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       nodes.forEach((n) => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); });
-      const pad = 48;
+      const pad = opts.fitPad != null ? opts.fitPad : 48;
       const k = clamp(Math.min((W - 2 * pad) / Math.max(1, x1 - x0), (H - 2 * pad) / Math.max(1, y1 - y0)), 0.2, opts.maxScale);
       setTransform(d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, H / 2 - k * (y0 + y1) / 2).scale(k), duration);
     }
