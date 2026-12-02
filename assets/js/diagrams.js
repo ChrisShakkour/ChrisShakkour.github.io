@@ -21,7 +21,7 @@
       window.KBGraph(graphHost, window.KB, {
         zoom: false,                       // no zoom or pan: hover and explore only
         maxScale: 1.3,
-        drift: 0.02,                       // slight idle motion
+        drift: 0.025,                      // slight idle motion
         onOpen: function (id) { location.href = "kb/index.html#n=" + encodeURIComponent(id); }
       });
       const hint = document.createElement("p");
