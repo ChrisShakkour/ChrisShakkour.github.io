@@ -129,6 +129,10 @@
       '<article class="note">' +
         '<p class="kicker">Note</p>' +
         "<h1>" + esc(n.title) + "</h1>" +
+        (/^https:\/\//.test(n.url || "")
+          ? '<p class="kb-paper"><a href="' + esc(n.url) + '" target="_blank" rel="noopener">Read the paper ↗</a>' +
+            ' <span class="mono muted">' + esc(new URL(n.url).hostname.replace(/^www\./, "")) + "</span></p>"
+          : "") +
         (n.tags && n.tags.length ? '<ul class="kb-tags">' + n.tags.map((t) => "<li>#" + esc(t) + "</li>").join("") + "</ul>" : "") +
         '<div data-body></div>' +
         (graphOnly

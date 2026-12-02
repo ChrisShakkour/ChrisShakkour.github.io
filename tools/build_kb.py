@@ -146,6 +146,10 @@ def build_graph_only(vault, out, exclude):
         g = group_of(n)
         if g is not None:
             node["g"] = g
+        # Paper notes: publish the paper's own public link (frontmatter `link:`), nothing else.
+        link = str(n["meta"].get("link", "")).strip()
+        if str(n["meta"].get("type", "")).strip('"') == "paper" and re.fullmatch(r"https://[^\s\"'<>]+", link):
+            node["url"] = link
         nodes.append(node)
     data = {
         "generated": datetime.date.today().isoformat(),

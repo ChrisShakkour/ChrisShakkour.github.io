@@ -377,7 +377,7 @@
     linkStrength: 0,     // 0 = links do not pull notes together (Obsidian "link force")
     nodeSize: 1,
     textFade: 1.6,       // zoom level at which labels are fully visible
-    orphans: true        // show notes with no links
+    orphans: false       // hide notes with no links
   };
 
   window.KBGraph = KBGraph;

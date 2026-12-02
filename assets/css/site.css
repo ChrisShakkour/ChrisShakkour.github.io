@@ -653,3 +653,7 @@ tr.best td { font-weight: 600; }
   figure .frame { background-image: none; }
   a { text-decoration: none; }
 }
+/* Paper link in the note pane (graph-only notes) */
+.kb-paper { margin: 4px 0 20px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.kb-paper a { font-weight: 500; }
+.kb-paper .mono { font-size: .75rem; }

@@ -91,7 +91,9 @@ python tools/build_kb.py ../Agentic-Ai-For-Chip-Design --graph-only --exclude RE
 text, tags, frontmatter, folder names, file paths or attachments. Add `graph: false` to a
 note's frontmatter (or `--exclude <folder>`) to leave it out entirely.
 Node colours follow the vault's Obsidian colour groups (`tag:#…` queries in
-`.obsidian/graph.json`); only a group number and its colour are published, not the tag. Check the titles
+`.obsidian/graph.json`); only a group number and its colour are published, not the tag.
+Paper notes (`type: paper`) also publish their `link:` URL (https only), shown as
+"Read the paper" in the note pane. Notes with no links are hidden by default (Forces → Show orphans). Check the titles
 before pushing: a title is public even when the note is not.
 
 To publish full notes instead:
