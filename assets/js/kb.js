@@ -149,11 +149,11 @@
     const ids = new Set([id].concat(Array.from(nbrs.get(id))));
     local = KBGraph(pane.querySelector(".kb-local"), {
       nodes: KB.nodes.filter((x) => ids.has(x.id)),
-      links: KB.links.filter((l) => ids.has(l.source) && ids.has(l.target))
+      links: KB.links.filter((l) => ids.has(l.source) && ids.has(l.target)),
+      colors: KB.colors   // keep the colour groups in the local graph
     }, { zoom: false, current: id, onOpen: go, maxScale: 1.4, forces: { textFade: 0.2, linkDistance: 55, repel: 180 } });
 
-    graph.setCurrent(id);
-    graph.focusNode(id);
+    graph.setCurrent(id);   // mark it, but leave the view where the reader put it (no auto-zoom)
     document.title = n.title + " · Knowledge Base";
     pane.scrollTop = 0;
     if (matchMedia("(max-width: 860px)").matches) pane.scrollIntoView({ behavior: "smooth", block: "start" });
