@@ -162,6 +162,9 @@
       const lit = (id) => (focus ? id === focus || near.has(id) : true);
       const searching = !focus && matches;
       const dim = focus ? fade : 0;
+      // The open note keeps its highlight only while nothing else is hovered, or when it is
+      // the hovered note or one of its neighbours; otherwise it dims like any other node.
+      const isCur = (id) => id === current && (!focus || lit(id));
       const sk = Math.sqrt(k);
 
       // Edges
@@ -187,11 +190,11 @@
         if (focus && !lit(n.id)) alpha = 1 - 0.8 * dim;
         else if (searching && !matches.has(n.id)) alpha = 0.18;
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = (focus && lit(n.id) && dim > 0.5) || n.id === current ? C.accent : (n.color || C.node);
+        ctx.fillStyle = (focus && lit(n.id) && dim > 0.5) || isCur(n.id) ? C.accent : (n.color || C.node);
         ctx.beginPath();
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
         ctx.fill();
-        if (n.id === current || (searching && matches.has(n.id))) {
+        if (isCur(n.id) || (searching && matches.has(n.id))) {
           ctx.globalAlpha = 1;
           ctx.strokeStyle = C.accent;
           ctx.lineWidth = 1.5 / sk;
@@ -211,7 +214,7 @@
       ctx.lineWidth = 3 / sk;
       ctx.strokeStyle = C.paper;
       for (const n of nodes) {
-        const strong = n.id === current || (focus && lit(n.id)) || (searching && matches.has(n.id));
+        const strong = isCur(n.id) || (focus && lit(n.id)) || (searching && matches.has(n.id));
         let alpha = strong ? Math.max(zoomA, focus ? dim : 1) : zoomA * (focus ? 1 - 0.85 * dim : searching ? 0.25 : 1);
         if (alpha < 0.02) continue;
         ctx.globalAlpha = alpha;
