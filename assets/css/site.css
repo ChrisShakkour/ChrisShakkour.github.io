@@ -588,7 +588,7 @@ tr.best td { font-weight: 600; }
   .spec div { grid-template-columns: 1fr; gap: 2px; }
 }
 
-/* Icon links (About page footer) */
+/* Icon links (contact row in the footer of every page) */
 .icon-links {
   display: flex; justify-content: center; flex-wrap: wrap; gap: 20px;
   list-style: none; margin: 0; padding: 0;
@@ -600,16 +600,22 @@ tr.best td { font-weight: 600; }
 }
 .icon-links a:hover, .icon-links a:focus-visible { color: var(--accent); transform: translateY(-2px); }
 .icon-links svg { width: 24px; height: 24px; display: block; }
-.section .icon-links { justify-content: flex-start; margin-left: -10px; }   /* home Contact: aligned with the text column */
-.connect { margin: 64px 0 0; padding-top: 28px; border-top: 1px solid var(--rule); text-align: center; }
-.connect p { font-family: var(--ui); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); margin: 0 0 16px; }
 
 /* ---------- 12. Footer ---------- */
 .site-footer {
   margin-top: 96px; border-top: 1px solid var(--rule);
   padding: 28px 0 48px; font-family: var(--ui); font-size: .75rem; color: var(--ink-3);
 }
-.site-footer .shell { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.site-footer .shell { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.footer-links { gap: 6px; }
+.footer-links a { width: 44px; height: 44px; }
+.footer-links svg { width: 26px; height: 26px; }
+/* Knowledge base fills the screen: keep its footer to one slim row */
+.kb-page .site-footer { margin-top: 0; padding: 4px 0; flex: none; }
+@media (max-width: 640px) {
+  .site-footer .shell { flex-direction: column; text-align: center; }
+  .site-footer .shell > .footer-links { order: -1; }   /* icons first on phones */
+}
 
 /* ---------- 13. Motion (progressive enhancement) ---------- */
 /* Only hidden when JS is running AND motion is allowed, so content never disappears. */
