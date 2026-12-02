@@ -1,7 +1,7 @@
 // timeline.js: two-sided, to-scale timeline (About page).
 // Markup: .tl2 > .tl2-body > ol.tl2-ind / .tl2-axis / ol.tl2-aca, each li.tl2-item with
 //   data-start="YYYY-MM" and data-end="YYYY-MM" | "present".
-// Oldest at the top, "Now" at the bottom. Each entry gets a bar on the axis spanning its
+// Oldest at the top, today at the bottom. Each entry gets a bar on the axis spanning its
 // dates; its card sits at the bar's start and is pushed down only if it would overlap the card above.
 (function () {
   "use strict";
@@ -13,7 +13,7 @@
 
   const PX_PER_YEAR = 120;
   const PAD_TOP = 64;      // room for the first card to centre on its dot
-  const PAD_BOTTOM = 34;   // room for the "Now" marker
+  const PAD_BOTTOM = 16;   // room below the end of the line
   const GAP = 10;          // min vertical gap between stacked cards
 
   const now = (function () {
@@ -31,7 +31,8 @@
       el: el,
       s: parse(el.dataset.start),
       e: parse(el.dataset.end),
-      side: el.closest(".tl2-ind") ? "ind" : "aca"
+      side: el.closest(".tl2-ind") ? "ind" : "aca",
+      current: el.dataset.end === "present"
     };
   });
   if (!items.length) return;
@@ -50,19 +51,19 @@
   };
   add("tl2-line");
   for (let yr = Math.floor(first); yr <= Math.floor(top); yr++) {
-    if (y(yr) < 8 || y(top) - y(yr) < 20) continue;  // off the top, or too close to "Now"
+    if (y(yr) < 8 || y(top) - y(yr) < 20) continue;  // off the top, or too close to the end of the line
     add("tl2-year", String(yr)).style.top = y(yr) + "px";
   }
-  add("tl2-now", "Now").style.top = y(top) + "px";
 
   items.forEach(function (it, i) {
-    const bar = add("tl2-bar " + it.side);
+    const cur = it.current ? " is-current" : "";       // ongoing roles are filled gold, past ones hollow
+    const bar = add("tl2-bar " + it.side + cur);
     bar.style.top = y(it.s) + "px";
     // 3px shorter so back-to-back roles (e.g. one job ending the month the next starts) stay visibly separate
     bar.style.height = Math.max(4, (it.e - it.s) * PX_PER_YEAR - 3) + "px";
     bar.style.transitionDelay = (i * 90) + "ms";
     it.bar = bar;
-    const dot = add("tl2-dot " + it.side);              // start date
+    const dot = add("tl2-dot " + it.side + cur);        // start date
     dot.style.top = y(it.s) + "px";
     it.dot = dot;
 

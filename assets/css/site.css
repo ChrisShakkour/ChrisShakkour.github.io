@@ -465,8 +465,8 @@ tr.best td { font-weight: 600; }
 
 /* Two-sided timeline (assets/js/timeline.js): industry | axis | academia, drawn to scale */
 .tl2 {
-  --tl-ind: var(--accent);        /* industry bars: solid  */
-  --tl-aca: var(--accent);        /* academia bars: hollow */
+  --tl-current: var(--gold, #E8B84A);  /* ongoing roles: filled gold */
+  --tl-past: var(--accent);            /* finished roles: hollow outline */
   --axis: 96px;
   width: min(880px, calc(100vw - 2 * var(--gutter)));
   margin: 28px 0 0 50%; transform: translateX(-50%);
@@ -536,8 +536,11 @@ tr.best td { font-weight: 600; }
   position: absolute; width: 6px; border-radius: 3px; transform-origin: 50% 0;
   transition: width var(--fast) var(--ease), transform 900ms var(--ease);
 }
-.tl2-bar.ind { left: 10px; background: var(--tl-ind); }
-.tl2-bar.aca { right: 10px; border: 1.5px solid var(--tl-aca); background: var(--paper); }
+/* Past roles: hollow. Current roles (data-end="present"): filled gold. */
+.tl2-bar { border: 1.5px solid var(--tl-past); background: var(--paper); box-sizing: border-box; }
+.tl2-bar.ind { left: 10px; }
+.tl2-bar.aca { right: 10px; }
+.tl2-bar.is-current { background: var(--tl-current); border-color: var(--tl-current); }
 .tl2-bar.is-hot { width: 8px; }
 /* start-date dots: centred on each lane's bar (bar centre = 13px from the axis edge) */
 .tl2-dot {
@@ -545,8 +548,10 @@ tr.best td { font-weight: 600; }
   box-shadow: 0 0 0 2px var(--paper); z-index: 1;
   transition: transform var(--fast) var(--ease);
 }
-.tl2-dot.ind { left: 7px; background: var(--tl-ind); }
-.tl2-dot.aca { right: 7px; background: var(--paper); border: 2px solid var(--tl-aca); box-sizing: border-box; }
+.tl2-dot { background: var(--paper); border: 2px solid var(--tl-past); box-sizing: border-box; }
+.tl2-dot.ind { left: 7px; }
+.tl2-dot.aca { right: 7px; }
+.tl2-dot.is-current { background: var(--tl-current); border-color: var(--tl-current); }
 .tl2-dot.is-hot { transform: scale(1.25); }
 .tl2-item.is-hot { border-color: var(--accent); }
 .tl2-item.is-hot::after { background: var(--accent); }
