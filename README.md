@@ -8,7 +8,7 @@ element and are drawn in with anime.js as they scroll into view.
 ## Structure
 
 ```
-index.html               home (about): intro + photo slot, now, at a glance, two-sided timeline, bios
+index.html               home (about): intro + photo slot, research map (KB graph preview), timeline, bios
 projects/index.html      project list
 about/index.html         redirect to the home page (keeps old links working)
 assets/js/timeline.js    to-scale industry/academia timeline (entries use data-start / data-end)

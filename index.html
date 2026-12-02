@@ -55,28 +55,16 @@
       </figure>
     </section>
 
-    <!-- ============ Now ============ -->
-    <section class="section" aria-labelledby="now-h">
-      <h2 id="now-h">Now</h2>
-      <p class="meta">Updated <time datetime="2026-11">November 2026</time></p>
-      <ul class="now" data-reveal>
-        <li>Placeholder: building a multi-agent flow for RTL generation and verification.</li>
-        <li>Placeholder: writing up results on agent-written assertions (SVA).</li>
-        <li>Placeholder: reading about memory and retrieval for long debug sessions.</li>
-      </ul>
-    </section>
-
-    <!-- ============ At a glance ============ -->
-    <section class="section" aria-labelledby="glance-h">
-      <h2 id="glance-h">At a glance</h2>
-      <dl class="spec" data-reveal>
-        <div><dt>Focus</dt><dd>LLM agents for RTL design and verification</dd></div>
-        <div><dt>Currently</dt><dd>Role · Organisation</dd></div>
-        <div><dt>Tools</dt><dd>SystemVerilog · SVA · Python · EDA flows · agent frameworks</dd></div>
-        <div><dt>Interests</dt><dd>Formal verification · HLS · evaluation of agents</dd></div>
-        <div><dt>Based in</dt><dd>City, Country</dd></div>
-        <div><dt>Open to</dt><dd>Collaborations · talks · reviewing</dd></div>
-      </dl>
+    <!-- ============ Research map: live graph of the notes (titles + links only) ============ -->
+    <section class="section" aria-labelledby="map-h">
+      <h2 id="map-h">Research map</h2>
+      <p class="muted">Papers I have read on LLMs for chip design, linked to the knowledge and retrieval
+        methods they build on. Hover to explore; click a note to open it in <a href="kb/index.html">Notes</a>.</p>
+      <figure class="kb-home" data-reveal>
+        <div class="kb-preview" id="kb-graph">
+          <p class="muted kb-fallback">The graph needs JavaScript. <a href="kb/index.html">Open the notes →</a></p>
+        </div>
+      </figure>
     </section>
 
     <!-- ============ Experience ============ -->
@@ -191,7 +179,11 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" defer></script>
+  <script src="kb/data.js" defer></script>
+  <script src="assets/js/kb-graph.js" defer></script>
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/timeline.js" defer></script>
+  <script src="assets/js/diagrams.js" defer></script>
 </body>
 </html>

@@ -19,14 +19,13 @@
     const start = function () {
       graphHost.replaceChildren();
       window.KBGraph(graphHost, window.KB, {
-        zoom: false,                       // never hijack page scrolling
+        zoom: false,                       // no zoom or pan: hover and explore only
         maxScale: 1.3,
-        forces: { textFade: 0.3 },
         onOpen: function (id) { location.href = "kb/index.html#n=" + encodeURIComponent(id); }
       });
       const hint = document.createElement("p");
       hint.className = "kb-preview-hint";
-      hint.textContent = "hover · drag · click";
+      hint.textContent = "hover to explore · click to open";
       graphHost.appendChild(hint);
     };
     if (hasIO) {
