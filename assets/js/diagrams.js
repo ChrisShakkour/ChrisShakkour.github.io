@@ -21,7 +21,7 @@
       window.KBGraph(graphHost, window.KB, {
         zoom: false,                       // no zoom or pan: hover and explore only
         maxScale: 1.3,
-        fitPad: 26,                        // fill the stage, with room for the drift
+        fitPad: 36,                        // fill the stage, with room for the drift
         drift: 0.025,                      // slight idle motion
         onOpen: function (id) { location.href = "kb/index.html#n=" + encodeURIComponent(id); }
       });
