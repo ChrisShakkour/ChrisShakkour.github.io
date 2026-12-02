@@ -4,6 +4,7 @@
 //
 //   const g = KBGraph(container, { nodes:[{id,title,tags}], links:[{source,target}] }, {
 //     zoom: true,            // wheel / pinch zoom + pan (false for embedded previews)
+//     drift: 0,              // > 0: gentle idle motion after the layout settles (e.g. 0.012)
 //     current: "Note id",    // ring around the open note
 //     onOpen: id => {},      // node clicked
 //     forces: { repel, linkDistance, center, nodeSize, textFade, orphans }
@@ -275,7 +276,7 @@
       .on("end", (event) => {
         dragging = false;
         const n = event.subject.node;
-        if (!event.active) sim.alphaTarget(0);
+        if (!event.active) sim.alphaTarget(idleAlpha);
         n.fx = null; n.fy = null;
         canvas.style.cursor = "pointer";
       });
@@ -320,6 +321,33 @@
     // Where each node ends up; used to aim focusNode() while the bloom is still moving.
     const settled = new Map(nodes.map((n) => [n.id, [n.x, n.y]]));
     let blooming = !reduce;
+
+    /* ---------- Idle drift: each node wanders slowly in its own small loop ---------- */
+    let idleAlpha = 0, driftIO = null;
+    function startDrift() {
+      if (!opts.drift || reduce) return;
+      const A = opts.drift, t0 = performance.now();
+      all.forEach((n) => {
+        n.p1 = Math.random() * 6.283; n.p2 = Math.random() * 6.283;
+        n.w1 = 0.25 + Math.random() * 0.2; n.w2 = 0.25 + Math.random() * 0.2;   // ~15-25 s per loop
+      });
+      sim.force("drift", () => {
+        const t = (performance.now() - t0) / 1000;
+        for (const n of nodes) {
+          n.vx += Math.cos(t * n.w1 + n.p1) * A;
+          n.vy += Math.sin(t * n.w2 + n.p2) * A;
+        }
+      });
+      idleAlpha = 0.02;   // keep the simulation just warm enough to move
+      sim.alphaTarget(idleAlpha).restart();
+      // Only animate while the graph is on screen.
+      if ("IntersectionObserver" in window) {
+        driftIO = new IntersectionObserver((es) => {
+          if (es[0].isIntersecting) sim.restart(); else sim.stop();
+        });
+        driftIO.observe(container);
+      }
+    }
     if (reduce) {
       requestDraw();
     } else {
@@ -330,6 +358,7 @@
         sim.on("end.fit", null);
         blooming = false;
         if (!touched) fit(600);
+        startDrift();
       });
     }
 
@@ -363,7 +392,7 @@
       fit() { fit(500); },
       stats() { return { nodes: nodes.length, links: links.length }; },
       destroy() {
-        sim.stop(); ro.disconnect(); mo.disconnect();
+        sim.stop(); ro.disconnect(); mo.disconnect(); if (driftIO) driftIO.disconnect();
         mq.removeEventListener("change", recolor);
         if (document.fonts) document.fonts.removeEventListener("loadingdone", recolor);
         cancelAnimationFrame(raf);
