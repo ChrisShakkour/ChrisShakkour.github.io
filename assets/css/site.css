@@ -113,6 +113,8 @@ a:hover { text-decoration-color: var(--ink); }
 
 /* ---------- 3. Layout ---------- */
 .measure { max-width: calc(var(--measure) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+:root { --header-h: 61px; }   /* header row + its 1px border; same on every page */
+html { scrollbar-gutter: stable; }   /* header/footer never shift between short and long pages */
 .shell   { max-width: calc(var(--wide) + 2 * var(--gutter));    margin: 0 auto; padding: 0 var(--gutter); }
 
 /* Breaks out of the reading column, centred on the page */
@@ -131,7 +133,7 @@ a:hover { text-decoration-color: var(--ink); }
 }
 .site-header .shell {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; min-height: 60px; flex-wrap: wrap;
+  gap: 16px; min-height: calc(var(--header-h) - 1px); flex-wrap: wrap;
 }
 .wordmark {
   font-family: var(--ui); font-size: .9rem; font-weight: 500;
@@ -306,7 +308,9 @@ figcaption {
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* /kb page: app layout */
-.kb-page { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+/* The graph app fills one screen below the sticky header; the page then scrolls to the
+   standard footer, exactly like every other page. */
+.kb-page .kb-app { height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); }
 .kb-app {
   flex: 1; min-height: 0;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
@@ -394,7 +398,7 @@ mark { background: var(--fill-2); color: inherit; padding: 0 .15em; }
 }
 
 @media (max-width: 860px) {
-  .kb-page { height: auto; overflow: visible; display: block; }
+  .kb-page .kb-app { height: auto; }
   .kb-app { display: block; }
   .kb-graph-pane { height: 62vh; height: 62dvh; border-right: 0; border-bottom: 1px solid var(--rule); }
   .kb-pane { overflow: visible; padding: 28px 16px 72px; }
@@ -624,8 +628,6 @@ tr.best td { font-weight: 600; }
 .footer-links { gap: 6px; }
 .footer-links a { width: 44px; height: 44px; }
 .footer-links svg { width: 26px; height: 26px; }
-/* Knowledge base fills the screen: keep its footer to one slim row */
-.kb-page .site-footer { margin-top: 0; padding: 4px 0; flex: none; }
 @media (max-width: 640px) {
   .site-footer .shell { flex-direction: column; text-align: center; }
   .site-footer .shell > .footer-links { order: -1; }   /* icons first on phones */
