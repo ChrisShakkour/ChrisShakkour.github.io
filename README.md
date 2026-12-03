@@ -16,7 +16,8 @@ projects/example.html    template for a paper-style project write-up (copy per p
 assets/css/site.css      the whole design system (tokens, layout, figures, tables, print)
 assets/css/styles.css    alternative visual styles (Blueprint, Silicon, Distill)
 assets/js/boot.js        sets style + light/dark before first paint, loads style fonts
-assets/js/main.js        style switcher, theme toggle, scroll reveals, nav highlighting, reading progress
+assets/js/main.js        style switcher, theme toggle, scroll reveals, nav highlighting, reading progress,
+                         footer view count (GoatCounter: chrisshakkour.goatcounter.com)
 assets/js/diagrams.js    anime.js diagram choreography + knowledge-graph preview
 assets/favicon.svg       chip icon
 .nojekyll                serve files as-is (no Jekyll build)

@@ -107,4 +107,17 @@
   /* ---------- Footer year ---------- */
   const y = document.getElementById("year");
   if (y) y.textContent = new Date().getFullYear();
+
+  /* ---------- Site-wide page views (GoatCounter); stays hidden if unavailable ---------- */
+  const views = document.getElementById("views");
+  if (views && window.fetch && location.protocol === "https:") {
+    fetch("https://chrisshakkour.goatcounter.com/counter/TOTAL.json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || d.count == null) return;
+        views.textContent = String(d.count).replace(/[\s  ]/g, ",");
+        views.parentElement.hidden = false;
+      })
+      .catch(function () {});
+  }
 })();
