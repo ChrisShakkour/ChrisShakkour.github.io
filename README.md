@@ -13,6 +13,8 @@ projects/index.html      project list
 about/index.html         redirect to the home page (keeps old links working)
 assets/js/timeline.js    to-scale industry/academia timeline (entries use data-start / data-end)
 assets/js/agent-demo.js  home "agent" demo: prompt typed in, code streamed back (text lives in index.html)
+assets/js/floorplan.js   signals firing on the home chip floorplan
+tools/floorplan.py       draws the floorplan SVG into index.html (papers per domain, routed nets); edit counts there
 projects/example.html    template for a paper-style project write-up (copy per project)
 assets/css/site.css      the whole design system (tokens, layout, figures, tables, print)
 assets/css/styles.css    alternative visual styles (Blueprint, Silicon, Distill)
