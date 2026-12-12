@@ -543,7 +543,7 @@ tr.best td { font-weight: 600; }
   color: var(--paper); background: var(--ink); padding: 3px 6px; line-height: 1; border-radius: 2px;
 }
 .tl2-bar {
-  position: absolute; width: 6px; border-radius: 3px; transform-origin: 50% 0;
+  position: absolute; width: 6px; border-radius: 3px; transform-origin: 50% 100%;   /* grows from start date up */
   transition: width var(--fast) var(--ease), transform 900ms var(--ease);
 }
 /* Past roles: hollow. Current roles (data-end="present"): filled gold. */
