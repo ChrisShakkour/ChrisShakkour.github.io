@@ -43,7 +43,10 @@
       <div>
         <h1 id="title">Chris Shakkour</h1>
         <p class="subtitle">M.Sc. · Agentic AI for chip design</p>
-        <p class="about-intro">Personal research website, in development…</p>
+        <p class="about-intro">Every modern chip rests on decades of engineering knowledge, written into specifications,
+          past designs and the tools that turn them into silicon. My research explores how AI agents can learn to use
+          that knowledge, focusing on agents that do more than generate hardware. They engineer it. They find the context
+          they need, test their ideas against real EDA tools and get better with every iteration.</p>
       </div>
       <!-- Photo: replace the placeholder span with
            <img src="portrait.jpg" alt="Chris Shakkour" width="400" height="500">  (put the file in /assets/) -->
@@ -52,11 +55,25 @@
       </figure>
     </section>
 
+    <!-- ============ Agent demo: prompt typed in, code streamed back (assets/js/agent-demo.js).
+         Edit the prompt and code here; the script animates whatever is in .ad-src-prompt / .ad-src-code. ============ -->
+    <figure class="agent-demo" data-reveal aria-label="Demo: an AI agent writes SystemVerilog from a prompt">
+      <div class="ad-src">
+        <p class="ad-src-prompt">Write an always_ff block of a general purpose counter in SystemVerilog</p>
+<pre class="ad-src-code"><code>always_ff @(posedge clk or negedge rstn) begin
+  if (!rstn)           counter &lt;= '0;
+  else if (counter_en) counter &lt;= counter + 1;
+end</code></pre>
+      </div>
+    </figure>
+
     <!-- ============ Research map: live graph of the notes (titles + links only) ============ -->
     <section class="section" aria-labelledby="map-h">
       <h2 id="map-h">Research map</h2>
-      <p class="muted">Papers I have read on Agentic AI for chip design, linked to the knowledge and retrieval
-        methods they build on.</p>
+      <p class="muted">The Agentic AI for chip design landscape: 100+ research papers categorized by how an agent
+        <strong class="map-a">stores</strong> knowledge, <strong class="map-b">retrieves</strong> it, and
+        <strong class="map-c">uses</strong> it to reason and act. Grey dots are research papers; the lines link each paper to the
+        agentic AI methods it builds on.</p>
       <figure class="kb-home" data-reveal>
         <div class="kb-preview" id="kb-graph">
           <p class="muted kb-fallback">The graph needs JavaScript. <a href="kb/index.html">Open the notes →</a></p>
@@ -163,5 +180,6 @@
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/timeline.js" defer></script>
   <script src="assets/js/diagrams.js" defer></script>
+  <script src="assets/js/agent-demo.js" defer></script>
 </body>
 </html>

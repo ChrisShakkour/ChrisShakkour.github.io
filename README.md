@@ -12,6 +12,7 @@ index.html               home (about): intro + photo slot, research map (KB grap
 projects/index.html      project list
 about/index.html         redirect to the home page (keeps old links working)
 assets/js/timeline.js    to-scale industry/academia timeline (entries use data-start / data-end)
+assets/js/agent-demo.js  home "agent" demo: prompt typed in, code streamed back (text lives in index.html)
 projects/example.html    template for a paper-style project write-up (copy per project)
 assets/css/site.css      the whole design system (tokens, layout, figures, tables, print)
 assets/css/styles.css    alternative visual styles (Blueprint, Silicon, Distill)
