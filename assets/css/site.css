@@ -454,6 +454,7 @@ tr.best td { font-weight: 600; }
 
 /* ---------- 11b. About page ---------- */
 .about-head { display: grid; grid-template-columns: minmax(0, 1fr) 168px; gap: 40px; align-items: start; }
+.about-head:not(:has(.portrait)) { grid-template-columns: minmax(0, 1fr); }   /* no photo: text takes the full width */
 .about-intro { margin: 24px 0 0; }
 .portrait {
   margin: 8px 0 0; aspect-ratio: 4 / 5; border: 1px solid var(--rule);
