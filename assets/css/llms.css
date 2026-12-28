@@ -5,7 +5,9 @@
 .p-ar { --c: var(--role-a); }  .p-diffusion { --c: var(--role-b); }  .p-block { --c: var(--role-c); }
 
 .ll-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0; }
+.ll-col { display: flex; flex-direction: column; min-width: 0; }
 .ll-pillar {
+  flex: 1;
   font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px;
   background: transparent; border: 1px solid var(--rule); border-radius: 10px; padding: 20px;
 }
@@ -21,6 +23,19 @@
 .ll-toks i { flex: 0 1 18px; height: 18px; border-radius: 4px; background: var(--fill-2); }
 .ll-toks i.on { background: var(--c); }
 .ll-toks b { width: 2px; height: 26px; background: var(--ink-3); }
+
+/* attention masks: same square size and spacing as the token strip above */
+.ll-mask { margin: 16px 0 0; padding: 0 21px; }
+.ll-grid { display: flex; flex-direction: column; gap: 5px; min-height: 216px; }
+.ll-row { display: flex; gap: 5px; }
+.ll-row i { flex: 0 1 18px; aspect-ratio: 1; border-radius: 4px; }
+.ll-row i.on { background: var(--c); opacity: .85; }
+.ll-row i.off { background: var(--fill-2); opacity: .45; }
+.ll-row i.edge { margin-right: 7px; }
+.ll-row.edge { margin-bottom: 7px; }
+.ll-row.hl i { box-shadow: 0 0 0 1.5px var(--ink); }
+.ll-mask figcaption { margin-top: 10px; font-size: .8rem; color: var(--ink-3); }
+.ll-mask-key { font-size: .8rem; color: var(--ink-3); margin: -12px 0 24px; }
 
 .ll-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; border-bottom: 1px solid var(--rule); }
 .ll-tabs { display: flex; flex-wrap: wrap; }
