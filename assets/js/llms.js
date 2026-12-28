@@ -10,10 +10,10 @@
   // and "|" is a block edge. With motion off, the finished strip is shown.
   const STRIPS = {
     ar:        "01234567..",
-    diffusion: "02130312..",   // two scattered tokens per step
-    block:     "010|232|..."
+    diffusion: "0314023142",   // two scattered tokens per step
+    block:     "010|232|454"
   };
-  const CYCLE = 8000;    // ms: fill, hold the finished strip, clear everything together
+  const CYCLE = 5000;    // ms: fill, hold the finished strip, clear everything together
   function strip(id) {
     return Array.from(STRIPS[id]).map(function (c) {
       if (c === "|") return "<b></b>";
