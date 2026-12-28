@@ -10,6 +10,7 @@ import re
 import sys
 from pathlib import Path
 
+from code_models import SPECS
 from model_pages import stamp, write_page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,6 +34,7 @@ REWORD = {"Designed natively to run on **1× 80 GB H100** in MXFP4": "Ships nati
           "google-gemma/gemma": "google-deepmind/gemma"}   # the old address is a 404
 # Models that have their own page: key in arch_cards.models -> its row in the tables.
 PAGES = {"qwen3-8b": ("ar", "Qwen3"), "llada-8b": ("diffusion", "LLaDA-8B")}
+PAGES.update({key: spec["row"] for key, spec in SPECS.items()})
 
 def inline(text):
     """The little markdown used in table cells, as HTML."""

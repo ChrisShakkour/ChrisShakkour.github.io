@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from arch_cards import make, models
+from code_models import SPECS, build
 
 LLMS = Path(__file__).resolve().parent.parent / "llms"
 
@@ -103,6 +104,9 @@ PAGE = {
             ],
         }),
 }
+
+for _key, _spec in SPECS.items():
+    models[_key], PAGE[_key] = build(_spec)
 
 
 def stamp(html):

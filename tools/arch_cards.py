@@ -2,7 +2,8 @@
 Sizes and wiring come from each model's config.json and modeling code."""
 BOX=dict(soft=("#d5e8d4","#67a062"),lin=("#e1d5e7","#8e6ba6"),norm=("#fff2cc","#c9a94e"),attn=("#f8cbad","#d07a2e"),ff=("#dae8fc","#5b8ec4"),emb=("#fde4d6","#c87b5a"),x=("#eef0f3","#94a3b8"))
 NAVY="#1e2a3b"; GREY="#64748b"; BLUE="#4a6fa5"
-def window(p, kv, qk_norm, heads):
+def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
+           scores="softmax(QKᵀ / √128) V", mla=None):
     """An attention block, magnified. Drawn small, level with the block it opens up."""
     o=[]
     def t(x,y,s,size=15,w=400,fill=NAVY,a="middle",mono=False):
@@ -17,10 +18,19 @@ def window(p, kv, qk_norm, heads):
         o.append(f'<path d="{d}" fill="none" stroke="#334155" stroke-width="2.2"{end}/>')
     o.append(f'<rect x="2" y="400" width="436" height="510" rx="20" fill="#eef2f7" stroke="{BOX["attn"][1]}" stroke-width="3"/>')
     t(220,434,"Inside the attention block",18,700)
-    box(220,452,250,42,"lin","Linear W_O · 4,096 × 4,096",fs=15)
+    box(220,452,250,42,"lin",f"Linear W_O · {out}",fs=15)
     path("M220,522 L220,497")
-    box(220,524,400,64,"attn","Scaled Dot-Product Attention","softmax(QKᵀ / √128) V")
-    for x,l in [(84,"Q"),(220,"K")]:
+    box(220,524,400,64,"attn","Scaled Dot-Product Attention",scores)
+    if mla:   # keys and values pass through a narrow latent, shared by both
+        down,up_=mla
+        for x,l in [(84,"Q"),(220,"K")]:
+            path(f"M{x},644 L{x},591"); box(x,646,116,30,"norm","RoPE",fs=14); t(x+10,621,l,17,700,a="start")
+        path("M84,778 L84,678"); path("M220,700 L220,678"); path("M356,700 L356,591"); t(346,621,"V",17,700,a="end")
+        box(288,702,264,56,"lin","Latent up",up_,fs=15); path("M288,778 L288,761")
+        box(84,780,128,56,"lin","Linear W_Q",q,fs=15); box(288,780,264,56,"lin","Latent down",down,fs=15)
+        path("M186,862 L186,856",False); path("M84,856 L288,856",False)
+        for x in (84,288): path(f"M{x},856 L{x},839")
+    for x,l in [] if mla else [(84,"Q"),(220,"K")]:
         path(f"M{x},644 L{x},591")
         box(x,646,116,30,"norm","RoPE",fs=14)
         if qk_norm:
@@ -28,12 +38,13 @@ def window(p, kv, qk_norm, heads):
         else:
             path(f"M{x},752 L{x},678")
         t(x+10,621,l,17,700,a="start")
-    path("M356,752 L356,591")
-    t(346,621,"V",17,700,a="end")
-    for x,name,size in [(84,"Linear W_Q","4,096 × 4,096"),(220,"Linear W_K",kv),(356,"Linear W_V",kv)]:
-        box(x,754,128,58,"lin",name,size,fs=15)
-    path("M220,860 L220,838",False); path("M84,838 L356,838",False)
-    for x in (84,220,356): path(f"M{x},838 L{x},815")
+    if not mla:
+        path("M356,752 L356,591")
+        t(346,621,"V",17,700,a="end")
+        for x,name,size in [(84,"Linear W_Q",q),(220,"Linear W_K",kv),(356,"Linear W_V",kv)]:
+            box(x,754,128,58,"lin",name,size,fs=15)
+        path("M220,860 L220,838",False); path("M84,838 L356,838",False)
+        for x in (84,220,356): path(f"M{x},838 L{x},815")
     t(220,886,heads,14,400,GREY)
     marker=(f'<marker id="{p}-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
             '<path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>')
@@ -51,6 +62,7 @@ def make(m):
         rect(cx-w/2,y,w,h,*BOX[k])
         if sub: t(cx,y+h/2-3,title,fs,700); t(cx,y+h/2+19,sub,13,600,"#1e40af",mono=True)
         else: t(cx,y+h/2+6,title,fs,700)
+    norm=m.get("norm","RMSNorm")
     def path(d,col="#334155",head=True,dash=None):
         o.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="2.2"'+(f' stroke-dasharray="{dash}"' if dash else '')+(f' marker-end="url(#{"b" if col==BLUE else "a"})"' if head else '')+'/>')
     def up(x,a,b): path(f"M{x},{a} L{x},{b}")
@@ -68,14 +80,14 @@ def make(m):
     qx,vx=W(336,cx-130),W(732,cx+130)
     # head
     moe=m.get("moe"); d=18 if moe else 0
-    box(cx,58-d*0.6,W(416,300),58,"soft",m["soft"]); box(cx,148-d,W(436,310),58,"lin",m["lin"],m.get("lin_sub")); box(cx,230-d,W(304,230),42,"norm","Final RMSNorm",fs=17)
+    box(cx,58-d*0.6,W(416,300),58,"soft",m["soft"]); box(cx,148-d,W(436,310),58,"lin",m["lin"],m.get("lin_sub")); box(cx,230-d,W(304,230),42,"norm",f"Final {norm}",fs=17)
     up(cx,148-d,119-d*0.6); up(cx,230-d,209-d)
     rect(W(150,cx-230),292-d,W(700,460),562+d,"#eef2f7","#94a3b8",30)
     up(cx,283 if moe else 315,275-d)
     up(cx,887,826)
     # residual 1 (attention)
     path(f"M{cx},834 L{rx+16},834 Q{rx},834 {rx},818 L{rx},592 Q{rx},576 {rx+16},576 L{cx-18},576",BLUE)
-    box(cx,780,W(278,220),42,"norm","Pre-RMSNorm",fs=17)
+    box(cx,780,W(278,220),42,"norm",f"Pre-{norm}",fs=17)
     path(f"M{cx},780 L{cx},765",head=False)
     path(f"M{qx},765 L{vx},765",head=False)
     for x,l in [(qx,"Q"),(cx,"K"),(vx,"V")]:
@@ -86,7 +98,7 @@ def make(m):
     path(f"M{cx},560 L{cx},548",head=False)
     if not moe:
         path(f"M{cx},548 L{rx+16},548 Q{rx},548 {rx},532 L{rx},346 Q{rx},330 {rx+16},330 L{cx-18},330",BLUE)
-        up(cx,548,523); box(cx,478,W(278,220),42,"norm","Pre-RMSNorm",fs=17)
+        up(cx,548,523); box(cx,478,W(278,220),42,"norm",f"Pre-{norm}",fs=17)
         up(cx,478,460); box(cx,386,W(436,330),70,"ff",m["ff"],m["ff_sub"]); up(cx,386,349); plus(cx,330)
     else:
         path(f"M{cx},548 L200,548 Q184,548 184,532 L184,314 Q184,298 200,298 L{cx-18},298",BLUE)
