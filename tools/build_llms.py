@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Build llms/data.js from the LLM-KB catalogs, and one page per model in PAGES from arch_cards.py.
+
+Usage:
+    python tools/build_llms.py [catalog_dir]      (default: ../LLM-KB)
+"""
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+from model_pages import write_page
+
+ROOT = Path(__file__).resolve().parent.parent
+
+PILLARS = [
+    ("ar", "Autoregressive", "One token at a time, left to right.",
+     "01-autoregressive/AR-LLMs-80GB-Catalog.md", ["Dense", "Code", "Sparse MoE", "SSM / hybrid"]),
+    ("diffusion", "Diffusion", "The whole canvas at once, filled in any order over several steps.",
+     "02-full-diffusion/Full-Diffusion-LLMs-80GB-Catalog.md",
+     ["Foundational", "From scratch", "Adapted from AR", "Multimodal"]),
+    ("block", "Block diffusion", "Block by block, left to right, in parallel inside each block.",
+     "03-block-diffusion/Block-Diffusion-LLMs-80GB-Catalog.md",
+     ["Foundational", "Dense", "Sparse MoE", "Causal attention"]),
+]
+# The AR catalog's quantised section is folded into the architecture groups.
+QUANTISED = {"gpt-oss-120b": "Sparse MoE", "Llama 4 Scout": "Sparse MoE", "Mixtral-8x7B": "Sparse MoE",
+             "Llama 3.3-70B": "Dense", "Qwen2.5-72B": "Dense", "Jamba-1.5-Mini": "SSM / hybrid"}
+# Wording about particular GPUs is not part of the page.
+REWORD = {"Designed natively to run on **1× 80 GB H100** in MXFP4": "Ships natively in MXFP4",
+          " on 1× H100": "",
+          "google-gemma/gemma": "google-deepmind/gemma"}   # the old address is a 404
+# Models that have their own page: key in arch_cards.models -> its row in the tables.
+PAGES = {"qwen3-8b": ("ar", "Qwen3")}
+
+def inline(text):
+    """The little markdown used in table cells, as HTML."""
+    for old, new in REWORD.items():
+        text = text.replace(old, new)
+    text = html.escape(text.replace("\\|", "|"), quote=False).replace("&lt;br&gt;", "<br>")
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)\*", r"<em>\1</em>", text)
+    return re.sub(r"\[([^\]]+)\]\((https://[^)\s\"]+)\)",
+                  r'<a href="\2" target="_blank" rel="noopener">\1</a>', text)
+
+
+def cells(line):
+    return [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
+
+
+def parse(path, groups):
+    rows, section, header = [], 0, None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"## (\d+)\. ", line)
+        if line.startswith("## "):
+            section, header = (int(m.group(1)) if m else 0), None
+            continue
+        if not section or not line.startswith("|"):
+            header = None
+            continue
+        row = cells(line)
+        if header is None:
+            header = row
+            continue
+        if set("".join(row)) <= set(":- "):
+            continue
+
+        def col(*names):
+            return next((row[i] for i, h in enumerate(header) if h.startswith(names)), "")
+
+        first = re.match(r"\*\*(.+?)\*\*\s*(?:\*\((.+?)\)\*)?\s*(.*)", row[0])
+        name, org, extra = first.group(1), first.group(2) or "", first.group(3)
+        if extra:
+            name = f"{name} {extra}"
+        group = groups[section - 1] if section <= len(groups) else QUANTISED[name]
+        rows.append({"name": name, "org": org.replace("**", ""), "group": group,
+                     "size": inline(col("Sizes", "Total", "Params", "Model Family Sizes")),
+                     "base": inline(col("Original AR Base", "Base Model")),
+                     "idea": inline(col("Key")), "paper": inline(col("Paper")),
+                     "code": inline(col("GitHub"))})
+    return rows
+
+
+def main():
+    kb = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "LLM-KB"
+    pillars = []
+    for pid, name, desc, file, groups in PILLARS:
+        rows = parse(kb / file, groups)
+        if pid == "block":   # listed in the catalog as a note under the MoE table
+            rows.append({"name": "LLaDA 2.0-flash", "org": "inclusionAI", "group": "Sparse MoE",
+                         "size": "100B / 6.1B active", "base": "Ling-flash-2.0",
+                         "idea": "The large model of the LLaDA 2.0 family",
+                         "paper": inline("[arXiv:2512.15745](https://arxiv.org/abs/2512.15745)"),
+                         "code": inline("[inclusionAI/LLaDA2.X](https://github.com/inclusionAI/LLaDA2.X)")})
+        for key, (p, row) in PAGES.items():
+            if p == pid:
+                next(r for r in rows if r["name"] == row)["page"] = f"{key}.html"
+        pillars.append({"id": pid, "name": name, "desc": desc, "groups": groups, "rows": rows})
+
+    data = json.dumps({"pillars": pillars}, ensure_ascii=False)
+    assert not re.search(r"80 ?GB|H100", data), "GPU wording left in the data"
+    out = ROOT / "llms" / "data.js"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text("// Generated by tools/build_llms.py. Do not edit.\nwindow.LLM_DATA = " + data + ";\n",
+                   encoding="utf-8", newline="\n")
+    for key in PAGES:
+        write_page(key)
+    print(", ".join(f"{p['id']}: {len(p['rows'])}" for p in pillars), "->", out)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLMs · Chris Shakkour</title>
+  <meta name="description" content="Open-weight language models: autoregressive, diffusion and block diffusion, with architecture diagrams.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Style + theme + js flag, set before paint (no flash) -->
+  <script src="../assets/js/boot.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/llms.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell">
+      <a class="wordmark" href="../index.html" aria-label="Home" title="Home">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" fill="none">
+          <path d="M5 44H17V20H31V44H45V20H59" stroke="currentColor" stroke-width="5"/>
+          <path d="M45 37V27M41 31L45 26L49 31" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        chris-shakkour
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../index.html">About</a>
+        <a href="../projects/index.html">Projects</a>
+        <a href="index.html" aria-current="true">LLMs</a>
+        <a href="../kb/index.html">Notes</a>
+        <select class="style-select" aria-label="Visual style" title="Visual style" hidden></select>
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="ll">
+    <section class="front" aria-labelledby="title">
+      <h1 id="title">Three kinds of LLMs</h1>
+      <p class="ll-sub">Open-weight language models, grouped by the three ways they write text.</p>
+    </section>
+
+    <noscript><p>The model lists need JavaScript. <a href="qwen3-8b.html">Qwen3-8B</a></p></noscript>
+    <div class="ll-pillars" id="pillars" role="group" aria-label="Kind of model"></div>
+
+    <section aria-label="Models">
+      <div class="ll-bar">
+        <div class="ll-tabs" id="tabs" role="group" aria-label="Architecture group"></div>
+        <input id="search" type="search" placeholder="Search models…" aria-label="Search models">
+      </div>
+      <div class="ll-scroll"><table class="ll-table" id="models"></table></div>
+      <p class="ll-empty" id="empty" hidden>No model matches that search.</p>
+    </section>
+
+    <section class="section" aria-labelledby="cmp-h">
+      <h2 id="cmp-h">Side by side</h2>
+      <div class="ll-scroll"><table class="ll-cmp">
+        <thead><tr><th></th><th class="p-ar">Autoregressive</th><th class="p-diffusion">Diffusion</th><th class="p-block">Block diffusion</th></tr></thead>
+        <tbody>
+          <tr><th>Attention mask</th><td>Causal</td><td>Fully bidirectional</td><td>Causal across blocks <em>(or causal with reordering, in WeDLM)</em></td></tr>
+          <tr><th>Prefix KV cache</th><td>Native, exact</td><td>Approximate only</td><td>Exact on finished blocks</td></tr>
+          <tr><th>Output length</th><td>Stops at the end token</td><td>Fixed canvas</td><td>Grows block by block</td></tr>
+          <tr><th>Tokens per pass</th><td>One <em>(more with multi-token prediction)</em></td><td>Many, anywhere on the canvas</td><td>Many, inside the active block</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <p class="ll-note">Compiled from my reading notes. Check the linked paper or repository before relying on a detail.</p>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="shell">
+      <span>© <span id="year">2026</span> Chris Shakkour<span class="views" hidden> · <span id="views"></span> views</span></span>
+      <ul class="icon-links footer-links" aria-label="Contact">
+        <li><a href="https://www.linkedin.com/in/chris-shakkour-489190187/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2.2" fill="currentColor"/>
+          <g style="fill: var(--paper)"><circle cx="4.6" cy="4.6" r="1.25"/><rect x="3.5" y="6.6" width="2.2" height="6.1"/>
+          <path d="M7.3 6.6h2.1v.9c.35-.6 1.05-1.1 2.1-1.1 1.9 0 2.4 1.25 2.4 3v3.3h-2.2V9.8c0-.8-.2-1.45-1-1.45-.85 0-1.25.6-1.25 1.55v2.8H7.3z"/></g></svg></a></li>
+        <li><a href="mailto:chrisshakkour@gmail.com" aria-label="Email" title="Email">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+          <rect x="1.5" y="3.2" width="13" height="9.6" rx="1.4"/><path d="M2 4l6 4.8L14 4"/></svg></a></li>
+        <li><a href="https://github.com/ChrisShakkour" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        <li><a href="#" aria-label="CV (PDF)" title="CV">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/><path d="M5.5 8h5M5.5 10.2h5M5.5 12.4h3"/></svg></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
+  <script data-goatcounter="https://chrisshakkour.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script src="../assets/js/main.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="../assets/js/llms.js" defer></script>
+</body>
+</html>

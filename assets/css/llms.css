@@ -1,0 +1,132 @@
+/* The LLMs page (llms/index.html) */
+.ll { max-width: calc(var(--wide) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) 40px; }
+.ll .front { padding-bottom: 8px; }
+.ll-sub { color: var(--ink-3); margin: 12px 0 0; }
+.p-ar { --c: var(--role-a); }  .p-diffusion { --c: var(--role-b); }  .p-block { --c: var(--role-c); }
+
+.ll-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0; }
+.ll-pillar {
+  font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+  background: transparent; border: 1px solid var(--rule); border-radius: 10px; padding: 20px;
+}
+.ll-pillar:hover { border-color: var(--c); }
+.ll-pillar[aria-pressed="true"] { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); background: color-mix(in srgb, var(--c) 6%, var(--paper)); }
+.ll-num { color: var(--c); font-size: .82rem; font-weight: 600; }
+.ll-name { font-size: 1.15rem; font-weight: 600; line-height: 1.2; }
+.ll-desc { font-size: .88rem; color: var(--ink-2); flex: 1; }
+.ll-count { font-size: .8rem; color: var(--ink-3); }
+
+/* token strips: each pillar fills its squares in its own order */
+.ll-toks { display: flex; gap: 5px; align-items: center; min-height: 24px; }
+.ll-toks i { flex: 0 1 18px; height: 18px; border-radius: 4px; background: var(--fill-2); }
+.ll-toks i.on { background: var(--c); }
+.ll-toks b { width: 2px; height: 26px; background: var(--ink-3); }
+@media (prefers-reduced-motion: no-preference) {
+  .ll-toks i.on { animation: ll-fill 4s infinite both; animation-delay: calc(var(--t) * .22s); }
+}
+@keyframes ll-fill { 0% { background: var(--fill-2); } 6%, 85% { background: var(--c); } 100% { background: var(--fill-2); } }
+
+.ll-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; border-bottom: 1px solid var(--rule); }
+.ll-tabs { display: flex; flex-wrap: wrap; }
+.ll-tabs button {
+  font: inherit; font-size: .86rem; background: none; border: 0; cursor: pointer;
+  color: var(--ink-3); padding: 10px 2px; margin-right: 22px;
+}
+.ll-tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--accent); }
+.ll-bar input {
+  font: inherit; font-size: .86rem; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 6px; padding: 7px 12px; margin-bottom: 6px; width: min(260px, 100%);
+}
+.ll-scroll { overflow-x: auto; }
+.ll table { width: 100%; border-collapse: collapse; font-size: .86rem; line-height: 1.45; margin: 0; }
+.ll th, .ll td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--rule); white-space: normal; overflow-wrap: break-word; }
+.ll td[data-label="Paper"], .ll td[data-label="Code"] { min-width: 108px; }
+.ll thead th { border-bottom-color: var(--ink-3); }
+.ll td small { display: block; color: var(--ink-3); font-size: .76rem; }
+.ll-cmp thead th { color: var(--c); }
+.ll-empty, .ll-note { color: var(--ink-3); font-size: .86rem; }
+.ll-note { margin-top: 24px; }
+
+/* model page: diagram, then title and features */
+.ll-card { border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.ll-diagram { overflow-x: auto; }
+.arch { display: block; width: 100%; height: auto; min-width: 820px; font-family: Inter, system-ui, sans-serif; }
+.arch .m { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+.ll-info { border-top: 1px solid var(--rule); padding: clamp(16px, 3vw, 32px); }
+.ll-kicker { font: 700 .8rem "JetBrains Mono", ui-monospace, monospace; color: var(--role-a); margin: 0; }
+.ll-info h3 { font-size: 1.8rem; margin: 6px 0; }
+.ll-meta { color: var(--ink-3); font-size: .9rem; margin: 0 0 18px; }
+.ll-info ol { list-style: none; counter-reset: pt; margin: 0; padding: 0; }
+.ll-info li { counter-increment: pt; background: var(--fill-1); border-left: 5px solid; border-radius: 4px; padding: 12px 18px; margin-bottom: 10px; font-size: .94rem; }
+.ll-info li strong::before { content: counter(pt) ". "; }
+.ll-why { border: 1px solid var(--rule); background: var(--fill-1); border-radius: 10px; padding: 14px 18px; margin: 16px 0 0; font-size: .94rem; }
+.ll-why b { color: var(--role-a); }
+
+@media (max-width: 760px) {
+  .ll-pillars { grid-template-columns: 1fr; }
+  /* each table row becomes a small card */
+  .ll-table thead { display: none; }
+  .ll-table, .ll-table tbody, .ll-table tr, .ll-table td { display: block; width: 100%; }
+  .ll-table tr { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+  .ll-table td { border: 0; padding: 3px 0; }
+  .ll-table td[data-label="Paper"], .ll-table td[data-label="Code"] { min-width: 0; }
+  .ll-table td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-3); }
+}
+
+/* ---------- Diagrams in dark mode ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .arch [fill="#f8fafc"] { fill: #1b1c1f; }
+  :root:not([data-theme="light"]) .arch [fill="#eef2f7"] { fill: #222429; }
+  :root:not([data-theme="light"]) .arch [fill="#eef0f3"] { fill: #2a2c31; }
+  :root:not([data-theme="light"]) .arch [fill="#fff2cc"] { fill: #453c1c; }
+  :root:not([data-theme="light"]) .arch [fill="#f8cbad"] { fill: #55331f; }
+  :root:not([data-theme="light"]) .arch [fill="#dae8fc"] { fill: #1f3350; }
+  :root:not([data-theme="light"]) .arch [fill="#fde4d6"] { fill: #48291c; }
+  :root:not([data-theme="light"]) .arch [fill="#d5e8d4"] { fill: #213a25; }
+  :root:not([data-theme="light"]) .arch [fill="#e1d5e7"] { fill: #382b44; }
+  :root:not([data-theme="light"]) .arch [stroke="#e2e8f0"] { stroke: #2e2f33; }
+  :root:not([data-theme="light"]) .arch [stroke="#94a3b8"] { stroke: #4b5566; }
+  :root:not([data-theme="light"]) .arch [stroke="#cbd5e1"] { stroke: #475063; }
+  :root:not([data-theme="light"]) .arch [stroke="#334155"] { stroke: #b9c2d0; }
+  :root:not([data-theme="light"]) .arch text[fill="#1e2a3b"] { fill: #ececea; }
+  :root:not([data-theme="light"]) .arch text[fill="#64748b"] { fill: #9aa4b2; }
+  :root:not([data-theme="light"]) .arch text[fill="#1e40af"] { fill: #a9c4f5; }
+  :root:not([data-theme="light"]) .arch text[fill="#7a5c0a"] { fill: #e8cd7a; }
+  :root:not([data-theme="light"]) .arch text[fill="#a85d1c"] { fill: #f0ab6e; }
+  :root:not([data-theme="light"]) .arch text[fill="#4a6fa5"] { fill: #8fb3e8; }
+  :root:not([data-theme="light"]) .arch text[fill="#334155"] { fill: #b9c2d0; }
+  :root:not([data-theme="light"]) .arch marker path[fill="#334155"] { fill: #b9c2d0; }
+}
+:root[data-theme="dark"] .arch [fill="#f8fafc"] { fill: #1b1c1f; }
+:root[data-theme="dark"] .arch [fill="#eef2f7"] { fill: #222429; }
+:root[data-theme="dark"] .arch [fill="#eef0f3"] { fill: #2a2c31; }
+:root[data-theme="dark"] .arch [fill="#fff2cc"] { fill: #453c1c; }
+:root[data-theme="dark"] .arch [fill="#f8cbad"] { fill: #55331f; }
+:root[data-theme="dark"] .arch [fill="#dae8fc"] { fill: #1f3350; }
+:root[data-theme="dark"] .arch [fill="#fde4d6"] { fill: #48291c; }
+:root[data-theme="dark"] .arch [fill="#d5e8d4"] { fill: #213a25; }
+:root[data-theme="dark"] .arch [fill="#e1d5e7"] { fill: #382b44; }
+:root[data-theme="dark"] .arch [stroke="#e2e8f0"] { stroke: #2e2f33; }
+:root[data-theme="dark"] .arch [stroke="#94a3b8"] { stroke: #4b5566; }
+:root[data-theme="dark"] .arch [stroke="#cbd5e1"] { stroke: #475063; }
+:root[data-theme="dark"] .arch [stroke="#334155"] { stroke: #b9c2d0; }
+:root[data-theme="dark"] .arch text[fill="#1e2a3b"] { fill: #ececea; }
+:root[data-theme="dark"] .arch text[fill="#64748b"] { fill: #9aa4b2; }
+:root[data-theme="dark"] .arch text[fill="#1e40af"] { fill: #a9c4f5; }
+:root[data-theme="dark"] .arch text[fill="#7a5c0a"] { fill: #e8cd7a; }
+:root[data-theme="dark"] .arch text[fill="#a85d1c"] { fill: #f0ab6e; }
+:root[data-theme="dark"] .arch text[fill="#4a6fa5"] { fill: #8fb3e8; }
+:root[data-theme="dark"] .arch text[fill="#334155"] { fill: #b9c2d0; }
+:root[data-theme="dark"] .arch marker path[fill="#334155"] { fill: #b9c2d0; }
+
+.ll-model { text-decoration-color: var(--accent); }
+.ll-back { font-size: .86rem; margin: 32px 0 16px; }
+.ll-info h1 { font-size: var(--step-2); margin: 6px 0; }
+.ll-about { max-width: var(--measure); }
+/* sizes as text, for screens too narrow to show the diagram's call-outs */
+.ll-sizes { display: none; }
+@media (max-width: 760px) {
+  .ll-sizes { display: block; margin-top: 24px; }
+  .ll-sizes dt { font-weight: 600; font-size: .9rem; margin-top: 12px; }
+  .ll-sizes dd { margin: 0; font-size: .82rem; color: var(--ink-2); overflow-wrap: anywhere; }
+}
