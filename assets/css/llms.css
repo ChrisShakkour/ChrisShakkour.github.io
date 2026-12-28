@@ -65,6 +65,18 @@
 .ll-diagram { overflow-x: auto; }
 .arch { display: block; width: 100%; height: auto; min-width: 820px; font-family: Inter, system-ui, sans-serif; }
 .arch .m { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+/* zoom window beside the diagram; equal flex ratios keep both drawn at the same scale */
+.ll-zoomfig.wide { width: min(1240px, calc(100vw - 2 * var(--gutter))); }
+.ll-zoom { display: flex; align-items: flex-start; }
+.ll-zoom .arch { min-width: 0; }
+.ll-zoom .ll-win { flex: 600 1 0; }
+.ll-zoom .ll-main { flex: 1220 1 0; }
+@media (max-width: 900px) {
+  .ll-zoom { flex-direction: column-reverse; align-items: stretch; }
+  .ll-zoom .ll-main { flex: none; min-width: 760px; }
+  .ll-zoom .ll-win { flex: none; width: 100%; max-width: 480px; align-self: flex-start; position: sticky; left: 0; }
+  .ll-zoom .ll-leader { display: none; }
+}
 .ll-features { padding-left: 1.3em; margin: 0; }
 .ll-features li { margin-bottom: 10px; }
 .ll-params { margin: 0 0 28px; font-size: .88rem; }

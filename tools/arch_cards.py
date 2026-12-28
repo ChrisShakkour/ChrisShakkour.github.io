@@ -2,6 +2,45 @@
 Sizes and wiring come from each model's config.json and modeling code."""
 BOX=dict(soft=("#d5e8d4","#67a062"),lin=("#e1d5e7","#8e6ba6"),norm=("#fff2cc","#c9a94e"),attn=("#f8cbad","#d07a2e"),ff=("#dae8fc","#5b8ec4"),emb=("#fde4d6","#c87b5a"),x=("#eef0f3","#94a3b8"))
 NAVY="#1e2a3b"; GREY="#64748b"; BLUE="#4a6fa5"
+def window(p):
+    """The attention block of Qwen3-8B, magnified."""
+    o=[]
+    def t(x,y,s,size=17,w=400,fill=NAVY,a="middle",mono=False):
+        c=' class="m"' if mono else ''
+        o.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{w}" fill="{fill}" text-anchor="{a}"{c}>{s}</text>')
+    def box(cx,y,w,h,k,title,*subs,fs=20):
+        o.append(f'<rect x="{cx-w/2}" y="{y}" width="{w}" height="{h}" rx="12" fill="{BOX[k][0]}" stroke="{BOX[k][1]}" stroke-width="2"/>')
+        top=y+h/2+7-len(subs)*11
+        t(cx,top,title,fs,700)
+        for i,s in enumerate(subs): t(cx,top+25+i*22,s,16,600,"#1e40af",mono=True)
+    def path(d,head=True):
+        end=f' marker-end="url(#{p}-z)"' if head else ''
+        o.append(f'<path d="{d}" fill="none" stroke="#334155" stroke-width="2.4"{end}/>')
+    o.append(f'<rect x="2" y="200" width="596" height="840" rx="26" fill="#eef2f7" stroke="{BOX["attn"][1]}" stroke-width="3"/>')
+    t(300,246,"Inside the attention block",24,700)
+    t(300,290,"output [L × 4,096]",17,400,GREY)
+    path("M300,314 L300,302")
+    box(300,316,300,70,"lin","Linear W_O","4,096 × 4,096")
+    path("M300,424 L300,390")
+    box(300,426,540,108,"attn","Scaled Dot-Product Attention","softmax(QKᵀ / √128) V · causal","scores [32 × L × L] · no weights")
+    for x,l,shape in [(110,"Q","32 × L × 128"),(300,"K","8 × L × 128")]:
+        path(f"M{x},600 L{x},538")
+        box(x,602,170,42,"norm","RoPE",fs=18); path(f"M{x},682 L{x},648")
+        box(x,684,170,42,"norm","QK-Norm",fs=18); path(f"M{x},778 L{x},730")
+        t(x+12,562,l,20,700,a="start"); t(x+12,584,shape,14,400,GREY,"start")
+    path("M490,778 L490,538")
+    t(478,562,"V",20,700,a="end"); t(478,584,"8 × L × 128",14,400,GREY,"end")
+    for x,name,size in [(110,"Linear W_Q","4,096 × 4,096"),(300,"Linear W_K","4,096 × 1,024"),(490,"Linear W_V","4,096 × 1,024")]:
+        box(x,780,176,84,"lin",name,size,fs=19)
+    path("M300,930 L300,900",False); path("M110,900 L490,900",False)
+    for x in (110,300,490): path(f"M{x},900 L{x},868")
+    t(300,956,"input from Pre-RMSNorm [L × 4,096]",17,400,GREY)
+    t(300,1004,"Each K, V head serves 4 query heads",17,600)
+    marker=(f'<marker id="{p}-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
+            '<path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>')
+    return (f'<svg class="arch ll-win" viewBox="0 8 600 1084" role="img" aria-label="Inside the attention block">'
+            f'<defs>{marker}</defs>{"".join(o)}</svg>')
+
 def make(m):
     o=[]
     def t(x,y,s,size=16,w=400,fill=NAVY,a="middle",mono=False):
@@ -24,39 +63,23 @@ def make(m):
         for i,s in enumerate(subs): t(920,y+20+i*21,s,14.5,400,GREY,"start")
     rect(6,8,1520,1084,"#f8fafc","#e2e8f0",22)
     cx=534
-    X=190 if m.get("detail") else 0
     # head
     moe=m.get("moe"); d=18 if moe else 0
     box(cx,58-d*0.6,416,58,"soft",m["soft"]); box(cx,148-d,436,58,"lin",m["lin"]); box(cx,230-d,304,42,"norm","Final RMSNorm",fs=17)
     up(cx,148-d,119-d*0.6); up(cx,230-d,209-d)
-    rect(150,292-d,700,562+d+X,"#eef2f7","#94a3b8",30)
+    rect(150,292-d,700,562+d,"#eef2f7","#94a3b8",30)
     up(cx,283 if moe else 315,275-d)
-    up(cx,887+X,826+X)
+    up(cx,887,826)
     # residual 1 (attention)
-    path(f"M{cx},{834+X} L200,{834+X} Q184,{834+X} 184,{818+X} L184,592 Q184,576 200,576 L{cx-18},576",BLUE)
-    box(cx,780+X,278,42,"norm","Pre-RMSNorm",fs=17)
-    if X:
-        q,k,v=cx-198,cx,cx+198
-        path(f"M{cx},970 L{cx},946",head=False); path(f"M{q},946 L{v},946",head=False)
-        for x,name,size in [(q,"Linear W_Q","4,096 → 4,096"),(k,"Linear W_K","4,096 → 1,024"),(v,"Linear W_V","4,096 → 1,024")]:
-            up(x,946,926); box(x,876,170,48,"lin",name,size,16)
-        for x,l in [(q,"Q"),(k,"K")]:
-            up(x,876,852); box(x,820,150,30,"norm","QK-Norm",fs=14)
-            up(x,820,800); box(x,768,150,30,"norm","RoPE",fs=14)
-            up(x,768,742); t(x+20,760,l,18,700)
-        up(v,876,742); t(v+20,812,"V",18,700)
-        box(cx,676,480,64,"attn","Scaled Dot-Product Attention","softmax(QKᵀ / √128) V · causal")
-        up(cx,676,652); box(cx,612,300,38,"lin","Linear W_O · 4,096 → 4,096",fs=16)
-        up(cx,612,595)
-    else:
-        path(f"M{cx},780 L{cx},765",head=False)
-        path(f"M336,765 L732,765",head=False)
-        for x,l in [(336,"Q"),(cx,"K"),(732,"V")]:
-            up(x,765,704); t(x+(-28 if l=="Q" else 26),752,l,19,700)
-        rect(350,727,166,36,*BOX["norm"],r=8); t(433,751,m["rope"],14,700,"#7a5c0a")
-        box(cx,630,456,70,"attn",m["attn"],m.get("attn_sub"))
-        up(cx,630,595)
-    plus(cx,576)
+    path(f"M{cx},834 L200,834 Q184,834 184,818 L184,{592} Q184,576 200,576 L{cx-18},576",BLUE)
+    box(cx,780,278,42,"norm","Pre-RMSNorm",fs=17)
+    path(f"M{cx},780 L{cx},765",head=False)
+    path(f"M336,765 L732,765",head=False)
+    for x,l in [(336,"Q"),(cx,"K"),(732,"V")]:
+        up(x,765,704); t(x+(-28 if l=="Q" else 26),752,l,19,700)
+    rect(350,727,166,36,*BOX["norm"],r=8); t(433,751,m["rope"],14,700,"#7a5c0a")
+    box(cx,630,456,70,"attn",m["attn"],m.get("attn_sub"))
+    up(cx,630,595); plus(cx,576)
     path(f"M{cx},560 L{cx},548",head=False)
     if not moe:
         path(f"M{cx},548 L200,548 Q184,548 184,532 L184,346 Q184,330 200,330 L{cx-18},330",BLUE)
@@ -77,31 +100,37 @@ def make(m):
         plus(cx,364); up(cx,349,346); box(cx,320,150,24,"norm","RMSNorm",fs=13); path(f"M{cx},320 L{cx},315",head=False)
         plus(cx,298)
     t(92,566,m["n"],38,700,BLUE); t(92,596,m["nsub"],13,700,GREY,mono=True)
-    box(cx,889+X,430,66,"emb",m["emb"])
-    up(cx,1004+X,958+X); t(cx,1040+X,m["input"],20,700)
+    box(cx,889,430,66,"emb",m["emb"])
+    up(cx,1004,958); t(cx,1040,m["input"],20,700)
     if m.get("enc"):
         rect(170,884,130,76,*BOX["x"]); t(235,916,"Encoder",17,700); t(235,939,"causal prefix",13,400,GREY)
         up(235,1004,963); t(235,1040,"Prefix (P tokens)",15,600)
         path(f"M235,884 L235,665 L{cx-231},665","#d07a2e")
         t(246,656,"K, V",13,700,"#a85d1c","start")
-    for y,fx,title,*subs in m["notes"]: note(y,fx,title,*subs)
+    for y,fx,title,*subs in m["notes"]:
+        if not (m.get("zoom") and 600<y<800): note(y,fx,title,*subs)
+    if m.get("zoom"):   # outline the magnified block; the lines run on to the window's corners
+        rect(cx-228,630,456,70,"none",BOX["attn"][1],12,5)
+        o.append('<g class="ll-leader">')
+        for y0,y1 in ((630,200),(700,1040)): path(f"M{cx-228},{y0} L20,{y1}",BOX["attn"][1],False,"10 8")
+        o.append('</g>')
     mk=lambda i,c:f'<marker id="{i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>'
     body=f'<defs>{mk("a","#334155")}{mk("b",BLUE)}</defs>'+''.join(o)
     p=m["id"]   # marker ids must be unique per diagram
     body=body.replace('id="a"',f'id="{p}-a"').replace('id="b"',f'id="{p}-b"').replace('url(#a)',f'url(#{p}-a)').replace('url(#b)',f'url(#{p}-b)')
     body=body.replace(' font-family="JetBrains Mono, Consolas, monospace"',' class="m"')
-    return f'<svg class="arch" viewBox="6 8 1520 {1084+X}" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
+    if m.get("zoom"):
+        main=f'<svg class="arch ll-main" viewBox="20 8 1220 1084" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
+        return f'<div class="ll-zoom">{window(p)}{main}</div>'
+    return f'<svg class="arch" viewBox="6 8 1520 1084" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
 C1,C2,C3,C4="#4a6fa5","#5b8ec4","#d97a2b","#8e6ba6"
 models={
-"qwen3-8b":dict(soft="Softmax (AR Decode)",lin="Linear (LM Head)",rope="RoPE",attn="Causal GQA (32Q / 8KV · QK-Norm)",detail=True,ff="SwiGLU Feed-Forward",ff_sub="4,096 → 12,288 → 4,096",
+"qwen3-8b":dict(soft="Softmax (AR Decode)",lin="Linear (LM Head)",rope="RoPE",attn="Causal GQA (32Q / 8KV · QK-Norm)",zoom=True,ff="SwiGLU Feed-Forward",ff_sub="4,096 → 12,288 → 4,096",
   n="36×",nsub="Dense",emb="Input Embedding",input="Inputs (Token IDs)",
   notes=[(89,742,"Output Probabilities","[L × 151,936] · next token from the last row"),(177,752,"4,096 → 151,936 logits","W 4,096 × 151,936"),
    (421,752,"SwiGLU Feed-Forward","W_gate, W_up 4,096 × 12,288","W_down 12,288 × 4,096"),
-   (631,684,"Output projection","W_O 4,096 × 4,096 · joins the 32 heads"),
-   (708,774,"Scaled dot-product attention","Q [32 × L × 128] · K,V [8 × L × 128] · scores [32 × L × L]","No weights · each K,V head serves 4 query heads"),
-   (783,815,"RoPE on Q &amp; K (θ = 1M)"),(835,815,"QK-Norm on Q &amp; K","RMSNorm over each head's 128 values"),
-   (900,822,"Q, K, V projections","W_Q 4,096 × 4,096 · W_K, W_V 4,096 × 1,024"),
-   (1112,749,"151,936 × 4,096","output [L × 4,096]")],
+   (652,762,"Grouped-Query Attention","W_Q, W_O 4,096 × 4,096 · W_K, W_V 4,096 × 1,024","Q [32 × L × 128] · K,V [8 × L × 128] · scores [32 × L × L]"),
+   (751,766,"RoPE on Q &amp; K (θ = 1M)"),(922,749,"151,936 × 4,096","output [L × 4,096]")],
   kicker="AR · DENSE GQA · ALIBABA",name="Qwen3-8B",meta="arXiv:2505.09388 · 8B dense",
   points=[(C1,"Grouped-Query Attention","32 query heads share 8 key/value","heads, so the KV cache is 4× smaller than with 32."),
    (C2,"QK-Norm","RMSNorm on each head's queries and keys","keeps attention scores stable."),

@@ -27,7 +27,7 @@ PAGE = {
             ("Pre-normalisation", "All 36 layers normalise before each sub-layer, and the linear layers have "
                                   "no bias terms."),
         ],
-        caption="Qwen3-8B, read from the bottom up. The middle block repeats 36 times. L is the number of tokens "
+        caption="Qwen3-8B, read from the bottom up. The middle block repeats 36 times, and the window magnifies its attention step. L is the number of tokens "
                 "in the sequence. Sizes are from the model's configuration and code.",
         params={
             "Model": [
@@ -100,7 +100,7 @@ def write_page(key):
 
       <section class="section" aria-labelledby="s-arch">
         <h2 id="s-arch">Architecture</h2>
-        <figure class="wide">
+        <figure class="wide ll-zoomfig">
           <div class="frame ll-diagram">{svg}</div>
           <figcaption>{page["caption"]}</figcaption>
         </figure>
