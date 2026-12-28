@@ -41,7 +41,8 @@ PAGE = {
                 ("Padding token", "&lt;|endoftext|&gt; (ID 151643)"),
             ],
             "Network": [
-                ("Layers", "36"), ("Hidden width", "4,096"), ("Query heads", "32"), ("Key and value heads", "8"),
+                ("Layers", "36"), ("Embedding dimension (hidden size)", "4,096"),
+                ("Embedding matrix", "151,936 &times; 4,096"), ("Query heads", "32"), ("Key and value heads", "8"),
                 ("Head width", "128"), ("Feed-forward inner width", "12,288"), ("Activation", "SiLU, gated (SwiGLU)"),
                 ("Normalisation", "RMSNorm, &epsilon; = 1e-6"), ("Position encoding", "RoPE, &theta; = 1,000,000"),
                 ("Attention bias", "none"), ("Sliding window", "not used"), ("Tied embeddings", "no"),
@@ -71,9 +72,9 @@ def write_page(key):
     links = "".join(f'<li><a href="{url}" target="_blank" rel="noopener">{label}</a></li>'
                     for label, url in page["links"])
     features = "\n".join(f"          <li><strong>{h}.</strong> {text}</li>" for h, text in page["features"])
-    sizes = "\n".join(f"          <dt>{'Embedding · ' if y > 900 else ''}{title}</dt>"
+    sizes = "\n".join(f"          <dt>{'Embedding · ' if title[0].isdigit() and '→' not in title else ''}{title}</dt>"
                       + "".join(f"<dd>{s}</dd>" for s in subs)
-                      for y, _, title, *subs in reversed(m["notes"]))
+                      for _, _, title, *subs in reversed(m["notes"]))
     params = "\n".join(
         f'        <table class="ll-params">\n          <caption>{group}</caption>\n          <tbody>\n'
         + "".join(f'            <tr><th scope="row">{k}</th><td>{v}</td></tr>\n' for k, v in rows)
