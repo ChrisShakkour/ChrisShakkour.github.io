@@ -28,7 +28,31 @@ PAGE = {
                                   "no bias terms."),
         ],
         caption="Qwen3-8B, read from the bottom up. The middle block repeats 36 times. L is the number of tokens "
-                "in the sequence. Sizes are from the model's configuration and code."),
+                "in the sequence. Sizes are from the model's configuration and code.",
+        params={
+            "Model": [
+                ("Released", "April 2025"), ("License", "Apache 2.0"), ("Total parameters", "8,190,735,360"),
+                ("Weight precision", "BF16"), ("Languages", "100+"),
+            ],
+            "Context and tokens": [
+                ("Context length", "32,768 tokens natively, 131,072 with YaRN"),
+                ("max_position_embeddings in config", "40,960"), ("Vocabulary", "151,936"),
+                ("Tokenizer", "Qwen2Tokenizer"), ("End-of-turn token", "&lt;|im_end|&gt; (ID 151645)"),
+                ("Padding token", "&lt;|endoftext|&gt; (ID 151643)"),
+            ],
+            "Network": [
+                ("Layers", "36"), ("Hidden width", "4,096"), ("Query heads", "32"), ("Key and value heads", "8"),
+                ("Head width", "128"), ("Feed-forward inner width", "12,288"), ("Activation", "SiLU, gated (SwiGLU)"),
+                ("Normalisation", "RMSNorm, &epsilon; = 1e-6"), ("Position encoding", "RoPE, &theta; = 1,000,000"),
+                ("Attention bias", "none"), ("Sliding window", "not used"), ("Tied embeddings", "no"),
+            ],
+            "Where the weights are": [
+                ("Token embedding", "622,329,856"), ("Output layer", "622,329,856"),
+                ("Attention, per layer", "41,943,296"), ("Feed-forward, per layer", "150,994,944"),
+                ("One layer, with its norms", "192,946,432"), ("All 36 layers", "6,946,071,552"),
+            ],
+            "Default sampling": [("Temperature", "0.6"), ("Top-k", "20"), ("Top-p", "0.95")],
+        }),
 }
 
 
@@ -50,6 +74,11 @@ def write_page(key):
     sizes = "\n".join(f"          <dt>{'Embedding · ' if y > 900 else ''}{title}</dt>"
                       + "".join(f"<dd>{s}</dd>" for s in subs)
                       for y, _, title, *subs in reversed(m["notes"]))
+    params = "\n".join(
+        f'        <table class="ll-params">\n          <caption>{group}</caption>\n          <tbody>\n'
+        + "".join(f'            <tr><th scope="row">{k}</th><td>{v}</td></tr>\n' for k, v in rows)
+        + "          </tbody>\n        </table>"
+        for group, rows in page["params"].items())
     # the site's figure frame replaces the diagram's own background panel
     svg = re.sub(r'<rect x="6" y="8" width="1520"[^>]*/>', "", make(m), count=1)
     main = f'''  <main id="main" class="measure">
@@ -68,13 +97,6 @@ def write_page(key):
         </div>
       </header>
 
-      <section class="section" aria-labelledby="s-features">
-        <h2 id="s-features">Features</h2>
-        <ol class="ll-features">
-{features}
-        </ol>
-      </section>
-
       <section class="section" aria-labelledby="s-arch">
         <h2 id="s-arch">Architecture</h2>
         <figure class="wide">
@@ -84,6 +106,18 @@ def write_page(key):
         <dl class="ll-sizes">
 {sizes}
         </dl>
+      </section>
+
+      <section class="section" aria-labelledby="s-features">
+        <h2 id="s-features">Features</h2>
+        <ol class="ll-features">
+{features}
+        </ol>
+      </section>
+
+      <section class="section" aria-labelledby="s-params">
+        <h2 id="s-params">Parameters</h2>
+{params}
       </section>
     </article>
   </main>

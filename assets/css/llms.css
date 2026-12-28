@@ -52,6 +52,10 @@
 .arch .m { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
 .ll-features { padding-left: 1.3em; margin: 0; }
 .ll-features li { margin-bottom: 10px; }
+.ll-params { margin: 0 0 28px; font-size: .88rem; }
+.ll-params caption { text-align: left; padding-bottom: 6px; }
+.ll-params th, .ll-params td { white-space: normal; vertical-align: top; }
+.ll-params th { width: 46%; font-weight: 400; color: var(--ink-3); }
 
 @media (max-width: 760px) {
   .ll-pillars { grid-template-columns: 1fr; }

@@ -56,16 +56,6 @@
         </div>
       </header>
 
-      <section class="section" aria-labelledby="s-features">
-        <h2 id="s-features">Features</h2>
-        <ol class="ll-features">
-          <li><strong>Grouped-query attention.</strong> 32 query heads share 8 key and value heads, which makes the KV cache four times smaller than with 32.</li>
-          <li><strong>QK-Norm.</strong> RMSNorm is applied to each head's queries and keys to keep attention scores stable.</li>
-          <li><strong>SwiGLU feed-forward.</strong> A gated layer widens each token from 4,096 to 12,288 and projects it back.</li>
-          <li><strong>Pre-normalisation.</strong> All 36 layers normalise before each sub-layer, and the linear layers have no bias terms.</li>
-        </ol>
-      </section>
-
       <section class="section" aria-labelledby="s-arch">
         <h2 id="s-arch">Architecture</h2>
         <figure class="wide">
@@ -80,6 +70,77 @@
           <dt>4,096 → 151,936 logits</dt><dd>W 4,096 × 151,936</dd>
           <dt>Output Probabilities</dt><dd>[L × 151,936] · next token from the last row</dd>
         </dl>
+      </section>
+
+      <section class="section" aria-labelledby="s-features">
+        <h2 id="s-features">Features</h2>
+        <ol class="ll-features">
+          <li><strong>Grouped-query attention.</strong> 32 query heads share 8 key and value heads, which makes the KV cache four times smaller than with 32.</li>
+          <li><strong>QK-Norm.</strong> RMSNorm is applied to each head's queries and keys to keep attention scores stable.</li>
+          <li><strong>SwiGLU feed-forward.</strong> A gated layer widens each token from 4,096 to 12,288 and projects it back.</li>
+          <li><strong>Pre-normalisation.</strong> All 36 layers normalise before each sub-layer, and the linear layers have no bias terms.</li>
+        </ol>
+      </section>
+
+      <section class="section" aria-labelledby="s-params">
+        <h2 id="s-params">Parameters</h2>
+        <table class="ll-params">
+          <caption>Model</caption>
+          <tbody>
+            <tr><th scope="row">Released</th><td>April 2025</td></tr>
+            <tr><th scope="row">License</th><td>Apache 2.0</td></tr>
+            <tr><th scope="row">Total parameters</th><td>8,190,735,360</td></tr>
+            <tr><th scope="row">Weight precision</th><td>BF16</td></tr>
+            <tr><th scope="row">Languages</th><td>100+</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Context and tokens</caption>
+          <tbody>
+            <tr><th scope="row">Context length</th><td>32,768 tokens natively, 131,072 with YaRN</td></tr>
+            <tr><th scope="row">max_position_embeddings in config</th><td>40,960</td></tr>
+            <tr><th scope="row">Vocabulary</th><td>151,936</td></tr>
+            <tr><th scope="row">Tokenizer</th><td>Qwen2Tokenizer</td></tr>
+            <tr><th scope="row">End-of-turn token</th><td>&lt;|im_end|&gt; (ID 151645)</td></tr>
+            <tr><th scope="row">Padding token</th><td>&lt;|endoftext|&gt; (ID 151643)</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Network</caption>
+          <tbody>
+            <tr><th scope="row">Layers</th><td>36</td></tr>
+            <tr><th scope="row">Hidden width</th><td>4,096</td></tr>
+            <tr><th scope="row">Query heads</th><td>32</td></tr>
+            <tr><th scope="row">Key and value heads</th><td>8</td></tr>
+            <tr><th scope="row">Head width</th><td>128</td></tr>
+            <tr><th scope="row">Feed-forward inner width</th><td>12,288</td></tr>
+            <tr><th scope="row">Activation</th><td>SiLU, gated (SwiGLU)</td></tr>
+            <tr><th scope="row">Normalisation</th><td>RMSNorm, &epsilon; = 1e-6</td></tr>
+            <tr><th scope="row">Position encoding</th><td>RoPE, &theta; = 1,000,000</td></tr>
+            <tr><th scope="row">Attention bias</th><td>none</td></tr>
+            <tr><th scope="row">Sliding window</th><td>not used</td></tr>
+            <tr><th scope="row">Tied embeddings</th><td>no</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Where the weights are</caption>
+          <tbody>
+            <tr><th scope="row">Token embedding</th><td>622,329,856</td></tr>
+            <tr><th scope="row">Output layer</th><td>622,329,856</td></tr>
+            <tr><th scope="row">Attention, per layer</th><td>41,943,296</td></tr>
+            <tr><th scope="row">Feed-forward, per layer</th><td>150,994,944</td></tr>
+            <tr><th scope="row">One layer, with its norms</th><td>192,946,432</td></tr>
+            <tr><th scope="row">All 36 layers</th><td>6,946,071,552</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Default sampling</caption>
+          <tbody>
+            <tr><th scope="row">Temperature</th><td>0.6</td></tr>
+            <tr><th scope="row">Top-k</th><td>20</td></tr>
+            <tr><th scope="row">Top-p</th><td>0.95</td></tr>
+          </tbody>
+        </table>
       </section>
     </article>
   </main>
