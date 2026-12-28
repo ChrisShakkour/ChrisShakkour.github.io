@@ -69,9 +69,9 @@
    Everything scales to the space available: nothing scrolls sideways. */
 .ll-zoom { display: flex; align-items: flex-start; }
 .ll-zoom .arch { min-width: 0; }
-/* the window is cropped to its own box; this margin puts it back level: (396-8)/(440+830) of the row */
-.ll-zoom .ll-win { flex: 440 1 0; margin-top: 30.55%; }
-.ll-zoom .ll-main { flex: 830 1 0; }
+/* the window is cropped to its own box; this margin puts it back level: (396-8)/(440+896) of the row */
+.ll-zoom .ll-win { flex: 440 1 0; margin-top: 29.04%; }
+.ll-zoom .ll-main { flex: 896 1 0; }
 @media (max-width: 760px) {
   .ll-zoom { flex-direction: column-reverse; align-items: center; gap: 12px; }
   .ll-zoom .ll-win, .ll-zoom .ll-main { flex: none; width: 100%; max-width: 520px; }

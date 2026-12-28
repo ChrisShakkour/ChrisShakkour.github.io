@@ -59,28 +59,32 @@ def make(m):
         for i,s in enumerate(subs): t(920,y+20+i*21,s,14.5,400,GREY,"start")
     rect(6,8,1520,1084,"#f8fafc","#e2e8f0",22)
     cx=534
+    Z=bool(m.get("zoom"))
+    W=lambda normal,narrow: narrow if Z else normal
+    rx=W(184,cx-200)   # residual wires
+    qx,vx=W(336,cx-130),W(732,cx+130)
     # head
     moe=m.get("moe"); d=18 if moe else 0
-    box(cx,58-d*0.6,416,58,"soft",m["soft"]); box(cx,148-d,436,58,"lin",m["lin"],m.get("lin_sub")); box(cx,230-d,304,42,"norm","Final RMSNorm",fs=17)
+    box(cx,58-d*0.6,W(416,300),58,"soft",m["soft"]); box(cx,148-d,W(436,310),58,"lin",m["lin"],m.get("lin_sub")); box(cx,230-d,W(304,230),42,"norm","Final RMSNorm",fs=17)
     up(cx,148-d,119-d*0.6); up(cx,230-d,209-d)
-    rect(150,292-d,700,562+d,"#eef2f7","#94a3b8",30)
+    rect(W(150,cx-230),292-d,W(700,460),562+d,"#eef2f7","#94a3b8",30)
     up(cx,283 if moe else 315,275-d)
     up(cx,887,826)
     # residual 1 (attention)
-    path(f"M{cx},834 L200,834 Q184,834 184,818 L184,{592} Q184,576 200,576 L{cx-18},576",BLUE)
-    box(cx,780,278,42,"norm","Pre-RMSNorm",fs=17)
+    path(f"M{cx},834 L{rx+16},834 Q{rx},834 {rx},818 L{rx},592 Q{rx},576 {rx+16},576 L{cx-18},576",BLUE)
+    box(cx,780,W(278,220),42,"norm","Pre-RMSNorm",fs=17)
     path(f"M{cx},780 L{cx},765",head=False)
-    path(f"M336,765 L732,765",head=False)
-    for x,l in [(336,"Q"),(cx,"K"),(732,"V")]:
+    path(f"M{qx},765 L{vx},765",head=False)
+    for x,l in [(qx,"Q"),(cx,"K"),(vx,"V")]:
         up(x,765,704); t(x+(-28 if l=="Q" else 26),752,l,19,700)
-    rect(350,727,166,36,*BOX["norm"],r=8); t(433,751,m["rope"],14,700,"#7a5c0a")
-    box(cx,630,456,70,"attn",m["attn"],m.get("attn_sub"))
+    rect(W(350,cx-112),727,W(166,90),36,*BOX["norm"],r=8); t(W(433,cx-67),751,m["rope"],14,700,"#7a5c0a")
+    box(cx,630,W(456,330),70,"attn",m["attn"],m.get("attn_sub"))
     up(cx,630,595); plus(cx,576)
     path(f"M{cx},560 L{cx},548",head=False)
     if not moe:
-        path(f"M{cx},548 L200,548 Q184,548 184,532 L184,346 Q184,330 200,330 L{cx-18},330",BLUE)
-        up(cx,548,523); box(cx,478,278,42,"norm","Pre-RMSNorm",fs=17)
-        up(cx,478,460); box(cx,386,436,70,"ff",m["ff"],m["ff_sub"]); up(cx,386,349); plus(cx,330)
+        path(f"M{cx},548 L{rx+16},548 Q{rx},548 {rx},532 L{rx},346 Q{rx},330 {rx+16},330 L{cx-18},330",BLUE)
+        up(cx,548,523); box(cx,478,W(278,220),42,"norm","Pre-RMSNorm",fs=17)
+        up(cx,478,460); box(cx,386,W(436,330),70,"ff",m["ff"],m["ff_sub"]); up(cx,386,349); plus(cx,330)
     else:
         path(f"M{cx},548 L200,548 Q184,548 184,532 L184,314 Q184,298 200,298 L{cx-18},298",BLUE)
         L,R=cx-160,cx+160
@@ -95,20 +99,30 @@ def make(m):
         path(f"M{L},384 L{L},364 L{cx-18},364"); path(f"M{R},384 L{R},364 L{cx+18},364")
         plus(cx,364); up(cx,349,346); box(cx,320,150,24,"norm","RMSNorm",fs=13); path(f"M{cx},320 L{cx},315",head=False)
         plus(cx,298)
-    t(92,566,m["n"],38,700,BLUE); t(92,596,m["nsub"],13,700,GREY,mono=True)
-    box(cx,889,430,66,"emb",m["emb"],m.get("emb_sub"))
+    t(W(92,cx-270),566,m["n"],38,700,BLUE); t(W(92,cx-270),596,m["nsub"],13,700,GREY,mono=True)
+    box(cx,889,W(430,310),66,"emb",m["emb"],m.get("emb_sub"))
     up(cx,1004,958); t(cx,1040,m["input"],20,700)
     if m.get("enc"):
         rect(170,884,130,76,*BOX["x"]); t(235,916,"Encoder",17,700); t(235,939,"causal prefix",13,400,GREY)
         up(235,1004,963); t(235,1040,"Prefix (P tokens)",15,600)
         path(f"M235,884 L235,665 L{cx-231},665","#d07a2e")
         t(246,656,"K, V",13,700,"#a85d1c","start")
-    for y,fx,title,*subs in m["notes"]:
-        if not m.get("zoom"): note(y,fx,title,*subs)
-    if m.get("zoom"):   # outline the magnified block; the lines run on to the window's corners
-        rect(cx-228,630,456,70,"none",BOX["attn"][1],12,5)
+    if not Z:
+        for y,fx,title,*subs in m["notes"]: note(y,fx,title,*subs)
+    else:
+        for y,fx,title,*subs in m["notes"]:
+            lines=[part for s in subs for part in s.split(" · ")]
+            attention=600<y<700
+            ly=665 if attention else y                    # where the leader line leaves the block
+            top=604 if attention else y-4 if lines else y+6
+            edge=cx+{89:150,177:155,421:165,751:140,922:155}.get(y,165)   # right side of that block
+            path(f"M{edge+8},{ly} L{cx+254},{ly}","#cbd5e1",False,"7 6")
+            t(cx+266,top,title,18,700,a="start")
+            for i,s in enumerate(lines): t(cx+266,top+23+i*21,s,15.5,400,GREY,"start")
+        # outline the magnified block; the lines run on to the window's corners
+        rect(cx-165,630,330,70,"none",BOX["attn"][1],12,5)
         o.append('<g class="ll-leader">')
-        for y0,y1 in ((630,400),(700,910)): path(f"M{cx-228},{y0} L40,{y1}",BOX["attn"][1],False,"10 8")
+        for y0,y1 in ((630,400),(700,910)): path(f"M{cx-165},{y0} L{cx-330},{y1}",BOX["attn"][1],False,"10 8")
         o.append('</g>')
     mk=lambda i,c:f'<marker id="{i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>'
     body=f'<defs>{mk("a","#334155")}{mk("b",BLUE)}</defs>'+''.join(o)
@@ -116,12 +130,12 @@ def make(m):
     body=body.replace('id="a"',f'id="{p}-a"').replace('id="b"',f'id="{p}-b"').replace('url(#a)',f'url(#{p}-a)').replace('url(#b)',f'url(#{p}-b)')
     body=body.replace(' font-family="JetBrains Mono, Consolas, monospace"',' class="m"')
     if m.get("zoom"):
-        main=f'<svg class="arch ll-main" viewBox="40 8 830 1084" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
+        main=f'<svg class="arch ll-main" viewBox="204 8 896 1084" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
         return f'<div class="ll-zoom">{window(p)}{main}</div>'
     return f'<svg class="arch" viewBox="6 8 1520 1084" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
 C1,C2,C3,C4="#4a6fa5","#5b8ec4","#d97a2b","#8e6ba6"
 models={
-"qwen3-8b":dict(soft="Softmax (AR Decode)",lin="Linear (LM Head)",rope="RoPE",attn="Causal GQA (32Q / 8KV · QK-Norm)",zoom=True,lin_sub="4,096 → 151,936",emb_sub="151,936 × 4,096",ff="SwiGLU Feed-Forward",ff_sub="4,096 → 12,288 → 4,096",
+"qwen3-8b":dict(soft="Softmax (AR Decode)",lin="Linear (LM Head)",rope="RoPE",attn="Causal GQA (32Q / 8KV · QK-Norm)",zoom=True,ff="SwiGLU Feed-Forward",ff_sub="4,096 → 12,288 → 4,096",
   n="36×",nsub="Dense",emb="Input Embedding",input="Inputs (Token IDs)",
   notes=[(89,742,"Output Probabilities","[L × 151,936] · next token from the last row"),(177,752,"4,096 → 151,936 logits","W 4,096 × 151,936"),
    (421,752,"SwiGLU Feed-Forward","W_gate, W_up 4,096 × 12,288","W_down 12,288 × 4,096"),
