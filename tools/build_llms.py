@@ -32,7 +32,7 @@ REWORD = {"Designed natively to run on **1× 80 GB H100** in MXFP4": "Ships nati
           " on 1× H100": "",
           "google-gemma/gemma": "google-deepmind/gemma"}   # the old address is a 404
 # Models that have their own page: key in arch_cards.models -> its row in the tables.
-PAGES = {"qwen3-8b": ("ar", "Qwen3")}
+PAGES = {"qwen3-8b": ("ar", "Qwen3"), "llada-8b": ("diffusion", "LLaDA-8B")}
 
 def inline(text):
     """The little markdown used in table cells, as HTML."""

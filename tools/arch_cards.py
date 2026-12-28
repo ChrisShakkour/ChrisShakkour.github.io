@@ -2,8 +2,8 @@
 Sizes and wiring come from each model's config.json and modeling code."""
 BOX=dict(soft=("#d5e8d4","#67a062"),lin=("#e1d5e7","#8e6ba6"),norm=("#fff2cc","#c9a94e"),attn=("#f8cbad","#d07a2e"),ff=("#dae8fc","#5b8ec4"),emb=("#fde4d6","#c87b5a"),x=("#eef0f3","#94a3b8"))
 NAVY="#1e2a3b"; GREY="#64748b"; BLUE="#4a6fa5"
-def window(p):
-    """The attention block of Qwen3-8B, magnified. Drawn small, level with the block it opens up."""
+def window(p, kv, qk_norm, heads):
+    """An attention block, magnified. Drawn small, level with the block it opens up."""
     o=[]
     def t(x,y,s,size=15,w=400,fill=NAVY,a="middle",mono=False):
         c=' class="m"' if mono else ''
@@ -22,16 +22,19 @@ def window(p):
     box(220,524,400,64,"attn","Scaled Dot-Product Attention","softmax(QKᵀ / √128) V")
     for x,l in [(84,"Q"),(220,"K")]:
         path(f"M{x},644 L{x},591")
-        box(x,646,116,30,"norm","RoPE",fs=14); path(f"M{x},698 L{x},678")
-        box(x,700,116,30,"norm","QK-Norm",fs=14); path(f"M{x},752 L{x},732")
+        box(x,646,116,30,"norm","RoPE",fs=14)
+        if qk_norm:
+            path(f"M{x},698 L{x},678"); box(x,700,116,30,"norm","QK-Norm",fs=14); path(f"M{x},752 L{x},732")
+        else:
+            path(f"M{x},752 L{x},678")
         t(x+10,621,l,17,700,a="start")
     path("M356,752 L356,591")
     t(346,621,"V",17,700,a="end")
-    for x,name,size in [(84,"Linear W_Q","4,096 × 4,096"),(220,"Linear W_K","4,096 × 1,024"),(356,"Linear W_V","4,096 × 1,024")]:
+    for x,name,size in [(84,"Linear W_Q","4,096 × 4,096"),(220,"Linear W_K",kv),(356,"Linear W_V",kv)]:
         box(x,754,128,58,"lin",name,size,fs=15)
     path("M220,860 L220,838",False); path("M84,838 L356,838",False)
     for x in (84,220,356): path(f"M{x},838 L{x},815")
-    t(220,886,"32 query heads · 8 key and value heads",14,400,GREY)
+    t(220,886,heads,14,400,GREY)
     marker=(f'<marker id="{p}-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
             '<path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>')
     return (f'<svg class="arch ll-win" viewBox="0 396 440 518" role="img" aria-label="Inside the attention block">'
@@ -131,11 +134,11 @@ def make(m):
     body=body.replace(' font-family="JetBrains Mono, Consolas, monospace"',' class="m"')
     if m.get("zoom"):
         main=f'<svg class="arch ll-main" viewBox="204 8 896 1084" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
-        return f'<div class="ll-zoom">{window(p)}{main}</div>'
+        return f'<div class="ll-zoom">{window(p, **m["window"])}{main}</div>'
     return f'<svg class="arch" viewBox="6 8 1520 1084" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
 C1,C2,C3,C4="#4a6fa5","#5b8ec4","#d97a2b","#8e6ba6"
 models={
-"qwen3-8b":dict(soft="Softmax (AR Decode)",lin="Linear (LM Head)",rope="RoPE",attn="Causal GQA (32Q / 8KV · QK-Norm)",zoom=True,ff="SwiGLU Feed-Forward",ff_sub="4,096 → 12,288 → 4,096",
+"qwen3-8b":dict(soft="Softmax (AR Decode)",lin="Linear (LM Head)",rope="RoPE",attn="Causal GQA (32Q / 8KV · QK-Norm)",zoom=True,window=dict(kv="4,096 × 1,024",qk_norm=True,heads="32 query heads · 8 key and value heads"),ff="SwiGLU Feed-Forward",ff_sub="4,096 → 12,288 → 4,096",
   n="36×",nsub="Dense",emb="Input Embedding",input="Inputs (Token IDs)",
   notes=[(89,742,"Output Probabilities","[L × 151,936] · next token from the last row"),(177,752,"4,096 → 151,936 logits","W 4,096 × 151,936"),
    (421,752,"SwiGLU Feed-Forward","W_gate, W_up 4,096 × 12,288","W_down 12,288 × 4,096"),
@@ -147,7 +150,7 @@ models={
    (C3,"SwiGLU","A gated feed-forward that widens 4,096 to 12,288","and projects back."),
    (C4,"Pre-RMSNorm","36 identical layers, normalised before each","sub-layer, with no bias terms in the linear layers.")],
   why=("A plain dense baseline. <tspan font-weight=\"700\">SDAR, TraDo and WeDLM-8B</tspan>","are built on Qwen3.")),
-"llada-8b":dict(soft="Softmax (Denoising Step)",lin="Linear (LM Head · in-place)",rope="RoPE",attn="Bidirectional MHA (32Q / 32KV)",ff="SwiGLU Feed-Forward",ff_sub="4,096 → 12,288 → 4,096",
+"llada-8b":dict(soft="Softmax (Denoising Step)",lin="Linear (LM Head · in-place)",rope="RoPE",attn="Bidirectional MHA (32Q / 32KV)",zoom=True,window=dict(kv="4,096 × 4,096",qk_norm=False,heads="32 query heads · 32 key and value heads"),ff="SwiGLU Feed-Forward",ff_sub="4,096 → 12,288 → 4,096",
   n="32×",nsub="Dense",emb="Input Embedding",input="Inputs (Prompt + [MASK] tokens)",
   notes=[(89,742,"Output Probabilities","[L × 126,464] · every position, over T steps"),(177,752,"4,096 → 126,464 logits","W 4,096 × 126,464 · row n predicts token n"),
    (421,752,"SwiGLU Feed-Forward","W_gate, W_up 4,096 × 12,288","W_down 12,288 × 4,096"),

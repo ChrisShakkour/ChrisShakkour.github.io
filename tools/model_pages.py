@@ -13,7 +13,7 @@ LLMS = Path(__file__).resolve().parent.parent / "llms"
 # The text of each model page, laid out like the site's project write-ups.
 PAGE = {
     "qwen3-8b": dict(
-        kind="Autoregressive", developer="Alibaba", size="8B, dense",
+        kind="Autoregressive", pillar="ar", developer="Alibaba", size="8B, dense",
         links=[("paper", "https://arxiv.org/abs/2505.09388"), ("code", "https://github.com/QwenLM/Qwen3"),
                ("weights", "https://huggingface.co/Qwen/Qwen3-8B")],
         abstract="Qwen3 is Alibaba's open-weight model family, with dense models from 0.6B to 32B parameters "
@@ -55,6 +55,53 @@ PAGE = {
             ],
             "Default sampling": [("Temperature", "0.6"), ("Top-k", "20"), ("Top-p", "0.95")],
         }),
+    "llada-8b": dict(
+        kind="Diffusion", pillar="diffusion", developer="GSAI-ML", size="8B, dense",
+        links=[("paper", "https://arxiv.org/abs/2502.09992"), ("code", "https://github.com/ML-GSAI/LLaDA"),
+               ("base weights", "https://huggingface.co/GSAI-ML/LLaDA-8B-Base"),
+               ("instruct weights", "https://huggingface.co/GSAI-ML/LLaDA-8B-Instruct")],
+        abstract="LLaDA is a diffusion language model trained from scratch. It starts from a sequence in which the "
+                 "answer is all [MASK] tokens and fills them in over several denoising steps, predicting every "
+                 "position at once and keeping the predictions it is most confident about. Its layers look much "
+                 "like those of an autoregressive model, but attention runs in both directions.",
+        features=[
+            ("Bidirectional attention", "There is no causal mask, so every position sees every other position."),
+            ("Masked diffusion", "Training hides a random share of the tokens and asks the model to recover them. "
+                                 "Generation repeats this, unmasking more tokens at each step."),
+            ("In-place predictions", "Each output row predicts the token at its own position, not the next one."),
+            ("Full multi-head attention", "32 key and value heads serve 32 query heads, so the key and value "
+                                          "matrices are as wide as the query matrix."),
+        ],
+        caption="LLaDA-8B, read from the bottom up. The middle block repeats 32 times, and the window magnifies its "
+                "attention step. L is the number of tokens in the sequence. Sizes are from the model's "
+                "configuration and code.",
+        params={
+            "Model": [
+                ("Released", "February 2025"), ("License", "MIT"), ("Total parameters", "8,015,581,184"),
+                ("Weight precision", "BF16"), ("Pretraining", "2.3 trillion tokens, from scratch"),
+                ("Instruction tuning", "4.5 million pairs"),
+            ],
+            "Context and tokens": [
+                ("Maximum sequence length", "4,096"), ("Vocabulary", "126,464"), ("Mask token", "[MASK] (ID 126,336)"),
+                ("End-of-text and padding token", "&lt;|endoftext|&gt; (ID 126,081)"),
+            ],
+            "Network": [
+                ("Layers", "32"), ("Embedding dimension (hidden size)", "4,096"),
+                ("Embedding matrix", "126,464 &times; 4,096"), ("Query heads", "32"), ("Key and value heads", "32"),
+                ("Head width", "128"), ("Feed-forward inner width", "12,288"), ("Activation", "SiLU, gated (SwiGLU)"),
+                ("Normalisation", "RMSNorm, &epsilon; = 1e-5"), ("Position encoding", "RoPE, &theta; = 500,000"),
+                ("Bias terms", "none"), ("Tied embeddings", "no"),
+            ],
+            "Where the weights are": [
+                ("Token embedding", "517,996,544"), ("Output layer", "517,996,544"),
+                ("Attention, per layer", "67,108,864"), ("Feed-forward, per layer", "150,994,944"),
+                ("One layer, with its norms", "218,112,000"), ("All 32 layers", "6,979,584,000"),
+            ],
+            "Default generation, official script": [
+                ("Denoising steps", "128"), ("Generated length", "128 tokens"), ("Block length", "128"),
+                ("Temperature", "0"), ("Classifier-free guidance", "0"), ("Remasking", "low confidence"),
+            ],
+        }),
 }
 
 
@@ -89,7 +136,7 @@ def write_page(key):
     main = f'''  <main id="main" class="measure">
     <article>
       <header class="front ll-front">
-        <a class="back" href="index.html#ar">← LLMs</a>
+        <a class="back" href="index.html#{page["pillar"]}">← LLMs</a>
         <p class="kicker">{page["kind"]} model</p>
         <h1 id="title">{m["name"]}</h1>
         <dl class="article-meta">
