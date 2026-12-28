@@ -9,14 +9,26 @@ from arch_cards import make, models
 
 LLMS = Path(__file__).resolve().parent.parent / "llms"
 
-# The plain-language introduction on each model page.
-ABOUT = {
-    "qwen3-8b": [
-        "Qwen3 is Alibaba's open-weight model family. Its dense models come in 0.6B, 1.7B, 4B, 8B, 14B and "
-        "32B sizes and can answer with or without a thinking phase. This page covers the 8B model.",
-        "It is autoregressive: it reads the tokens so far, predicts the next one, appends it and repeats. "
-        "The keys and values of earlier tokens are cached, so each step only computes the new token.",
-    ],
+# The text of each model page, laid out like the site's project write-ups.
+PAGE = {
+    "qwen3-8b": dict(
+        kind="Autoregressive", developer="Alibaba", size="8B, dense",
+        links=[("paper", "https://arxiv.org/abs/2505.09388"), ("code", "https://github.com/QwenLM/Qwen3"),
+               ("weights", "https://huggingface.co/Qwen/Qwen3-8B")],
+        abstract="Qwen3 is Alibaba's open-weight model family, with dense models from 0.6B to 32B parameters "
+                 "that can answer with or without a thinking phase. This page describes the 8B model. It is "
+                 "autoregressive: it predicts one token from the tokens so far, appends it and repeats, caching "
+                 "the keys and values of earlier tokens so that each step only computes the new one.",
+        features=[
+            ("Grouped-query attention", "32 query heads share 8 key and value heads, which makes the KV cache "
+                                        "four times smaller than with 32."),
+            ("QK-Norm", "RMSNorm is applied to each head's queries and keys to keep attention scores stable."),
+            ("SwiGLU feed-forward", "A gated layer widens each token from 4,096 to 12,288 and projects it back."),
+            ("Pre-normalisation", "All 36 layers normalise before each sub-layer, and the linear layers have "
+                                  "no bias terms."),
+        ],
+        caption="Qwen3-8B, read from the bottom up. The middle block repeats 36 times. L is the number of tokens "
+                "in the sequence. Sizes are from the model's configuration and code."),
 }
 
 
@@ -31,33 +43,48 @@ def write_page(key):
                   rf"\g<1>{m['name']}: architecture diagram, matrix sizes and key features.", head)
     foot = re.sub(r'\s*<script src="(data\.js|\.\./assets/js/llms\.js)" defer></script>', "", foot)
 
-    points = "\n".join(f'          <li style="border-color:{c}"><strong>{h}:</strong> {a} {b}</li>'
-                       for c, h, a, b in m["points"])
-    sizes = "\n".join(f"        <dt>{'Embedding · ' if y > 900 else ''}{title}</dt>" + "".join(f"<dd>{s}</dd>" for s in subs)
+    page = PAGE[key]
+    links = "".join(f'<li><a href="{url}" target="_blank" rel="noopener">{label}</a></li>'
+                    for label, url in page["links"])
+    features = "\n".join(f"          <li><strong>{h}.</strong> {text}</li>" for h, text in page["features"])
+    sizes = "\n".join(f"          <dt>{'Embedding · ' if y > 900 else ''}{title}</dt>"
+                      + "".join(f"<dd>{s}</dd>" for s in subs)
                       for y, _, title, *subs in reversed(m["notes"]))
-    why = re.sub(r"<(/?)tspan[^>]*>", r"<\1strong>", " ".join(m["why"]))
-    about = "\n".join(f"      <p>{p}</p>" for p in ABOUT[key])
-    pillar = "ar"
-    meta = re.sub(r"arXiv:([\d.]+)", r'<a href="https://arxiv.org/abs/\1">\g<0></a>', m["meta"])
-    main = f'''  <main id="main" class="ll">
-    <p class="ll-back"><a href="index.html#{pillar}">← All models</a></p>
-    <article class="ll-card">
-      <div class="ll-diagram">{make(m)}</div>
-      <div class="ll-info">
-        <p class="ll-kicker">{m["kicker"]}</p>
-        <h1>{m["name"]}</h1>
-        <p class="ll-meta">{meta}</p>
-        <div class="ll-about">
-{about}
+    # the site's figure frame replaces the diagram's own background panel
+    svg = re.sub(r'<rect x="6" y="8" width="1520"[^>]*/>', "", make(m), count=1)
+    main = f'''  <main id="main" class="measure">
+    <article>
+      <header class="front ll-front">
+        <a class="back" href="index.html#ar">← LLMs</a>
+        <p class="kicker">{page["kind"]} model</p>
+        <h1 id="title">{m["name"]}</h1>
+        <dl class="article-meta">
+          <dt>Developer</dt><dd>{page["developer"]}</dd>
+          <dt>Size</dt><dd>{page["size"]}</dd>
+        </dl>
+        <ul class="links">{links}</ul>
+        <div class="abstract">
+          <p><span class="abstract-label">Overview</span> {page["abstract"]}</p>
         </div>
-        <ol>
-{points}
+      </header>
+
+      <section class="section" aria-labelledby="s-features">
+        <h2 id="s-features">Features</h2>
+        <ol class="ll-features">
+{features}
         </ol>
-        <p class="ll-why"><b>Why study it:</b> {why}</p>
+      </section>
+
+      <section class="section" aria-labelledby="s-arch">
+        <h2 id="s-arch">Architecture</h2>
+        <figure class="wide">
+          <div class="frame ll-diagram">{svg}</div>
+          <figcaption>{page["caption"]}</figcaption>
+        </figure>
         <dl class="ll-sizes">
 {sizes}
         </dl>
-      </div>
+      </section>
     </article>
   </main>
 

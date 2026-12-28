@@ -43,20 +43,15 @@
 .ll-empty, .ll-note { color: var(--ink-3); font-size: .86rem; }
 .ll-note { margin-top: 24px; }
 
-/* model page: diagram, then title and features */
-.ll-card { border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+/* model page: the site's write-up layout, plus the diagram */
+.ll-front { padding-top: 48px; }
+.ll-front .kicker { margin-top: 20px; }
+.ll-front h1 { font-size: var(--step-2); }
 .ll-diagram { overflow-x: auto; }
 .arch { display: block; width: 100%; height: auto; min-width: 820px; font-family: Inter, system-ui, sans-serif; }
 .arch .m { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
-.ll-info { border-top: 1px solid var(--rule); padding: clamp(16px, 3vw, 32px); }
-.ll-kicker { font: 700 .8rem "JetBrains Mono", ui-monospace, monospace; color: var(--role-a); margin: 0; }
-.ll-info h3 { font-size: 1.8rem; margin: 6px 0; }
-.ll-meta { color: var(--ink-3); font-size: .9rem; margin: 0 0 18px; }
-.ll-info ol { list-style: none; counter-reset: pt; margin: 0; padding: 0; }
-.ll-info li { counter-increment: pt; background: var(--fill-1); border-left: 5px solid; border-radius: 4px; padding: 12px 18px; margin-bottom: 10px; font-size: .94rem; }
-.ll-info li strong::before { content: counter(pt) ". "; }
-.ll-why { border: 1px solid var(--rule); background: var(--fill-1); border-radius: 10px; padding: 14px 18px; margin: 16px 0 0; font-size: .94rem; }
-.ll-why b { color: var(--role-a); }
+.ll-features { padding-left: 1.3em; margin: 0; }
+.ll-features li { margin-bottom: 10px; }
 
 @media (max-width: 760px) {
   .ll-pillars { grid-template-columns: 1fr; }
@@ -116,9 +111,6 @@
 :root[data-theme="dark"] .arch marker path[fill="#334155"] { fill: #b9c2d0; }
 
 .ll-model { text-decoration-color: var(--accent); }
-.ll-back { font-size: .86rem; margin: 32px 0 16px; }
-.ll-info h1 { font-size: var(--step-2); margin: 6px 0; }
-.ll-about { max-width: var(--measure); }
 /* sizes as text, for screens too narrow to show the diagram's call-outs */
 .ll-sizes { display: none; }
 @media (max-width: 760px) {
