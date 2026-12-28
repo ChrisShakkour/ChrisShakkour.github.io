@@ -105,19 +105,28 @@ PAGE = {
 }
 
 
+def stamp(html):
+    """Version the LLM assets by content, so browsers fetch the new copy after an update."""
+    for ref, path in (("../assets/css/llms.css", LLMS.parent / "assets" / "css" / "llms.css"),
+                      ("../assets/js/llms.js", LLMS.parent / "assets" / "js" / "llms.js"),
+                      ("data.js", LLMS / "data.js")):
+        v = hashlib.sha1(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
+        html = re.sub(rf'"{re.escape(ref)}(\?v=\w+)?"', f'"{ref}?v={v}"', html)
+    return html
+
+
 def write_page(key):
     m = models[key]
     m["id"] = key
     shell = (LLMS / "index.html").read_text(encoding="utf-8")
     head = shell[:shell.index('  <main id="main"')]
     # a changed stylesheet gets a new address, so a cached old one is never paired with new markup
-    css = (LLMS.parent / "assets" / "css" / "llms.css").read_bytes().replace(b"\r\n", b"\n")
-    head = head.replace('llms.css"', f'llms.css?v={hashlib.sha1(css).hexdigest()[:8]}"')
+    head = stamp(head)
     foot = shell[shell.index('  <footer class="site-footer"'):]
     head = head.replace("<title>LLMs ·", f"<title>{m['name']} ·")
     head = re.sub(r'(<meta name="description" content=")[^"]*',
                   rf"\g<1>{m['name']}: architecture diagram, matrix sizes and key features.", head)
-    foot = re.sub(r'\s*<script src="(data\.js|\.\./assets/js/llms\.js)" defer></script>', "", foot)
+    foot = re.sub(r'\s*<script src="(data\.js|\.\./assets/js/llms\.js)(\?v=\w+)?" defer></script>', "", foot)
 
     page = PAGE[key]
     links = "".join(f'<li><a href="{url}" target="_blank" rel="noopener">{label}</a></li>'
