@@ -21,10 +21,6 @@
 .ll-toks i { flex: 0 1 18px; height: 18px; border-radius: 4px; background: var(--fill-2); }
 .ll-toks i.on { background: var(--c); }
 .ll-toks b { width: 2px; height: 26px; background: var(--ink-3); }
-@media (prefers-reduced-motion: no-preference) {
-  .ll-toks i.on { animation: ll-fill 4s infinite both; animation-delay: calc(var(--t) * .22s); }
-}
-@keyframes ll-fill { 0% { background: var(--fill-2); } 6%, 85% { background: var(--c); } 100% { background: var(--fill-2); } }
 
 .ll-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; border-bottom: 1px solid var(--rule); }
 .ll-tabs { display: flex; flex-wrap: wrap; }

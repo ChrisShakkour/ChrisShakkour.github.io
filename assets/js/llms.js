@@ -6,18 +6,36 @@
   const $ = function (id) { return document.getElementById(id); };
   const plain = function (s) { return s.replace(/<[^>]+>/g, " "); };
 
-  // Token strips: "x" filled, "." empty, "|" block edge; the digits set the fill order.
+  // Token strips: the number in each square is the step that generates it, "." stays empty
+  // and "|" is a block edge. With motion off, the finished strip is shown.
   const STRIPS = {
-    ar: ["xxxxxx....", "0123456789"],
-    diffusion: ["x.x..x.x.x", "2050040103"],
-    block: ["xxx|x.x|...", "010 4050000"]
+    ar:        "01234567..",
+    diffusion: "02130312..",   // two scattered tokens per step
+    block:     "010|232|44."
   };
+  const CYCLE = 14000;   // ms: fill, hold the finished strip, clear everything together
   function strip(id) {
-    const s = STRIPS[id];
-    return Array.from(s[0]).map(function (c, i) {
+    return Array.from(STRIPS[id]).map(function (c) {
       if (c === "|") return "<b></b>";
-      return c === "x" ? '<i class="on" style="--t:' + (+s[1][i] || 0) + '"></i>' : "<i></i>";
+      return c === "." ? "<i></i>" : '<i class="on" data-step="' + c + '"></i>';
     }).join("");
+  }
+  // A generated token is kept until the whole strip is done.
+  function animate() {
+    if (!Element.prototype.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll(".ll-pillar").forEach(function (card) {
+      const squares = card.querySelectorAll(".ll-toks i[data-step]");
+      const steps = 1 + Math.max.apply(null, Array.from(squares, function (i) { return +i.dataset.step; }));
+      squares.forEach(function (sq) {
+        const at = 0.04 + (+sq.dataset.step / steps) * 0.72;
+        const empty = "var(--fill-2)", full = "var(--c)";
+        sq.animate([
+          { background: empty, offset: 0 }, { background: empty, offset: at },
+          { background: full, offset: at + 0.02 }, { background: full, offset: 0.94 },
+          { background: empty, offset: 0.97 }, { background: empty, offset: 1 }
+        ], { duration: CYCLE, iterations: Infinity });
+      });
+    });
   }
 
   let pillar, group;
@@ -28,6 +46,8 @@
       '<span class="ll-toks" aria-hidden="true">' + strip(p.id) + '</span>' +
       '<span class="ll-desc">' + p.desc + '</span><span class="ll-count">' + p.rows.length + ' entries</span></button>';
   }).join("");
+
+  animate();
 
   function press(box, attr, value) {
     box.querySelectorAll("button").forEach(function (b) {
