@@ -2,6 +2,7 @@
 
 The header and footer are copied from llms/index.html so every page stays alike.
 """
+import hashlib
 import re
 from pathlib import Path
 
@@ -62,6 +63,9 @@ def write_page(key):
     m["id"] = key
     shell = (LLMS / "index.html").read_text(encoding="utf-8")
     head = shell[:shell.index('  <main id="main"')]
+    # a changed stylesheet gets a new address, so a cached old one is never paired with new markup
+    css = (LLMS.parent / "assets" / "css" / "llms.css").read_bytes().replace(b"\r\n", b"\n")
+    head = head.replace('llms.css"', f'llms.css?v={hashlib.sha1(css).hexdigest()[:8]}"')
     foot = shell[shell.index('  <footer class="site-footer"'):]
     head = head.replace("<title>LLMs ·", f"<title>{m['name']} ·")
     head = re.sub(r'(<meta name="description" content=")[^"]*',

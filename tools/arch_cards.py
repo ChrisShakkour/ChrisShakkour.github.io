@@ -3,42 +3,38 @@ Sizes and wiring come from each model's config.json and modeling code."""
 BOX=dict(soft=("#d5e8d4","#67a062"),lin=("#e1d5e7","#8e6ba6"),norm=("#fff2cc","#c9a94e"),attn=("#f8cbad","#d07a2e"),ff=("#dae8fc","#5b8ec4"),emb=("#fde4d6","#c87b5a"),x=("#eef0f3","#94a3b8"))
 NAVY="#1e2a3b"; GREY="#64748b"; BLUE="#4a6fa5"
 def window(p):
-    """The attention block of Qwen3-8B, magnified."""
+    """The attention block of Qwen3-8B, magnified. Drawn small, level with the block it opens up."""
     o=[]
-    def t(x,y,s,size=17,w=400,fill=NAVY,a="middle",mono=False):
+    def t(x,y,s,size=15,w=400,fill=NAVY,a="middle",mono=False):
         c=' class="m"' if mono else ''
         o.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{w}" fill="{fill}" text-anchor="{a}"{c}>{s}</text>')
-    def box(cx,y,w,h,k,title,*subs,fs=20):
-        o.append(f'<rect x="{cx-w/2}" y="{y}" width="{w}" height="{h}" rx="12" fill="{BOX[k][0]}" stroke="{BOX[k][1]}" stroke-width="2"/>')
-        top=y+h/2+7-len(subs)*11
-        t(cx,top,title,fs,700)
-        for i,s in enumerate(subs): t(cx,top+25+i*22,s,16,600,"#1e40af",mono=True)
+    def box(cx,y,w,h,k,title,sub=None,fs=16):
+        o.append(f'<rect x="{cx-w/2}" y="{y}" width="{w}" height="{h}" rx="9" fill="{BOX[k][0]}" stroke="{BOX[k][1]}" stroke-width="2"/>')
+        if sub: t(cx,y+h/2-3,title,fs,700); t(cx,y+h/2+17,sub,13,600,"#1e40af",mono=True)
+        else: t(cx,y+h/2+6,title,fs,700)
     def path(d,head=True):
         end=f' marker-end="url(#{p}-z)"' if head else ''
-        o.append(f'<path d="{d}" fill="none" stroke="#334155" stroke-width="2.4"{end}/>')
-    o.append(f'<rect x="2" y="200" width="596" height="840" rx="26" fill="#eef2f7" stroke="{BOX["attn"][1]}" stroke-width="3"/>')
-    t(300,246,"Inside the attention block",24,700)
-    t(300,290,"output [L × 4,096]",17,400,GREY)
-    path("M300,314 L300,302")
-    box(300,316,300,70,"lin","Linear W_O","4,096 × 4,096")
-    path("M300,424 L300,390")
-    box(300,426,540,108,"attn","Scaled Dot-Product Attention","softmax(QKᵀ / √128) V · causal","scores [32 × L × L] · no weights")
-    for x,l,shape in [(110,"Q","32 × L × 128"),(300,"K","8 × L × 128")]:
-        path(f"M{x},600 L{x},538")
-        box(x,602,170,42,"norm","RoPE",fs=18); path(f"M{x},682 L{x},648")
-        box(x,684,170,42,"norm","QK-Norm",fs=18); path(f"M{x},778 L{x},730")
-        t(x+12,562,l,20,700,a="start"); t(x+12,584,shape,14,400,GREY,"start")
-    path("M490,778 L490,538")
-    t(478,562,"V",20,700,a="end"); t(478,584,"8 × L × 128",14,400,GREY,"end")
-    for x,name,size in [(110,"Linear W_Q","4,096 × 4,096"),(300,"Linear W_K","4,096 × 1,024"),(490,"Linear W_V","4,096 × 1,024")]:
-        box(x,780,176,84,"lin",name,size,fs=19)
-    path("M300,930 L300,900",False); path("M110,900 L490,900",False)
-    for x in (110,300,490): path(f"M{x},900 L{x},868")
-    t(300,956,"input from Pre-RMSNorm [L × 4,096]",17,400,GREY)
-    t(300,1004,"Each K, V head serves 4 query heads",17,600)
+        o.append(f'<path d="{d}" fill="none" stroke="#334155" stroke-width="2.2"{end}/>')
+    o.append(f'<rect x="2" y="400" width="436" height="510" rx="20" fill="#eef2f7" stroke="{BOX["attn"][1]}" stroke-width="3"/>')
+    t(220,434,"Inside the attention block",18,700)
+    box(220,452,250,42,"lin","Linear W_O · 4,096 × 4,096",fs=15)
+    path("M220,522 L220,497")
+    box(220,524,400,64,"attn","Scaled Dot-Product Attention","softmax(QKᵀ / √128) V")
+    for x,l in [(84,"Q"),(220,"K")]:
+        path(f"M{x},644 L{x},591")
+        box(x,646,116,30,"norm","RoPE",fs=14); path(f"M{x},698 L{x},678")
+        box(x,700,116,30,"norm","QK-Norm",fs=14); path(f"M{x},752 L{x},732")
+        t(x+10,621,l,17,700,a="start")
+    path("M356,752 L356,591")
+    t(346,621,"V",17,700,a="end")
+    for x,name,size in [(84,"Linear W_Q","4,096 × 4,096"),(220,"Linear W_K","4,096 × 1,024"),(356,"Linear W_V","4,096 × 1,024")]:
+        box(x,754,128,58,"lin",name,size,fs=15)
+    path("M220,860 L220,838",False); path("M84,838 L356,838",False)
+    for x in (84,220,356): path(f"M{x},838 L{x},815")
+    t(220,886,"32 query heads · 8 key and value heads",14,400,GREY)
     marker=(f'<marker id="{p}-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
             '<path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>')
-    return (f'<svg class="arch ll-win" viewBox="0 8 600 1084" role="img" aria-label="Inside the attention block">'
+    return (f'<svg class="arch ll-win" viewBox="0 396 440 518" role="img" aria-label="Inside the attention block">'
             f'<defs>{marker}</defs>{"".join(o)}</svg>')
 
 def make(m):
@@ -65,7 +61,7 @@ def make(m):
     cx=534
     # head
     moe=m.get("moe"); d=18 if moe else 0
-    box(cx,58-d*0.6,416,58,"soft",m["soft"]); box(cx,148-d,436,58,"lin",m["lin"]); box(cx,230-d,304,42,"norm","Final RMSNorm",fs=17)
+    box(cx,58-d*0.6,416,58,"soft",m["soft"]); box(cx,148-d,436,58,"lin",m["lin"],m.get("lin_sub")); box(cx,230-d,304,42,"norm","Final RMSNorm",fs=17)
     up(cx,148-d,119-d*0.6); up(cx,230-d,209-d)
     rect(150,292-d,700,562+d,"#eef2f7","#94a3b8",30)
     up(cx,283 if moe else 315,275-d)
@@ -100,7 +96,7 @@ def make(m):
         plus(cx,364); up(cx,349,346); box(cx,320,150,24,"norm","RMSNorm",fs=13); path(f"M{cx},320 L{cx},315",head=False)
         plus(cx,298)
     t(92,566,m["n"],38,700,BLUE); t(92,596,m["nsub"],13,700,GREY,mono=True)
-    box(cx,889,430,66,"emb",m["emb"])
+    box(cx,889,430,66,"emb",m["emb"],m.get("emb_sub"))
     up(cx,1004,958); t(cx,1040,m["input"],20,700)
     if m.get("enc"):
         rect(170,884,130,76,*BOX["x"]); t(235,916,"Encoder",17,700); t(235,939,"causal prefix",13,400,GREY)
@@ -108,11 +104,11 @@ def make(m):
         path(f"M235,884 L235,665 L{cx-231},665","#d07a2e")
         t(246,656,"K, V",13,700,"#a85d1c","start")
     for y,fx,title,*subs in m["notes"]:
-        if not (m.get("zoom") and 600<y<800): note(y,fx,title,*subs)
+        if not m.get("zoom"): note(y,fx,title,*subs)
     if m.get("zoom"):   # outline the magnified block; the lines run on to the window's corners
         rect(cx-228,630,456,70,"none",BOX["attn"][1],12,5)
         o.append('<g class="ll-leader">')
-        for y0,y1 in ((630,200),(700,1040)): path(f"M{cx-228},{y0} L20,{y1}",BOX["attn"][1],False,"10 8")
+        for y0,y1 in ((630,400),(700,910)): path(f"M{cx-228},{y0} L40,{y1}",BOX["attn"][1],False,"10 8")
         o.append('</g>')
     mk=lambda i,c:f'<marker id="{i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>'
     body=f'<defs>{mk("a","#334155")}{mk("b",BLUE)}</defs>'+''.join(o)
@@ -120,12 +116,12 @@ def make(m):
     body=body.replace('id="a"',f'id="{p}-a"').replace('id="b"',f'id="{p}-b"').replace('url(#a)',f'url(#{p}-a)').replace('url(#b)',f'url(#{p}-b)')
     body=body.replace(' font-family="JetBrains Mono, Consolas, monospace"',' class="m"')
     if m.get("zoom"):
-        main=f'<svg class="arch ll-main" viewBox="20 8 1220 1084" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
+        main=f'<svg class="arch ll-main" viewBox="40 8 830 1084" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
         return f'<div class="ll-zoom">{window(p)}{main}</div>'
     return f'<svg class="arch" viewBox="6 8 1520 1084" role="img" aria-label="{m["name"]} architecture diagram">{body}</svg>'
 C1,C2,C3,C4="#4a6fa5","#5b8ec4","#d97a2b","#8e6ba6"
 models={
-"qwen3-8b":dict(soft="Softmax (AR Decode)",lin="Linear (LM Head)",rope="RoPE",attn="Causal GQA (32Q / 8KV · QK-Norm)",zoom=True,ff="SwiGLU Feed-Forward",ff_sub="4,096 → 12,288 → 4,096",
+"qwen3-8b":dict(soft="Softmax (AR Decode)",lin="Linear (LM Head)",rope="RoPE",attn="Causal GQA (32Q / 8KV · QK-Norm)",zoom=True,lin_sub="4,096 → 151,936",emb_sub="151,936 × 4,096",ff="SwiGLU Feed-Forward",ff_sub="4,096 → 12,288 → 4,096",
   n="36×",nsub="Dense",emb="Input Embedding",input="Inputs (Token IDs)",
   notes=[(89,742,"Output Probabilities","[L × 151,936] · next token from the last row"),(177,752,"4,096 → 151,936 logits","W 4,096 × 151,936"),
    (421,752,"SwiGLU Feed-Forward","W_gate, W_up 4,096 × 12,288","W_down 12,288 × 4,096"),
