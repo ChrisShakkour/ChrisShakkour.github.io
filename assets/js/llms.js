@@ -11,9 +11,9 @@
   const STRIPS = {
     ar:        "01234567..",
     diffusion: "02130312..",   // two scattered tokens per step
-    block:     "010|232|44."
+    block:     "010|232|..."
   };
-  const CYCLE = 14000;   // ms: fill, hold the finished strip, clear everything together
+  const CYCLE = 8000;    // ms: fill, hold the finished strip, clear everything together
   function strip(id) {
     return Array.from(STRIPS[id]).map(function (c) {
       if (c === "|") return "<b></b>";
