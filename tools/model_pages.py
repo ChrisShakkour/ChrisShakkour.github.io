@@ -30,7 +30,7 @@ PAGE = {
                                   "no bias terms."),
         ],
         caption="Qwen3-8B, read from the bottom up. The middle block repeats 36 times, and the window magnifies its attention step. L is the number of tokens "
-                "in the sequence. Sizes are from the model's configuration and code.",
+                "in the sequence. Matrix sizes are written input &times; output, from the model's configuration and code.",
         params={
             "Model": [
                 ("Released", "April 2025"), ("License", "Apache 2.0"), ("Total parameters", "8,190,735,360"),
@@ -74,8 +74,8 @@ PAGE = {
                                           "matrices are as wide as the query matrix."),
         ],
         caption="LLaDA-8B, read from the bottom up. The middle block repeats 32 times, and the window magnifies its "
-                "attention step. L is the number of tokens in the sequence. Sizes are from the model's "
-                "configuration and code.",
+                "attention step. L is the number of tokens in the sequence. Matrix sizes are written "
+                "input &times; output, from the model's configuration and code.",
         params={
             "Model": [
                 ("Released", "February 2025"), ("License", "MIT"), ("Total parameters", "8,015,581,184"),

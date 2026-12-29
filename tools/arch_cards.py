@@ -3,7 +3,8 @@ Sizes and wiring come from each model's config.json and modeling code."""
 BOX=dict(soft=("#d5e8d4","#67a062"),lin=("#e1d5e7","#8e6ba6"),norm=("#fff2cc","#c9a94e"),attn=("#f8cbad","#d07a2e"),ff=("#dae8fc","#5b8ec4"),emb=("#fde4d6","#c87b5a"),x=("#eef0f3","#94a3b8"))
 NAVY="#1e2a3b"; GREY="#64748b"; BLUE="#4a6fa5"
 def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
-           scores="softmax(QKᵀ / √128) V", mla=None):
+           scores="softmax(QKᵀ / √128) V", mla=None,
+           dims="L × 4,096 in and out · 32 × 128 = 4,096 inside"):
     """An attention block, magnified. Drawn small, level with the block it opens up."""
     o=[]
     def t(x,y,s,size=15,w=400,fill=NAVY,a="middle",mono=False):
@@ -21,15 +22,22 @@ def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
     box(220,452,250,42,"lin",f"Linear W_O · {out}",fs=15)
     path("M220,522 L220,497")
     box(220,524,400,64,"attn","Scaled Dot-Product Attention",scores)
-    if mla:   # keys and values pass through a narrow latent, shared by both
+    if mla:   # as in modeling_deepseek.py: only a 64-wide part of Q and K is rotated
         down,up_=mla
-        for x,l in [(84,"Q"),(220,"K")]:
-            path(f"M{x},644 L{x},591"); box(x,646,116,30,"norm","RoPE",fs=14); t(x+10,621,l,17,700,a="start")
-        path("M84,778 L84,678"); path("M220,700 L220,678"); path("M356,700 L356,591"); t(346,621,"V",17,700,a="end")
-        box(288,702,264,56,"lin","Latent up",up_,fs=15); path("M288,778 L288,761")
-        box(84,780,128,56,"lin","Linear W_Q",q,fs=15); box(288,780,264,56,"lin","Latent down",down,fs=15)
-        path("M186,862 L186,856",False); path("M84,856 L288,856",False)
-        for x in (84,288): path(f"M{x},856 L{x},839")
+        def small(x,y,s,a="start"): t(x,y,s,13,600,GREY,a,mono=True)
+        # Q = 128 plain + 64 rotary, concatenated
+        path("M52,778 L52,612 L90,612",False); path("M128,778 L128,681"); box(128,648,60,30,"norm","RoPE",fs=13)
+        path("M128,646 L128,612 L90,612",False); path("M90,612 L90,591")
+        small(58,716,"128"); small(134,716,"64"); t(100,608,"Q",17,700,a="start")
+        # K = 128 plain from the latent + 64 rotary taken before it, shared by all heads
+        path("M200,778 L200,681"); box(200,648,60,30,"norm","RoPE",fs=13)
+        path("M200,646 L200,612 L246,612",False); path("M292,700 L292,612 L246,612",False); path("M246,612 L246,591")
+        small(206,716,"64"); small(298,676,"128"); t(256,608,"K",17,700,a="start")
+        path("M390,700 L390,591"); small(384,676,"128","end"); t(400,608,"V",17,700,a="start")
+        box(342,702,164,56,"lin","Latent up",up_,fs=15); path("M342,778 L342,761")
+        box(90,780,156,56,"lin","Linear W_Q",q,fs=15); box(303,780,254,56,"lin","Latent down",down,fs=15)
+        path("M200,862 L200,856",False); path("M90,856 L303,856",False)
+        for x in (90,303): path(f"M{x},856 L{x},839")
     for x,l in [] if mla else [(84,"Q"),(220,"K")]:
         path(f"M{x},644 L{x},591")
         box(x,646,116,30,"norm","RoPE",fs=14)
@@ -45,7 +53,8 @@ def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
             box(x,754,128,58,"lin",name,size,fs=15)
         path("M220,860 L220,838",False); path("M84,838 L356,838",False)
         for x in (84,220,356): path(f"M{x},838 L{x},815")
-    t(220,886,heads,14,400,GREY)
+    t(220,880,heads,13.5,400,GREY)
+    t(220,900,dims,13.5,600,NAVY)
     marker=(f'<marker id="{p}-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
             '<path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>')
     return (f'<svg class="arch ll-win" viewBox="0 396 440 518" role="img" aria-label="Inside the attention block">'

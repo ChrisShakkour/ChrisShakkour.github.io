@@ -74,10 +74,10 @@ def build(a):
     if moe:
         ff = f'MoE (Top-{moe["top"]} / {moe["experts"]})' + (f' + {moe["shared"] // moe["inner"]} shared' if moe.get("shared") else "")
         ff_sub = f'{n(d)} → {n(moe["inner"])} → {n(d)} per expert'
-        ff_note = ["W_gate, W_up {} × {} per expert".format(n(d), n(moe["inner"])),
+        ff_note = [f'per expert: W_gate, W_up {n(d)} × {n(moe["inner"])}', f'W_down {n(moe["inner"])} × {n(d)}',
                    f'router {n(d)} × {moe["experts"]}']
         if moe.get("shared"):
-            ff_note.append(f'shared W_gate, W_up {n(d)} × {n(moe["shared"])}')
+            ff_note.append(f'shared: {n(d)} × {n(moe["shared"])} and back')
         if moe.get("dense_layers"):
             ff_note.append(f'layer 1 is dense, {n(a["ffn"])} wide')
         ff_title = "Mixture of Experts"
@@ -93,12 +93,13 @@ def build(a):
         attn_title = "Multi-head Latent Attention"
         rank, key = mla["rank"], mla["nope"] + mla["rope"]
         attn_note = [f'W_Q {n(d)} × {n(qh * key)} · W_O {n(qh * mla["v"])} × {n(d)}',
-                     f'K, V via {n(rank)}: {n(d)} × {rank + mla["rope"]}',
-                     f'then {rank} × {n(qh * (mla["nope"] + mla["v"]))}']
+                     f'latent down {n(d)} × {rank + mla["rope"]} (= {rank} + {mla["rope"]})',
+                     f'latent up {rank} × {n(qh * (mla["nope"] + mla["v"]))}']
         window = dict(q=f"{n(d)} × {n(qh * key)}", out=f'{n(qh * mla["v"])} × {n(d)}', kv="", qk_norm=False,
                       scores=f"softmax(QKᵀ / √{key}) V",
                       mla=(f"{n(d)} × {rank + mla['rope']}", f'{rank} × {n(qh * (mla["nope"] + mla["v"]))}'),
-                      heads=f"{qh} heads · RoPE on {mla['rope']} of each head's {key} dims")
+                      heads=f"{qh} heads · the 64-wide rotary K is shared by all",
+                      dims=f"L × {n(d)} in and out")
     else:
         kind = "GQA" if kvh < qh else "MHA"
         attn_label = (f"{direction} {kind} ({qh}Q / {kvh}KV{' · QK-Norm' if a.get('qk_norm') and not diff else ''})")
@@ -109,7 +110,8 @@ def build(a):
             attn_label = f"Windowed {kind} ({qh}Q / {kvh}KV)"
         window = dict(q=f"{n(d)} × {n(q)}", kv=f"{n(d)} × {n(kv)}", out=f"{n(q)} × {n(d)}",
                       qk_norm=a.get("qk_norm", False), scores=f"softmax(QKᵀ / √{h}) V",
-                      heads=f"{qh} query heads · {kvh} key and value heads")
+                      heads=f"{qh} query heads · {kvh} key and value heads",
+                      dims=f"L × {n(d)} in and out · {qh} × {h} = {n(q)} inside")
 
     soft = "Softmax (Denoising Step)" if diff else "Softmax (AR Decode)"
     out_note = ([f'[L × {n(vocab)}] · every position, over T steps'] if diff else
@@ -125,7 +127,8 @@ def build(a):
                (177, 752, f"{n(d)} → {n(vocab)} logits", *lm_note),
                (421, 752, ff_title, *ff_note),
                (652, 762, attn_title, *attn_note),
-               (751, 766, f"RoPE on Q &amp; K (θ = {theta_short})"),
+               ((751, 766, "RoPE on part of Q &amp; K", f"{mla['rope']} of {mla['nope'] + mla['rope']} dims (θ = {theta_short})")
+                if mla else (751, 766, f"RoPE on Q &amp; K (θ = {theta_short})")),
                (922, 749, f"{n(vocab)} × {n(d)}", *emb_note)])
 
     # ----- page text --------------------------------------------------------
@@ -136,7 +139,7 @@ def build(a):
         network += [("Query and key width per head", f'{mla["nope"] + mla["rope"]} ({mla["nope"]} plain, {mla["rope"]} rotary)'),
                     ("Value width per head", str(mla["v"])), ("Compressed key-value width", str(mla["rank"]))]
     else:
-        network.append(("Head width", str(h)))
+        network += [("Head width", str(h)), ("Attention inner width", f"{qh} &times; {h} = {n(q)}")]
     if moe:
         network += [("Experts per layer", str(moe["experts"])), ("Experts used per token", str(moe["top"])),
                     ("Expert inner width", n(moe["inner"]))]
@@ -178,7 +181,7 @@ def build(a):
         developer=a["developer"], size=a["size"], links=a["links"], abstract=a["abstract"],
         features=a["features"], params=params,
         caption=f'{a["name"]}, read from the bottom up. The middle block repeats {layers} times, and {window_text}. '
-                f"L is the number of tokens in the sequence. Sizes are from the model's configuration and code."
+                f"L is the number of tokens in the sequence. Matrix sizes are written input &times; output, from the model's configuration and code."
                 + (" The dense first layer is not drawn separately." if moe and moe.get("dense_layers") else ""))
     return model, page
 
