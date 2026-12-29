@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEDD-Medium · Chris Shakkour</title>
+  <meta name="description" content="SEDD-Medium: architecture diagram, matrix sizes and key features.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Style + theme + js flag, set before paint (no flash) -->
+  <script src="../assets/js/boot.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/llms.css?v=531375fc">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell">
+      <a class="wordmark" href="../index.html" aria-label="Home" title="Home">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" fill="none">
+          <path d="M5 44H17V20H31V44H45V20H59" stroke="currentColor" stroke-width="5"/>
+          <path d="M45 37V27M41 31L45 26L49 31" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        chris-shakkour
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../index.html">About</a>
+        <a href="../projects/index.html">Projects</a>
+        <a href="index.html" aria-current="true">LLMs</a>
+        <a href="../kb/index.html">Notes</a>
+        <select class="style-select" aria-label="Visual style" title="Visual style" hidden></select>
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="measure">
+    <article>
+      <header class="front ll-front">
+        <a class="back" href="index.html#diffusion">← LLMs</a>
+        <p class="kicker">Diffusion model</p>
+        <h1 id="title">SEDD-Medium</h1>
+        <dl class="article-meta">
+          <dt>Developer</dt><dd>Stanford (Lou, Meng, Ermon)</dd>
+          <dt>Size</dt><dd>424M</dd>
+        </dl>
+        <ul class="links"><li><a href="https://arxiv.org/abs/2310.16834" target="_blank" rel="noopener">paper</a></li><li><a href="https://github.com/louaaron/Score-Entropy-Discrete-Diffusion" target="_blank" rel="noopener">code</a></li><li><a href="https://huggingface.co/louaaron/sedd-medium" target="_blank" rel="noopener">weights</a></li></ul>
+        <div class="abstract">
+          <p><span class="abstract-label">Overview</span> SEDD is a discrete diffusion model trained from scratch on web text. Instead of predicting the clean token, it estimates how much more likely the sequence would be with each other token in a given position. It starts from all [MASK] tokens. This page describes the medium model.</p>
+        </div>
+      </header>
+
+      <section class="section" aria-labelledby="s-arch">
+        <h2 id="s-arch">Architecture</h2>
+        <figure class="wide ll-zoomfig">
+          <div class="frame ll-diagram"><div class="ll-zoom"><svg class="arch ll-win" viewBox="0 396 440 518" role="img" aria-label="Inside the attention block"><defs><marker id="sedd-medium-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs><rect x="2" y="400" width="436" height="510" rx="20" fill="#eef2f7" stroke="#d07a2e" stroke-width="3"/><text x="220" y="434" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Inside the attention block</text><rect x="95.0" y="452" width="250" height="42" rx="9" fill="#e1d5e7" stroke="#8e6ba6" stroke-width="2"/><text x="220" y="479.0" font-size="15" font-weight="700" fill="#1e2a3b" text-anchor="middle">Linear W_O · 1,024 × 1,024</text><path d="M220,522 L220,497" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-z)"/><rect x="20.0" y="524" width="400" height="64" rx="9" fill="#f8cbad" stroke="#d07a2e" stroke-width="2"/><text x="220" y="553.0" font-size="16" font-weight="700" fill="#1e2a3b" text-anchor="middle">Scaled Dot-Product Attention</text><text x="220" y="573.0" font-size="13" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">softmax(QKᵀ / √64) V</text><path d="M84,644 L84,591" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-z)"/><rect x="26.0" y="646" width="116" height="30" rx="9" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="84" y="667.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">RoPE</text><path d="M84,752 L84,678" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-z)"/><text x="94" y="621" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">Q</text><path d="M220,644 L220,591" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-z)"/><rect x="162.0" y="646" width="116" height="30" rx="9" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="220" y="667.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">RoPE</text><path d="M220,752 L220,678" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-z)"/><text x="230" y="621" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">K</text><path d="M356,752 L356,591" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-z)"/><text x="346" y="621" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="end">V</text><rect x="20.0" y="754" width="400" height="58" rx="9" fill="#e1d5e7" stroke="#8e6ba6" stroke-width="2"/><text x="220" y="780.0" font-size="15" font-weight="700" fill="#1e2a3b" text-anchor="middle">Linear QKV, then split in three</text><text x="220" y="800.0" font-size="13" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">1,024 × 3,072</text><path d="M220,862 L220,815" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-z)"/><text x="220" y="880" font-size="13.5" font-weight="400" fill="#64748b" text-anchor="middle">16 heads of width 64 · no bias</text><text x="220" y="900" font-size="13.5" font-weight="600" fill="#1e2a3b" text-anchor="middle">L × 1,024 in and out · 16 × 64 = 1,024 inside</text></svg><svg class="arch ll-main" viewBox="204 8 896 1084" role="img" aria-label="SEDD-Medium architecture diagram"><defs><marker id="sedd-medium-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="sedd-medium-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a6fa5"/></marker></defs><rect x="384.0" y="58.0" width="300" height="58" rx="12" fill="#d5e8d4" stroke="#67a062" stroke-width="2"/><text x="534" y="93.0" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Log-Scores (no softmax)</text><rect x="379.0" y="148" width="310" height="58" rx="12" fill="#e1d5e7" stroke="#8e6ba6" stroke-width="2"/><text x="534" y="183.0" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Linear (Output Head)</text><rect x="419.0" y="230" width="230" height="42" rx="12" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="257.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Final LayerNorm</text><path d="M534,148 L534,119.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><path d="M534,230 L534,209" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><rect x="304" y="292" width="460" height="562" rx="30" fill="#eef2f7" stroke="#94a3b8" stroke-width="2"/><path d="M534,315 L534,275" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><path d="M534,887 L534,826" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><path d="M534,834 L350,834 Q334,834 334,818 L334,592 Q334,576 350,576 L516,576" fill="none" stroke="#4a6fa5" stroke-width="2.2" marker-end="url(#sedd-medium-b)"/><rect x="424.0" y="780" width="220" height="42" rx="12" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="807.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">LayerNorm · scale, shift</text><path d="M534,780 L534,765" fill="none" stroke="#334155" stroke-width="2.2"/><path d="M404,765 L664,765" fill="none" stroke="#334155" stroke-width="2.2"/><path d="M404,765 L404,704" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><text x="376" y="752" font-size="19" font-weight="700" fill="#1e2a3b" text-anchor="middle">Q</text><path d="M534,765 L534,704" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><text x="560" y="752" font-size="19" font-weight="700" fill="#1e2a3b" text-anchor="middle">K</text><path d="M664,765 L664,704" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><text x="690" y="752" font-size="19" font-weight="700" fill="#1e2a3b" text-anchor="middle">V</text><rect x="422" y="727" width="90" height="36" rx="8" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="467" y="751" font-size="14" font-weight="700" fill="#7a5c0a" text-anchor="middle">RoPE</text><rect x="369.0" y="630" width="330" height="70" rx="12" fill="#f8cbad" stroke="#d07a2e" stroke-width="2"/><text x="534" y="671.0" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Bidirectional MHA (16 heads)</text><path d="M534,630 L534,595" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><circle cx="534" cy="576" r="15" fill="#fff2cc" stroke="#c9a94e" stroke-width="2.2"/><text x="534" y="584" font-size="24" font-weight="700" fill="#1e2a3b" text-anchor="middle">+</text><path d="M534,560 L534,548" fill="none" stroke="#334155" stroke-width="2.2"/><path d="M534,548 L350,548 Q334,548 334,532 L334,346 Q334,330 350,330 L516,330" fill="none" stroke="#4a6fa5" stroke-width="2.2" marker-end="url(#sedd-medium-b)"/><path d="M534,548 L534,523" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><rect x="424.0" y="478" width="220" height="42" rx="12" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="505.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">LayerNorm · scale, shift</text><path d="M534,478 L534,460" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><rect x="369.0" y="386" width="330" height="70" rx="12" fill="#dae8fc" stroke="#5b8ec4" stroke-width="2"/><text x="534" y="418.0" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">GELU Feed-Forward</text><text x="534" y="440.0" font-size="13" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">1,024 → 4,096 → 1,024</text><path d="M534,386 L534,349" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><circle cx="534" cy="330" r="15" fill="#fff2cc" stroke="#c9a94e" stroke-width="2.2"/><text x="534" y="338" font-size="24" font-weight="700" fill="#1e2a3b" text-anchor="middle">+</text><text x="264" y="566" font-size="38" font-weight="700" fill="#4a6fa5" text-anchor="middle">24×</text><text x="264" y="596" font-size="13" font-weight="700" fill="#64748b" text-anchor="middle" class="m">adaLN</text><rect x="379.0" y="889" width="310" height="66" rx="12" fill="#fde4d6" stroke="#c87b5a" stroke-width="2"/><text x="534" y="928.0" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Input Embedding</text><path d="M534,1004 L534,958" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><text x="534" y="1040" font-size="20" font-weight="700" fill="#1e2a3b" text-anchor="middle">Inputs (Prompt + [MASK] tokens)</text><rect x="500" y="599" width="68" height="23" rx="7" fill="#eef0f3" stroke="#94a3b8" stroke-width="1.6"/><text x="534" y="615" font-size="13" font-weight="700" fill="#1e2a3b" text-anchor="middle">× gate</text><rect x="500" y="353" width="68" height="23" rx="7" fill="#eef0f3" stroke="#94a3b8" stroke-width="1.6"/><text x="534" y="369" font-size="13" font-weight="700" fill="#1e2a3b" text-anchor="middle">× gate</text><rect x="212" y="889" width="148" height="66" rx="12" fill="#eef0f3" stroke="#94a3b8" stroke-width="2"/><text x="286" y="916" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Noise MLP</text><text x="286" y="940" font-size="13" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">256 → 128 → 128</text><path d="M286,1004 L286,958" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#sedd-medium-a)"/><text x="286" y="1040" font-size="15" font-weight="600" fill="#1e2a3b" text-anchor="middle">noise level σ</text><path d="M222,889 L222,251" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="6 5"/><path d="M222,801 L422,801" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#sedd-medium-a)"/><path d="M222,610 L498,610" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#sedd-medium-a)"/><path d="M222,499 L422,499" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#sedd-medium-a)"/><path d="M222,364 L498,364" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#sedd-medium-a)"/><path d="M222,251 L417,251" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#sedd-medium-a)"/><text x="228" y="686" font-size="15" font-weight="700" fill="#a85d1c" text-anchor="start">c</text><path d="M692,89 L788,89" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="85" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="start">Log-score of each token</text><text x="800" y="108" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">minus log(e^σ − 1) and log 50,257</text><text x="800" y="129" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">0 for the current token</text><path d="M697,177 L788,177" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="173" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="start">1,024 → 50,258 logits</text><text x="800" y="196" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">W 1,024 × 50,258 + bias</text><text x="800" y="217" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">position n scores its own token</text><path d="M707,421 L788,421" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="417" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="start">GELU Feed-Forward</text><text x="800" y="440" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">W_up 1,024 × 4,096</text><text x="800" y="461" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">W_down 4,096 × 1,024</text><path d="M652,499 L788,499" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="495" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="start">adaLN, one per layer</text><text x="800" y="518" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">128 × 6,144 from c</text><path d="M707,665 L788,665" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="604" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="start">Fused QKV Attention</text><text x="800" y="627" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">W_QKV 1,024 × 3,072</text><text x="800" y="648" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">W_O 1,024 × 1,024</text><text x="800" y="669" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">Q, K, V [16 × L × 64]</text><path d="M720,751 L788,751" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="757" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="start">RoPE on Q &amp; K (θ = 10k)</text><path d="M697,922 L788,922" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="918" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="start">50,258 × 1,024</text><text x="800" y="941" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">output [L × 1,024]</text><text x="800" y="962" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="start">[MASK] ID 50,257</text><rect x="369" y="630" width="330" height="70" rx="12" fill="none" stroke="#d07a2e" stroke-width="5"/><g class="ll-leader"><path d="M369,630 L204,400" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="10 8"/><path d="M369,700 L204,910" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="10 8"/></g></svg></div></div>
+          <figcaption>SEDD-Medium, read from the bottom up. The middle block repeats 24 times. The noise vector c (dashed lines) shifts and scales each LayerNorm, and gates scale each branch before it is added back. Matrix sizes are written input &times; output, from the released code and weights.</figcaption>
+        </figure>
+        <dl class="ll-sizes">
+          <dt>Embedding · 50,258 × 1,024</dt><dd>output [L × 1,024]</dd><dd>[MASK] ID 50,257</dd>
+          <dt>RoPE on Q &amp; K (θ = 10k)</dt>
+          <dt>Fused QKV Attention</dt><dd>W_QKV 1,024 × 3,072</dd><dd>W_O 1,024 × 1,024</dd><dd>Q, K, V [16 × L × 64]</dd>
+          <dt>adaLN, one per layer</dt><dd>128 × 6,144 from c</dd>
+          <dt>GELU Feed-Forward</dt><dd>W_up 1,024 × 4,096</dd><dd>W_down 4,096 × 1,024</dd>
+          <dt>1,024 → 50,258 logits</dt><dd>W 1,024 × 50,258 + bias</dd><dd>position n scores its own token</dd>
+          <dt>Log-score of each token</dt><dd>minus log(e^σ − 1) and log 50,257</dd><dd>0 for the current token</dd>
+        </dl>
+      </section>
+
+      <section class="section" aria-labelledby="s-features">
+        <h2 id="s-features">Features</h2>
+        <ol class="ll-features">
+          <li><strong>Score, not probability.</strong> The output is a log ratio per position and token, trained with the score entropy loss.</li>
+          <li><strong>Noise conditioning.</strong> The noise level σ becomes a 128-wide vector that shifts, scales and gates all 24 layers.</li>
+          <li><strong>Absorbing noise.</strong> Tokens turn into [MASK] as noise grows, and unmasking is permanent during sampling.</li>
+          <li><strong>Infilling without retraining.</strong> Known tokens are held fixed at every step.</li>
+        </ol>
+      </section>
+
+      <section class="section" aria-labelledby="s-params">
+        <h2 id="s-params">Parameters</h2>
+        <table class="ll-params">
+          <caption>Model</caption>
+          <tbody>
+            <tr><th scope="row">On Hugging Face since</th><td>February 2024</td></tr>
+            <tr><th scope="row">License</th><td>none stated on the weights; code is MIT</td></tr>
+            <tr><th scope="row">Trainable parameters</th><td>424,477,010</td></tr>
+            <tr><th scope="row">Training data</th><td>OpenWebText</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Context and tokens</caption>
+          <tbody>
+            <tr><th scope="row">Context length</th><td>1,024</td></tr>
+            <tr><th scope="row">Vocabulary</th><td>50,258: GPT-2 and [MASK]</td></tr>
+            <tr><th scope="row">Mask token</th><td>ID 50257</td></tr>
+            <tr><th scope="row">End-of-text token</th><td>ID 50256</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Network</caption>
+          <tbody>
+            <tr><th scope="row">Layers</th><td>24</td></tr>
+            <tr><th scope="row">Embedding dimension (hidden size)</th><td>1,024</td></tr>
+            <tr><th scope="row">Heads</th><td>16</td></tr>
+            <tr><th scope="row">Head width</th><td>64</td></tr>
+            <tr><th scope="row">Feed-forward inner width</th><td>4,096</td></tr>
+            <tr><th scope="row">Activation</th><td>GELU (tanh form)</td></tr>
+            <tr><th scope="row">Normalisation</th><td>LayerNorm, scale only</td></tr>
+            <tr><th scope="row">Position encoding</th><td>RoPE, &theta; = 10,000</td></tr>
+            <tr><th scope="row">Conditioning vector c</th><td>128, from a 256-wide sinusoid of &sigma; through two layers with SiLU</td></tr>
+            <tr><th scope="row">Bias terms</th><td>none in attention; feed-forward, adaLN and output have them</td></tr>
+            <tr><th scope="row">Tied embeddings</th><td>no</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Where the weights are</caption>
+          <tbody>
+            <tr><th scope="row">Token embedding</th><td>51,464,192</td></tr>
+            <tr><th scope="row">Output linear, with bias</th><td>51,514,450</td></tr>
+            <tr><th scope="row">Noise MLP</th><td>49,408</td></tr>
+            <tr><th scope="row">Final norm and its adaLN</th><td>265,216</td></tr>
+            <tr><th scope="row">Attention, per layer</th><td>4,194,304</td></tr>
+            <tr><th scope="row">Feed-forward, per layer</th><td>8,393,728</td></tr>
+            <tr><th scope="row">adaLN, per layer</th><td>792,576</td></tr>
+            <tr><th scope="row">All 24 layers</th><td>321,183,744</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Default generation</caption>
+          <tbody>
+            <tr><th scope="row">Sampling script</th><td>1,024 steps, analytic predictor</td></tr>
+            <tr><th scope="row">Checkpoint config</th><td>128 steps, Euler</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="shell">
+      <span>© <span id="year">2026</span> Chris Shakkour<span class="views" hidden> · <span id="views"></span> views</span></span>
+      <ul class="icon-links footer-links" aria-label="Contact">
+        <li><a href="https://www.linkedin.com/in/chris-shakkour-489190187/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2.2" fill="currentColor"/>
+          <g style="fill: var(--paper)"><circle cx="4.6" cy="4.6" r="1.25"/><rect x="3.5" y="6.6" width="2.2" height="6.1"/>
+          <path d="M7.3 6.6h2.1v.9c.35-.6 1.05-1.1 2.1-1.1 1.9 0 2.4 1.25 2.4 3v3.3h-2.2V9.8c0-.8-.2-1.45-1-1.45-.85 0-1.25.6-1.25 1.55v2.8H7.3z"/></g></svg></a></li>
+        <li><a href="mailto:chrisshakkour@gmail.com" aria-label="Email" title="Email">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+          <rect x="1.5" y="3.2" width="13" height="9.6" rx="1.4"/><path d="M2 4l6 4.8L14 4"/></svg></a></li>
+        <li><a href="https://github.com/ChrisShakkour" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        <li><a href="#" aria-label="CV (PDF)" title="CV">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/><path d="M5.5 8h5M5.5 10.2h5M5.5 12.4h3"/></svg></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
+  <script data-goatcounter="https://chrisshakkour.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

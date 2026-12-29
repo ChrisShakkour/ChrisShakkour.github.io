@@ -6,8 +6,9 @@ import hashlib
 import re
 from pathlib import Path
 
-from arch_cards import make, models
+from arch_cards import make, models, pipeline
 from code_models import SPECS, build
+from diffusion_models import SPECS as DIFFUSION
 
 LLMS = Path(__file__).resolve().parent.parent / "llms"
 
@@ -107,6 +108,8 @@ PAGE = {
 
 for _key, _spec in SPECS.items():
     models[_key], PAGE[_key] = build(_spec)
+for _key, _spec in DIFFUSION.items():
+    models[_key], PAGE[_key] = _spec["build"]()
 
 
 def stamp(html):
@@ -139,6 +142,15 @@ def write_page(key):
     sizes = "\n".join(f"          <dt>{'Embedding · ' if title[0].isdigit() and '→' not in title else ''}{title}</dt>"
                       + "".join(f"<dd>{s}</dd>" for s in subs)
                       for _, _, title, *subs in reversed(m["notes"]))
+    image = ""
+    if m.get("image"):
+        sizes = "\n".join(f"          <dt>{head}</dt>" + "".join(f"<dd>{s}</dd>" for s in lines)
+                          for _, _, _, head, *lines in m["image"]) + "\n" + sizes
+        image = (f'''
+        <figure class="wide">
+          <div class="frame ll-diagram">{pipeline(key, m["image"], m["name"] + " image path")}</div>
+          <figcaption>{page["image_caption"]}</figcaption>
+        </figure>''')
     params = "\n".join(
         f'        <table class="ll-params">\n          <caption>{group}</caption>\n          <tbody>\n'
         + "".join(f'            <tr><th scope="row">{k}</th><td>{v}</td></tr>\n' for k, v in rows)
@@ -167,7 +179,7 @@ def write_page(key):
         <figure class="wide ll-zoomfig">
           <div class="frame ll-diagram">{svg}</div>
           <figcaption>{page["caption"]}</figcaption>
-        </figure>
+        </figure>{image}
         <dl class="ll-sizes">
 {sizes}
         </dl>

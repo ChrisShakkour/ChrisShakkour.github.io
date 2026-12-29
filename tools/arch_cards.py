@@ -4,7 +4,7 @@ BOX=dict(soft=("#d5e8d4","#67a062"),lin=("#e1d5e7","#8e6ba6"),norm=("#fff2cc","#
 NAVY="#1e2a3b"; GREY="#64748b"; BLUE="#4a6fa5"
 def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
            scores="softmax(QKᵀ / √128) V", mla=None,
-           dims="L × 4,096 in and out · 32 × 128 = 4,096 inside"):
+           dims="L × 4,096 in and out · 32 × 128 = 4,096 inside", fused=None):
     """An attention block, magnified. Drawn small, level with the block it opens up."""
     o=[]
     def t(x,y,s,size=15,w=400,fill=NAVY,a="middle",mono=False):
@@ -49,16 +49,44 @@ def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
     if not mla:
         path("M356,752 L356,591")
         t(346,621,"V",17,700,a="end")
-        for x,name,size in [(84,"Linear W_Q",q),(220,"Linear W_K",kv),(356,"Linear W_V",kv)]:
+        if fused: box(220,754,400,58,"lin","Linear QKV, then split in three",fused,fs=15)
+        for x,name,size in [] if fused else [(84,"Linear W_Q",q),(220,"Linear W_K",kv),(356,"Linear W_V",kv)]:
             box(x,754,128,58,"lin",name,size,fs=15)
-        path("M220,860 L220,838",False); path("M84,838 L356,838",False)
-        for x in (84,220,356): path(f"M{x},838 L{x},815")
+        if fused: path("M220,862 L220,815")   # one input; the split is above the matrix
+        else:
+            path("M220,860 L220,838",False); path("M84,838 L356,838",False)
+            for x in (84,220,356): path(f"M{x},838 L{x},815")
     t(220,880,heads,13.5,400,GREY)
     t(220,900,dims,13.5,600,NAVY)
     marker=(f'<marker id="{p}-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
             '<path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>')
     return (f'<svg class="arch ll-win" viewBox="0 396 440 518" role="img" aria-label="Inside the attention block">'
             f'<defs>{marker}</defs>{"".join(o)}</svg>')
+
+def pipeline(p, stages, name):
+    """The image path as one column, read from the bottom up like the main drawing.
+    A stage is (colour, title, subtitle, note title, *note lines)."""
+    o=[]
+    def t(x,y,s,size=16,w=400,fill=NAVY,a="middle",mono=False):
+        c=' class="m"' if mono else ''
+        o.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{w}" fill="{fill}" text-anchor="{a}"{c}>{s}</text>')
+    y=10; step=[]
+    for st in reversed(stages):   # top first
+        h=max(76, 34+21*len(st[4:]))
+        step.append((y,h,st)); y+=h+34
+    for i,(y0,h,(k,title,sub,head,*lines)) in enumerate(step):
+        o.append(f'<rect x="20" y="{y0+h/2-35}" width="380" height="70" rx="12" fill="{BOX[k][0]}" stroke="{BOX[k][1]}" stroke-width="2"/>')
+        t(210,y0+h/2-3 if sub else y0+h/2+6,title,18,700)
+        if sub: t(210,y0+h/2+20,sub,14,600,"#1e40af",mono=True)
+        o.append(f'<path d="M408,{y0+h/2} L446,{y0+h/2}" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/>')
+        top=y0+h/2-(len(lines)*21)/2+1
+        t(458,top,head,17,700,a="start")
+        for j,l in enumerate(lines): t(458,top+22+j*21,l,15,400,GREY,"start")
+        if i: o.append(f'<path d="M210,{y0+h/2-35} L210,{step[i-1][0]+step[i-1][1]/2+37}" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#{p}-i)"/>')
+    mk=(f'<marker id="{p}-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+        '<path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>')
+    return (f'<svg class="arch ll-img" viewBox="0 0 860 {y-24}" role="img" aria-label="{name}">'
+            f'<defs>{mk}</defs>{"".join(o)}</svg>')
 
 def make(m):
     o=[]
@@ -89,14 +117,14 @@ def make(m):
     qx,vx=W(336,cx-130),W(732,cx+130)
     # head
     moe=m.get("moe"); d=18 if moe else 0
-    box(cx,58-d*0.6,W(416,300),58,"soft",m["soft"]); box(cx,148-d,W(436,310),58,"lin",m["lin"],m.get("lin_sub")); box(cx,230-d,W(304,230),42,"norm",f"Final {norm}",fs=17)
+    box(cx,58-d*0.6,W(416,300),58,"soft",m["soft"]); box(cx,148-d,W(436,310),58,"lin",m["lin"],m.get("lin_sub")); box(cx,230-d,W(304,230),42,"norm",m.get("final",f"Final {norm}"),fs=17)
     up(cx,148-d,119-d*0.6); up(cx,230-d,209-d)
     rect(W(150,cx-230),292-d,W(700,460),562+d,"#eef2f7","#94a3b8",30)
     up(cx,283 if moe else 315,275-d)
     up(cx,887,826)
     # residual 1 (attention)
     path(f"M{cx},834 L{rx+16},834 Q{rx},834 {rx},818 L{rx},592 Q{rx},576 {rx+16},576 L{cx-18},576",BLUE)
-    box(cx,780,W(278,220),42,"norm",f"Pre-{norm}",fs=17)
+    box(cx,780,W(278,220),42,"norm",m.get("pre",f"Pre-{norm}"),fs=17)
     path(f"M{cx},780 L{cx},765",head=False)
     path(f"M{qx},765 L{vx},765",head=False)
     for x,l in [(qx,"Q"),(cx,"K"),(vx,"V")]:
@@ -107,7 +135,7 @@ def make(m):
     path(f"M{cx},560 L{cx},548",head=False)
     if not moe:
         path(f"M{cx},548 L{rx+16},548 Q{rx},548 {rx},532 L{rx},346 Q{rx},330 {rx+16},330 L{cx-18},330",BLUE)
-        up(cx,548,523); box(cx,478,W(278,220),42,"norm",f"Pre-{norm}",fs=17)
+        up(cx,548,523); box(cx,478,W(278,220),42,"norm",m.get("pre",f"Pre-{norm}"),fs=17)
         up(cx,478,460); box(cx,386,W(436,330),70,"ff",m["ff"],m["ff_sub"]); up(cx,386,349); plus(cx,330)
     else:
         path(f"M{cx},548 L200,548 Q184,548 184,532 L184,314 Q184,298 200,298 L{cx-18},298",BLUE)
@@ -131,6 +159,18 @@ def make(m):
         up(235,1004,963); t(235,1040,"Prefix (P tokens)",15,600)
         path(f"M235,884 L235,665 L{cx-231},665","#d07a2e")
         t(246,656,"K, V",13,700,"#a85d1c","start")
+    cond=m.get("cond")
+    if cond:   # the noise level becomes a vector c that shifts, scales and gates every layer
+        for gy in (599,353):
+            rect(cx-34,gy,68,23,*BOX["x"],r=7,sw=1.6); t(cx,gy+16,"× gate",13,700)
+        rect(212,889,148,66,*BOX["x"]); t(286,916,"Noise MLP",17,700); t(286,940,cond["sub"],13,600,"#1e40af",mono=True)
+        up(286,1004,958); t(286,1040,cond["input"],15,600)
+        path("M222,889 L222,251","#d07a2e",False,"6 5")
+        for y,x in ((801,cx-110),(610,cx-34),(499,cx-110),(364,cx-34),(251,cx-115)): path(f"M222,{y} L{x-2},{y}","#d07a2e",True,"6 5")
+        t(228,686,"c",15,700,"#a85d1c","start")
+    if m.get("splice"):   # image features join after the text embedding, not through it
+        t(cx-118,862,"image features",14,700,"#a85d1c","end")
+        path(f"M{cx-112},857 L{cx-4},857","#d07a2e",True,"6 5")
     if not Z:
         for y,fx,title,*subs in m["notes"]: note(y,fx,title,*subs)
     else:
@@ -139,7 +179,7 @@ def make(m):
             attention=600<y<700
             ly=665 if attention else y                    # where the leader line leaves the block
             top=604 if attention else y-4 if lines else y+6
-            edge=cx+{89:150,177:155,421:165,751:140,922:155}.get(y,165)   # right side of that block
+            edge=cx+{89:150,177:155,421:165,499:110,751:178,922:155}.get(y,165)   # right side of that block
             path(f"M{edge+8},{ly} L{cx+254},{ly}","#cbd5e1",False,"7 6")
             t(cx+266,top,title,18,700,a="start")
             for i,s in enumerate(lines): t(cx+266,top+23+i*21,s,15.5,400,GREY,"start")

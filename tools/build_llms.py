@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from code_models import SPECS
+from diffusion_models import SPECS as DIFFUSION
 from model_pages import stamp, write_page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,7 +35,13 @@ REWORD = {"Designed natively to run on **1× 80 GB H100** in MXFP4": "Ships nati
           "google-gemma/gemma": "google-deepmind/gemma"}   # the old address is a 404
 # Models that have their own page: key in arch_cards.models -> its row in the tables.
 PAGES = {"qwen3-8b": ("ar", "Qwen3"), "llada-8b": ("diffusion", "LLaDA-8B")}
-PAGES.update({key: spec["row"] for key, spec in SPECS.items()})
+PAGES.update({key: spec["row"] for key, spec in {**SPECS, **DIFFUSION}.items()})
+# Where the catalog disagrees with the paper or the released weights: (model, column) -> (old, new).
+CORRECTIONS = {("DiffuLLaMA / DiffuGPT", "idea"): ("attention-mask annealing + shifted <code>+1</code> logit alignment",
+                                                  "shifted <code>+1</code> logit alignment, with attention-mask annealing for DiffuGPT only"),
+               ("Dimple-7B", "idea"): ("Qwen2-VL", "Qwen2.5-VL"),
+               ("LLaDA-MoE-v2-30B-A3B", "org"): ("GSAI-ML / inclusionAI", "Renmin University / Ant Group")}
+
 
 def inline(text):
     """The little markdown used in table cells, as HTML."""
@@ -99,6 +106,11 @@ def main():
         for key, (p, row) in PAGES.items():
             if p == pid:
                 next(r for r in rows if r["name"] == row)["page"] = f"{key}.html"
+        for (name, column), (old, new) in CORRECTIONS.items():
+            for r in rows:
+                if r["name"] == name:
+                    assert old in r[column], f"{name}: the catalog changed, check the correction"
+                    r[column] = r[column].replace(old, new)
         pillars.append({"id": pid, "name": name, "desc": desc, "groups": groups, "rows": rows})
 
     data = json.dumps({"pillars": pillars}, ensure_ascii=False)

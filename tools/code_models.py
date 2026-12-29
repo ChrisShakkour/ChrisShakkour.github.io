@@ -27,6 +27,10 @@ def see(slug, name):
     return f'<a href="{slug}.html">{name}</a>'
 
 
+def shared_count(moe):
+    return moe.get("n_shared") or moe["shared"] // moe["inner"]
+
+
 def count(a):
     """Weights by part, for one transformer described by `a`."""
     d, qh, kvh, h = a["d"], a["qh"], a["kvh"], a["head"]
@@ -62,6 +66,7 @@ def build(a):
     assert c["total"] == a["total"], f'{a["name"]}: computed {c["total"]:,}, published {a["total"]:,}'
     d, qh, kvh, h, vocab, layers = a["d"], a["qh"], a["kvh"], a["head"], a["vocab"], a["layers"]
     moe, mla, diff = a.get("moe"), a.get("mla"), a.get("diffusion")
+    shift = bool(diff) and diff.get("shift", True)
     norm = "LayerNorm" if a.get("layernorm") else "RMSNorm"
     q, kv = qh * h, kvh * h
     theta = a["theta"]
@@ -72,7 +77,7 @@ def build(a):
 
     # ----- diagram ----------------------------------------------------------
     if moe:
-        ff = f'MoE (Top-{moe["top"]} / {moe["experts"]})' + (f' + {moe["shared"] // moe["inner"]} shared' if moe.get("shared") else "")
+        ff = f'MoE (Top-{moe["top"]} / {moe["experts"]})' + (f' + {shared_count(moe)} shared' if moe.get("shared") else "")
         ff_sub = f'{n(d)} → {n(moe["inner"])} → {n(d)} per expert'
         ff_note = [f'per expert: W_gate, W_up {n(d)} × {n(moe["inner"])}', f'W_down {n(moe["inner"])} × {n(d)}',
                    f'router {n(d)} × {moe["experts"]}']
@@ -103,7 +108,7 @@ def build(a):
     else:
         kind = "GQA" if kvh < qh else "MHA"
         attn_label = (f"{direction} {kind} ({qh}Q / {kvh}KV{' · QK-Norm' if a.get('qk_norm') and not diff else ''})")
-        attn_title = "Grouped-Query Attention"
+        attn_title = "Grouped-Query Attention" if kvh < qh else "Multi-Head Attention"
         attn_note = [f"W_Q {n(d)} × {n(q)} · W_K, W_V {n(d)} × {n(kv)}", f"W_O {n(q)} × {n(d)}",
                      f"Q [{qh} × L × {h}] · K,V [{kvh} × L × {h}]"]
         if a.get("window"):
@@ -116,11 +121,11 @@ def build(a):
     soft = "Softmax (Denoising Step)" if diff else "Softmax (AR Decode)"
     out_note = ([f'[L × {n(vocab)}] · every position, over T steps'] if diff else
                 [f"[L × {n(vocab)}] · next token from the last row"])
-    lm_note = [f"W {n(d)} × {n(vocab)}"] + (["row n − 1 predicts token n"] if diff else [])
+    lm_note = [f"W {n(d)} × {n(vocab)}"] + (["row n − 1 predicts token n" if shift else "row n predicts token n"] if diff else [])
     emb_note = [f"output [L × {n(d)}]"] + ([f'[MASK] ID {n(diff["mask"])}'] if diff else [])
     model = dict(
         name=a["name"], zoom=True, norm=norm, soft=soft, rope="RoPE", attn=attn_label,
-        lin="Linear (LM Head · shifted)" if diff else "Linear (LM Head)", window=window, ff=ff, ff_sub=ff_sub,
+        lin=("Linear (LM Head · shifted)" if shift else "Linear (LM Head · in-place)") if diff else "Linear (LM Head)", window=window, ff=ff, ff_sub=ff_sub,
         n=f"{layers}×", nsub="MoE" if moe else "Dense", emb="Input Embedding",
         input="Inputs (Prompt + [MASK] tokens)" if diff else "Inputs (Token IDs)",
         notes=[(89, 742, "Output Probabilities", *out_note),
@@ -144,7 +149,7 @@ def build(a):
         network += [("Experts per layer", str(moe["experts"])), ("Experts used per token", str(moe["top"])),
                     ("Expert inner width", n(moe["inner"]))]
         if moe.get("shared"):
-            network.append(("Shared experts", f'{moe["shared"] // moe["inner"]}, {n(moe["inner"])} wide each'))
+            network.append(("Shared experts", f'{shared_count(moe)}, {n(moe["shared"] // shared_count(moe))} wide'))
         if moe.get("dense_layers"):
             network.append(("Dense feed-forward, first layer only", n(a["ffn"])))
     else:
@@ -159,7 +164,7 @@ def build(a):
     where = [("Token embedding", n(c["emb"])), ("Output layer", n(c["emb"])), ("Attention, per layer", n(c["attn"]))]
     if moe:
         where.append(("Router and experts, per layer", n(c["sparse"])))
-        where.append(("Used per token, per layer",
+        where.append(("Router and experts used per token, per layer",
                       n(d * moe["experts"] + (moe["top"] * 3 * d * moe["inner"]) + 3 * d * moe.get("shared", 0))))
         if moe.get("dense_layers"):
             where.append(("Dense feed-forward, first layer", n(c["dense"])))
