@@ -3,6 +3,7 @@
 Sizes come from each model's config, modeling code and weight-file headers. Where a paper and the released
 code or weights disagree, the pages follow what was released. Weight totals are checked at build time.
 """
+import head_figures
 from code_models import build as transformer, code, n, paper, see, weights
 
 # ---------------------------------------------------------------------------
@@ -21,6 +22,10 @@ def dit(a):
     assert total == a["total"], f'{a["name"]}: computed {total:,}, published {a["total"]:,}'
     score = a["score"]
     model = dict(
+        facts=head_figures.usual(
+            total, [head_figures.kind(heads, heads, head, layers)], emb, layers * 4 * d * d,
+            layers * (d * ffn + ffn + ffn * d + d), layers * 2 * d + d, out,
+            ("Noise conditioning", sigma + layers * (128 * 6 * d + 6 * d) + 128 * 2 * d + 2 * d)),
         name=a["name"], zoom=True, norm="LayerNorm", pre="LayerNorm · scale, shift",
         soft="Log-Scores (no softmax)" if score else "Softmax (Denoising Step)",
         lin="Linear (Output Head)", rope="RoPE", attn=f"Bidirectional MHA ({heads} heads)",
@@ -87,6 +92,9 @@ def multimodal(a):
         parts = a["parts"]
         total = a["total"] + sum(v for _, v in parts)
         assert total == a["all"], f'{a["name"]}: computed {total:,}, published {a["all"]:,}'
+        extra = sum(v for _, v in parts)
+        model["facts"] = head_figures.extend(
+            model["facts"], "Image tokenizer" if "tokenizer" in parts[0][0] else "Image encoder and projector", extra)
         model["image"] = a["image"]
         model["input"] = a["input"]
         model["splice"] = a.get("splice", False)

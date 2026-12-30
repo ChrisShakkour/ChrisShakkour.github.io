@@ -11,6 +11,7 @@ from code_models import SPECS, build
 from diffusion_models import SPECS as DIFFUSION
 from block_models import SPECS as BLOCK
 from layer_maps import figures as layer_figures
+import head_figures
 from dense_models import SPECS as DENSE
 
 LLMS = Path(__file__).resolve().parent.parent / "llms"
@@ -164,9 +165,9 @@ def write_page(key):
           <figcaption>{page["mask_caption"]}</figcaption>
         </figure>'''
     maps, map_words = layer_figures(key, m["name"], page["pillar"], m)
-    if maps:
-        image = maps + image
-        sizes += "\n" + map_words
+    counts, count_words = head_figures.figures(key, m["name"], page["pillar"], m.get("facts") or head_figures.BY_HAND[key])
+    image = maps + counts + image
+    sizes += "\n" + map_words + "\n" + count_words
     params = "\n".join(
         f'        <table class="ll-params">\n          <caption>{group}</caption>\n          <tbody>\n'
         + "".join(f'            <tr><th scope="row">{k}</th><td>{v}</td></tr>\n' for k, v in rows)

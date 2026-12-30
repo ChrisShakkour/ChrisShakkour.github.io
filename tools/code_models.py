@@ -3,6 +3,7 @@
 Sizes are from each model's config.json and modeling code on Hugging Face. Every weight count is computed
 from them, and must add up to the total published with the weights.
 """
+import head_figures
 
 HF = "https://huggingface.co/"
 
@@ -133,7 +134,22 @@ def build(a):
     if a.get("tied"):
         lm_note.append("shared with the embedding")
     emb_note = [f"output [L × {n(d)}]"] + ([f'[MASK] ID {n(diff["mask"])}'] if diff else [])
+    out = 0 if a.get("tied") else c["emb"]
+    attn_all = layers * c["attn"]
+    norm_all = layers * c["norms"] + (2 * d if a.get("layernorm") else d)
+    first = moe.get("dense_layers", 0) if moe else 0
+    ff_all = first * c["dense"] + (layers - first) * c["sparse"]
+    model_facts = None
+    if not a.get("blocks"):    # where the layers differ, the model brings its own
+        model_facts = head_figures.usual(
+            a["total"], [head_figures.kind(qh, kvh, h, layers, latent=(mla["rank"], mla["rope"]) if mla else None)],
+            c["emb"], attn_all, ff_all, norm_all, out,
+            ("Image encoder and projection", a["extra_weights"]) if a.get("extra_weights") else None,
+            "Feed-forward and experts" if first else "Experts, router and shared" if moe and moe.get("shared")
+            else "Experts and router" if moe else "Feed-forward")
+
     model = dict(
+        facts=model_facts,
         name=a["name"], zoom=True, norm=norm, soft=soft, rope="RoPE", attn=attn_label,
         lin=("Linear (LM Head · shifted)" if shift else "Linear (LM Head · in-place)") if diff else "Linear (LM Head)", window=window, ff=ff, ff_sub=ff_sub,
         n=f"{layers}×", nsub="MoE" if moe else "Dense", emb="Input Embedding",
@@ -314,7 +330,7 @@ SPECS = {
                  "it in code. The Lite model combines two ideas that shrink the work per token: latent attention, "
                  "which compresses the key-value cache, and a sparse mixture of experts. It is autoregressive.",
         features=[
-            ("Multi-head latent attention", "Keys and values are squeezed into a 512-wide latent, which is what gets cached, and expanded when attention runs."),
+            ("Multi-head latent attention", "Keys and values are squeezed into a 512-wide latent and expanded when attention runs, so an engine needs to cache only the latent."),
             ("Fine-grained experts", "A router picks 6 of 64 experts for each token, and 2 shared experts always run."),
             ("Split rotary dimensions", "Position is encoded in 64 of each head's 192 query and key dimensions."),
             ("Dense first layer", "The first of the 27 layers has an ordinary feed-forward; the other 26 use experts."),

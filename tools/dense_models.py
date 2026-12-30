@@ -3,6 +3,7 @@
 Sizes are from each model's config, modeling code and weight-file headers, and every total is checked at build
 time. Models with the usual pre-norm layer use the shared builder; the others draw their layer here.
 """
+import head_figures
 from arch_cards import BLUE, BOX, GREY, window
 from code_models import build as transformer, code, n, paper, see, weights
 
@@ -543,6 +544,11 @@ def gemma4():
                ("emb", "262,144 × 5,376", "output [L × 5,376]")])
 
     model, page = build()
+    model["facts"] = head_figures.usual(
+        a["total"], [head_figures.kind(32, 16, 256, 50, "50 local layers"),
+                     head_figures.kind(32, 4, 512, 10, "10 global layers")],
+        262144 * d, 50 * local + 10 * glob, 60 * 3 * d * 21504, 60 * (4 * d + 1) + d,
+        extra=("Image encoder and projection", a["extra_weights"]))
     drop = {"Query heads", "Key and value heads", "Head width", "Attention inner width"}
     page["params"]["Network"] = [(k, v) for k, v in page["params"]["Network"] if k not in drop] + [
         ("Query heads", "32"), ("Local layers", "50: 16 key-value heads of width 256, window 1,024"),

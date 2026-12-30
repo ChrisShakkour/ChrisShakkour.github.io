@@ -3,6 +3,7 @@
 Sizes come from each model's config, modeling code and weight-file headers; where a paper and the release
 disagree, the pages follow the release. Weight totals are checked at build time.
 """
+import head_figures
 from arch_cards import BLUE, BOX, GREY
 from code_models import QWEN25, QWEN3_MOE, build as transformer, code, n, paper, see, weights
 from diffusion_models import LLADA, dit
@@ -116,6 +117,10 @@ def e2d2():
     assert total == 180_178_944, total
     a["total"] = 2 * emb + 2 * layer + 768    # the decoder half, which build() checks
     model, page = transformer(a)
+    model["facts"] = head_figures.usual(
+        total, [head_figures.kind(16, 8, 128, 12)], emb,
+        12 * (768 * 2048 + 2 * 768 * 1024 + 2048 * 768 + 256), 12 * 3 * 768 * 3072, 12 * 2 * 768 + 2 * 768)
+    model["facts"]["note"] = "In the decoder, the keys and values cover the encoder output and the current block."
     model.update(attn="Attention over [h ; noisy block]", input="Noisy block (with [MASK])", join="h (encoder)",
                  n="2×", nsub="Decoder")
     model["notes"] = [x for x in model["notes"] if x[0] != 922] + [
@@ -182,6 +187,7 @@ def d2f():
                "Default generation, demo": [("Block length", "32"), ("Confidence", "0.9"),
                                              ("Completion threshold", "0.5; the paper uses 0.95"), ("Temperature", "0")]}))()
     page["caption"] = page["caption"].replace("number of tokens in the sequence", "number of tokens not yet cached")
+    model["facts"] = head_figures.extend(model["facts"], "LoRA adapters", LORA)
     return model, page
 
 
@@ -476,6 +482,11 @@ def diffusiongemma():
     total = emb + layers + d + selfcond + 60    # 30 layer scalars in the decoder and 30 in the encoder
     assert total == 25_250_986_812, f"DiffusionGemma: computed {total:,}"
     model = dict(
+        facts=head_figures.usual(
+            total, [head_figures.kind(16, 8, 256, 25, "25 sliding layers"),
+                    head_figures.kind(16, 2, 512, 5, "5 full layers")],
+            emb, 25 * sliding + 5 * full, 30 * (shared + experts + router), 30 * norms + d + 60,
+            extra=("Self-conditioning", selfcond), ff_label="Experts, router and shared"),
         name="DiffusionGemma 26B-A4B", svg=gemma_layer(),
         notes=[(922, 0, "262,144 × 2,816", "tied to the output"),
                (652, 0, "Sliding layers (25)", "W_Q 2,816 × 4,096 · W_K, W_V 2,816 × 2,048 · W_O 4,096 × 2,816"),
@@ -489,6 +500,7 @@ def diffusiongemma():
                ("emb", "Decoder: 30 Layers", "256-token canvas", "Up to 48 denoising steps", "attends to cache and canvas"),
                ("soft", "Finished Canvas", "256 tokens", "Then repeat", "the encoder appends it",
                 "to the cache")])
+    model["facts"]["scope"] = ", without the image encoder"
     params = {
         "Model": [("Released", "June 2026"), ("License", "Apache 2.0"), ("Weights without the image encoder", n(total)),
                   ("Used per token, about", "3.84B"), ("Image encoder and projection", "572,794,416"),
