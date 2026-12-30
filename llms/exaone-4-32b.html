@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EXAONE 4.0 32B · Chris Shakkour</title>
+  <meta name="description" content="EXAONE 4.0 32B: architecture diagram, matrix sizes and key features.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Style + theme + js flag, set before paint (no flash) -->
+  <script src="../assets/js/boot.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/llms.css?v=0e450d12">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell">
+      <a class="wordmark" href="../index.html" aria-label="Home" title="Home">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" fill="none">
+          <path d="M5 44H17V20H31V44H45V20H59" stroke="currentColor" stroke-width="5"/>
+          <path d="M45 37V27M41 31L45 26L49 31" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        chris-shakkour
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../index.html">About</a>
+        <a href="../projects/index.html">Projects</a>
+        <a href="index.html" aria-current="true">LLMs</a>
+        <a href="../kb/index.html">Notes</a>
+        <select class="style-select" aria-label="Visual style" title="Visual style" hidden></select>
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="measure">
+    <article>
+      <header class="front ll-front">
+        <a class="back" href="index.html#ar">← LLMs</a>
+        <p class="kicker">Autoregressive model</p>
+        <h1 id="title">EXAONE 4.0 32B</h1>
+        <dl class="article-meta">
+          <dt>Developer</dt><dd>LG AI Research</dd>
+          <dt>Size</dt><dd>32B, dense</dd>
+        </dl>
+        <ul class="links"><li><a href="https://arxiv.org/abs/2507.11407" target="_blank" rel="noopener">paper</a></li><li><a href="https://github.com/LG-AI-EXAONE/EXAONE-4.0" target="_blank" rel="noopener">code</a></li><li><a href="https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-32B" target="_blank" rel="noopener">weights</a></li></ul>
+        <div class="abstract">
+          <p><span class="abstract-label">Overview</span> EXAONE 4.0 is LG's model that answers both with and without written reasoning. The 32B mixes windowed layers, which know token positions, with full-attention layers that use no position encoding.</p>
+        </div>
+      </header>
+
+      <section class="section" aria-labelledby="s-arch">
+        <h2 id="s-arch">Architecture</h2>
+        <figure class="wide ll-zoomfig">
+          <div class="frame ll-diagram"><div class="ll-zoom"><svg style="--at:22.01%" class="arch ll-win" viewBox="0 396 440 518" role="img" aria-label="Inside the attention block"><defs><marker id="exaone-4-32b-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs><rect x="2" y="400" width="436" height="510" rx="20" fill="#eef2f7" stroke="#d07a2e" stroke-width="3"/><text x="220" y="434" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Inside the attention block</text><rect x="95.0" y="452" width="250" height="42" rx="9" fill="#e1d5e7" stroke="#8e6ba6" stroke-width="2"/><text x="220" y="479.0" font-size="15" font-weight="700" fill="#1e2a3b" text-anchor="middle">Linear W_O · 5,120 × 5,120</text><path d="M220,522 L220,497" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><rect x="20.0" y="524" width="400" height="64" rx="9" fill="#f8cbad" stroke="#d07a2e" stroke-width="2"/><text x="220" y="553.0" font-size="16" font-weight="700" fill="#1e2a3b" text-anchor="middle">Scaled Dot-Product Attention</text><text x="220" y="573.0" font-size="13" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">softmax(QKᵀ / √128) V</text><path d="M84,644 L84,591" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><rect x="26.0" y="646" width="116" height="30" rx="9" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="84" y="667.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">RoPE*</text><path d="M84,698 L84,678" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><rect x="26.0" y="700" width="116" height="30" rx="9" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="84" y="721.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">QK-Norm</text><path d="M84,752 L84,732" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><text x="94" y="621" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">Q</text><path d="M220,644 L220,591" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><rect x="162.0" y="646" width="116" height="30" rx="9" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="220" y="667.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">RoPE*</text><path d="M220,698 L220,678" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><rect x="162.0" y="700" width="116" height="30" rx="9" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="220" y="721.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">QK-Norm</text><path d="M220,752 L220,732" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><text x="230" y="621" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">K</text><path d="M356,752 L356,591" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><text x="346" y="621" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="end">V</text><rect x="20.0" y="754" width="128" height="58" rx="9" fill="#e1d5e7" stroke="#8e6ba6" stroke-width="2"/><text x="84" y="780.0" font-size="15" font-weight="700" fill="#1e2a3b" text-anchor="middle">Linear W_Q</text><text x="84" y="800.0" font-size="13" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">5,120 × 5,120</text><rect x="156.0" y="754" width="128" height="58" rx="9" fill="#e1d5e7" stroke="#8e6ba6" stroke-width="2"/><text x="220" y="780.0" font-size="15" font-weight="700" fill="#1e2a3b" text-anchor="middle">Linear W_K</text><text x="220" y="800.0" font-size="13" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">5,120 × 1,024</text><rect x="292.0" y="754" width="128" height="58" rx="9" fill="#e1d5e7" stroke="#8e6ba6" stroke-width="2"/><text x="356" y="780.0" font-size="15" font-weight="700" fill="#1e2a3b" text-anchor="middle">Linear W_V</text><text x="356" y="800.0" font-size="13" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">5,120 × 1,024</text><path d="M220,860 L220,838" fill="none" stroke="#334155" stroke-width="2.2"/><path d="M84,838 L356,838" fill="none" stroke="#334155" stroke-width="2.2"/><path d="M84,838 L84,815" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><path d="M220,838 L220,815" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><path d="M356,838 L356,815" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-z)"/><text x="220" y="880" font-size="13.5" font-weight="400" fill="#64748b" text-anchor="middle">* RoPE in the windowed layers only</text><text x="220" y="900" font-size="13.5" font-weight="600" fill="#1e2a3b" text-anchor="middle">L × 5,120 in and out · 40 × 128 = 5,120 inside</text></svg><svg class="arch ll-main" viewBox="204 8 896 910" role="img" aria-label="EXAONE 4.0 32B decoder layer"><defs><marker id="exaone-4-32b-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="exaone-4-32b-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a6fa5"/></marker></defs><rect x="304" y="250" width="460" height="478" rx="30" fill="#eef2f7" stroke="#94a3b8" stroke-width="2"/><path d="M534,758 L534,684" fill="none" stroke="#334155" stroke-width="2.2"/><path d="M534,552 L534,533" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><path d="M534,502 L534,483" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><path d="M534,454 L534,425" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><path d="M534,362 L534,343" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><path d="M534,312 L534,293" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><path d="M534,264 L534,227" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><rect x="369.0" y="30" width="330" height="52" rx="10" fill="#d5e8d4" stroke="#67a062" stroke-width="2"/><text x="534" y="62.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Softmax (AR Decode)</text><rect x="369.0" y="108" width="330" height="52" rx="10" fill="#e1d5e7" stroke="#8e6ba6" stroke-width="2"/><text x="534" y="140.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Linear (LM Head)</text><rect x="414.0" y="186" width="240" height="40" rx="10" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="212.0" font-size="16" font-weight="700" fill="#1e2a3b" text-anchor="middle">Final RMSNorm</text><path d="M534,108 L534,83" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><path d="M534,186 L534,161" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><circle cx="534" cy="468" r="14" fill="#fff2cc" stroke="#c9a94e" stroke-width="2.2"/><text x="534" y="476" font-size="22" font-weight="700" fill="#1e2a3b" text-anchor="middle">+</text><circle cx="534" cy="278" r="14" fill="#fff2cc" stroke="#c9a94e" stroke-width="2.2"/><text x="534" y="286" font-size="22" font-weight="700" fill="#1e2a3b" text-anchor="middle">+</text><rect x="434.0" y="312" width="200" height="30" rx="10" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="333.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">RMSNorm</text><rect x="434.0" y="502" width="200" height="30" rx="10" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="523.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">RMSNorm</text><rect x="374.0" y="362" width="320" height="62" rx="10" fill="#dae8fc" stroke="#5b8ec4" stroke-width="2"/><text x="534" y="390.0" font-size="16" font-weight="700" fill="#1e2a3b" text-anchor="middle">SwiGLU Feed-Forward</text><text x="534" y="411.0" font-size="12.5" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">5,120 → 27,392 → 5,120</text><rect x="369.0" y="552" width="330" height="70" rx="10" fill="#f8cbad" stroke="#d07a2e" stroke-width="2"/><text x="534" y="584.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Causal GQA (40Q / 8KV)</text><text x="534" y="605.0" font-size="12.5" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">window 4,096 · full every 4th</text><path d="M404,684 L664,684" fill="none" stroke="#334155" stroke-width="2.2"/><path d="M404,684 L404,623" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><text x="380" y="676" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Q</text><path d="M534,684 L534,623" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><text x="556" y="676" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">K</text><path d="M664,684 L664,623" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><text x="686" y="676" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">V</text><rect x="422" y="636" width="90" height="26" rx="8" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="467" y="654" font-size="12.5" font-weight="700" fill="#7a5c0a" text-anchor="middle">RoPE*</text><path d="M534,712 L348,712 Q334,712 334,698 L334,482 Q334,468 348,468 L518,468" fill="none" stroke="#4a6fa5" stroke-width="2.2" marker-end="url(#exaone-4-32b-b)"/><path d="M534,440 L348,440 Q334,440 334,426 L334,292 Q334,278 348,278 L518,278" fill="none" stroke="#4a6fa5" stroke-width="2.2" marker-end="url(#exaone-4-32b-b)"/><text x="250" y="482" font-size="36" font-weight="700" fill="#4a6fa5" text-anchor="middle">64×</text><text x="250" y="510" font-size="13" font-weight="700" fill="#64748b" text-anchor="middle" class="m">Dense</text><rect x="339.0" y="758" width="390" height="66" rx="10" fill="#fde4d6" stroke="#c87b5a" stroke-width="2"/><text x="534" y="797.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Input Embedding</text><path d="M534,878 L534,825" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#exaone-4-32b-a)"/><text x="534" y="906" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Inputs (Token IDs)</text><path d="M707,56 L788,56" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="52" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">Output Probabilities</text><text x="800" y="75" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">[L × 102,400]</text><path d="M707,134 L788,134" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="130" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">5,120 → 102,400 logits</text><text x="800" y="153" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">W 5,120 × 102,400</text><path d="M702,393 L788,393" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="389" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">SwiGLU Feed-Forward</text><text x="800" y="412" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">W_gate, W_up 5,120 × 27,392</text><text x="800" y="432" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">W_down 27,392 × 5,120</text><path d="M707,564 L788,564" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="560" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">Grouped-Query Attention</text><text x="800" y="583" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">W_Q, W_O 5,120 × 5,120</text><text x="800" y="603" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">W_K, W_V 5,120 × 1,024</text><text x="800" y="623" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">48 windowed, 16 full layers</text><path d="M707,664 L788,664" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="660" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">* RoPE on Q & K (θ = 1M)</text><text x="800" y="683" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">windowed layers only</text><path d="M737,791 L788,791" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="787" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">102,400 × 5,120</text><text x="800" y="810" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">output [L × 5,120]</text><rect x="369" y="552" width="330" height="70" rx="12" fill="none" stroke="#d07a2e" stroke-width="5"/><g class="ll-leader"><path d="M369,552 L204,306" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="10 8" opacity="0.9"/></g><g class="ll-leader"><path d="M369,622 L204,812" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="10 8" opacity="0.9"/></g></svg></div></div>
+          <figcaption>EXAONE 4.0 32B, read from the bottom up. The middle block repeats 64 times, and the window magnifies its attention step. L is the number of tokens in the sequence. Matrix sizes are written input &times; output, from the model's configuration and code.</figcaption>
+        </figure>
+        <dl class="ll-sizes">
+          <dt>Embedding · 102,400 × 5,120</dt><dd>output [L × 5,120]</dd>
+          <dt>* RoPE on Q & K (θ = 1M)</dt><dd>windowed layers only</dd>
+          <dt>Grouped-Query Attention</dt><dd>W_Q, W_O 5,120 × 5,120</dd><dd>W_K, W_V 5,120 × 1,024</dd><dd>48 windowed, 16 full layers</dd>
+          <dt>SwiGLU Feed-Forward</dt><dd>W_gate, W_up 5,120 × 27,392</dd><dd>W_down 27,392 × 5,120</dd>
+          <dt>5,120 → 102,400 logits</dt><dd>W 5,120 × 102,400</dd>
+          <dt>Output Probabilities</dt><dd>[L × 102,400]</dd>
+        </dl>
+      </section>
+
+      <section class="section" aria-labelledby="s-features">
+        <h2 id="s-features">Features</h2>
+        <ol class="ll-features">
+          <li><strong>Three windowed, one full.</strong> 48 layers look at the last 4,096 tokens and 16 look at everything.</li>
+          <li><strong>No positions in full layers.</strong> Only the windowed layers rotate their queries and keys.</li>
+          <li><strong>Norm after, not before.</strong> Attention and feed-forward outputs are normalised before being added.</li>
+          <li><strong>A different small model.</strong> The 1.2B has full attention in every layer and ties its output to the embedding.</li>
+        </ol>
+      </section>
+
+      <section class="section" aria-labelledby="s-params">
+        <h2 id="s-params">Parameters</h2>
+        <table class="ll-params">
+          <caption>Model</caption>
+          <tbody>
+            <tr><th scope="row">On Hugging Face since</th><td>July 2025</td></tr>
+            <tr><th scope="row">License</th><td>EXAONE AI Model License 1.2, non-commercial</td></tr>
+            <tr><th scope="row">Total parameters</th><td>32,003,216,384</td></tr>
+            <tr><th scope="row">Weight precision</th><td>BF16</td></tr>
+            <tr><th scope="row">Pretraining</th><td>14 trillion tokens</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Context and tokens</caption>
+          <tbody>
+            <tr><th scope="row">Context length</th><td>131,072</td></tr>
+            <tr><th scope="row">Vocabulary</th><td>102,400</td></tr>
+            <tr><th scope="row">End-of-turn token</th><td>[|endofturn|] (ID 361)</td></tr>
+            <tr><th scope="row">Padding token</th><td>ID 0</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Network</caption>
+          <tbody>
+            <tr><th scope="row">Layers</th><td>64</td></tr>
+            <tr><th scope="row">Embedding dimension (hidden size)</th><td>5,120</td></tr>
+            <tr><th scope="row">Embedding matrix</th><td>102,400 &times; 5,120</td></tr>
+            <tr><th scope="row">Query heads</th><td>40</td></tr>
+            <tr><th scope="row">Key and value heads</th><td>8</td></tr>
+            <tr><th scope="row">Head width</th><td>128</td></tr>
+            <tr><th scope="row">Attention inner width</th><td>40 &times; 128 = 5,120</td></tr>
+            <tr><th scope="row">Feed-forward inner width</th><td>27,392</td></tr>
+            <tr><th scope="row">Activation</th><td>SiLU, gated (SwiGLU)</td></tr>
+            <tr><th scope="row">Normalisation</th><td>RMSNorm, &epsilon; = 1e-5</td></tr>
+            <tr><th scope="row">Position encoding</th><td>RoPE, &theta; = 1,000,000, in the windowed layers only, with Llama 3 style scaling (factor 16)</td></tr>
+            <tr><th scope="row">Bias terms</th><td>none</td></tr>
+            <tr><th scope="row">Tied embeddings</th><td>no</td></tr>
+            <tr><th scope="row">Window, layers 1–3 of every 4</th><td>4,096</td></tr>
+            <tr><th scope="row">Window, every 4th layer</th><td>none</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Where the weights are</caption>
+          <tbody>
+            <tr><th scope="row">Token embedding</th><td>524,288,000</td></tr>
+            <tr><th scope="row">Output layer</th><td>524,288,000</td></tr>
+            <tr><th scope="row">Attention, per layer</th><td>62,914,816</td></tr>
+            <tr><th scope="row">Feed-forward, per layer</th><td>420,741,120</td></tr>
+            <tr><th scope="row">One layer, with its norms</th><td>483,666,176</td></tr>
+            <tr><th scope="row">All 64 layers</th><td>30,954,635,264</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Model card sampling, reasoning mode</caption>
+          <tbody>
+            <tr><th scope="row">Temperature</th><td>0.6</td></tr>
+            <tr><th scope="row">Top-p</th><td>0.95</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="shell">
+      <span>© <span id="year">2026</span> Chris Shakkour<span class="views" hidden> · <span id="views"></span> views</span></span>
+      <ul class="icon-links footer-links" aria-label="Contact">
+        <li><a href="https://www.linkedin.com/in/chris-shakkour-489190187/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2.2" fill="currentColor"/>
+          <g style="fill: var(--paper)"><circle cx="4.6" cy="4.6" r="1.25"/><rect x="3.5" y="6.6" width="2.2" height="6.1"/>
+          <path d="M7.3 6.6h2.1v.9c.35-.6 1.05-1.1 2.1-1.1 1.9 0 2.4 1.25 2.4 3v3.3h-2.2V9.8c0-.8-.2-1.45-1-1.45-.85 0-1.25.6-1.25 1.55v2.8H7.3z"/></g></svg></a></li>
+        <li><a href="mailto:chrisshakkour@gmail.com" aria-label="Email" title="Email">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+          <rect x="1.5" y="3.2" width="13" height="9.6" rx="1.4"/><path d="M2 4l6 4.8L14 4"/></svg></a></li>
+        <li><a href="https://github.com/ChrisShakkour" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        <li><a href="#" aria-label="CV (PDF)" title="CV">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/><path d="M5.5 8h5M5.5 10.2h5M5.5 12.4h3"/></svg></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
+  <script data-goatcounter="https://chrisshakkour.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

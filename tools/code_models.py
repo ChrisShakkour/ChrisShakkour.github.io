@@ -48,7 +48,9 @@ def count(a):
             attn += q + 2 * kv + d
         if a.get("qk_norm"):
             attn += 2 * h
-    norms = 4 * d if a.get("layernorm") else 2 * d
+        if a.get("qk_whole"):    # one norm over all heads at once
+            attn += q + kv
+    norms = a.get("norms") or (4 * d if a.get("layernorm") else 2 * d)
     dense = 3 * d * a["ffn"] if a.get("gated", True) else 2 * d * a["ffn"] + a["ffn"] + d
     if moe:
         sparse = d * moe["experts"] + moe["experts"] * 3 * d * moe["inner"] + 3 * d * moe.get("shared", 0)
@@ -56,7 +58,9 @@ def count(a):
         sparse = dense
     first = moe.get("dense_layers", 0) if moe else 0
     blocks = first * (attn + dense + norms) + (a["layers"] - first) * (attn + sparse + norms)
-    total = 2 * emb + blocks + (2 * d if a.get("layernorm") else d)
+    blocks = a.get("blocks") or blocks    # given when the layers are not all alike
+    total = ((1 if a.get("tied") else 2) * emb + blocks + (2 * d if a.get("layernorm") else d)
+             + a.get("extra_weights", 0))    # an image encoder, say
     return dict(emb=emb, attn=attn, dense=dense, sparse=sparse, norms=norms, blocks=blocks, total=total)
 
 
@@ -126,6 +130,8 @@ def build(a):
     out_note = a.get("out_note") or ([f'[L × {n(vocab)}] · every position, over T steps'] if diff else
                 [f"[L × {n(vocab)}] · next token from the last row"])
     lm_note = [f"W {n(d)} × {n(vocab)}"] + (["row n − 1 predicts token n" if shift else "row n predicts token n"] if diff else [])
+    if a.get("tied"):
+        lm_note.append("shared with the embedding")
     emb_note = [f"output [L × {n(d)}]"] + ([f'[MASK] ID {n(diff["mask"])}'] if diff else [])
     model = dict(
         name=a["name"], zoom=True, norm=norm, soft=soft, rope="RoPE", attn=attn_label,
@@ -164,9 +170,9 @@ def build(a):
                 ("Position encoding", f"RoPE, &theta; = {n(theta)}" + a.get("rope_note", "")),
                 ("Bias terms", {"qkv": "on the Q, K and V projections", "all": "on attention and feed-forward"}
                                .get(a.get("bias"), "none")),
-                ("Sliding window", n(a["window"]) if a.get("window") else "not used"), ("Tied embeddings", "no")]
+                ("Sliding window", n(a["window"]) if a.get("window") else "not used"), ("Tied embeddings", "yes" if a.get("tied") else "no")]
 
-    where = [("Token embedding", n(c["emb"])), ("Output layer", n(c["emb"])), ("Attention, per layer", n(c["attn"]))]
+    where = [("Token embedding", n(c["emb"])), ("Output layer", "shared with the embedding" if a.get("tied") else n(c["emb"])), ("Attention, per layer", n(c["attn"]))]
     if moe:
         where.append(("Router and experts, per layer", n(c["sparse"])))
         where.append(("Router and experts used per token, per layer",

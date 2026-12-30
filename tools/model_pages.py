@@ -10,6 +10,7 @@ from arch_cards import make, mask_figure, models, pipeline
 from code_models import SPECS, build
 from diffusion_models import SPECS as DIFFUSION
 from block_models import SPECS as BLOCK
+from dense_models import SPECS as DENSE
 
 LLMS = Path(__file__).resolve().parent.parent / "llms"
 
@@ -109,7 +110,7 @@ PAGE = {
 
 for _key, _spec in SPECS.items():
     models[_key], PAGE[_key] = build(_spec)
-for _key, _spec in {**DIFFUSION, **BLOCK}.items():
+for _key, _spec in {**DIFFUSION, **BLOCK, **DENSE}.items():
     models[_key], PAGE[_key] = _spec["build"]()
 
 

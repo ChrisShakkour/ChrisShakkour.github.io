@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemma 4 31B · Chris Shakkour</title>
+  <meta name="description" content="Gemma 4 31B: architecture diagram, matrix sizes and key features.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Style + theme + js flag, set before paint (no flash) -->
+  <script src="../assets/js/boot.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/llms.css?v=0e450d12">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell">
+      <a class="wordmark" href="../index.html" aria-label="Home" title="Home">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" fill="none">
+          <path d="M5 44H17V20H31V44H45V20H59" stroke="currentColor" stroke-width="5"/>
+          <path d="M45 37V27M41 31L45 26L49 31" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        chris-shakkour
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../index.html">About</a>
+        <a href="../projects/index.html">Projects</a>
+        <a href="index.html" aria-current="true">LLMs</a>
+        <a href="../kb/index.html">Notes</a>
+        <select class="style-select" aria-label="Visual style" title="Visual style" hidden></select>
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="measure">
+    <article>
+      <header class="front ll-front">
+        <a class="back" href="index.html#ar">← LLMs</a>
+        <p class="kicker">Autoregressive model</p>
+        <h1 id="title">Gemma 4 31B</h1>
+        <dl class="article-meta">
+          <dt>Developer</dt><dd>Google DeepMind</dd>
+          <dt>Size</dt><dd>31.3B with the image encoder</dd>
+        </dl>
+        <ul class="links"><li><a href="https://arxiv.org/abs/2607.02770" target="_blank" rel="noopener">paper</a></li><li><a href="https://github.com/google-deepmind/gemma" target="_blank" rel="noopener">code</a></li><li><a href="https://huggingface.co/google/gemma-4-31B-it" target="_blank" rel="noopener">weights</a></li></ul>
+        <div class="abstract">
+          <p><span class="abstract-label">Overview</span> Gemma 4 31B is the dense flagship of Google's Gemma 4 family, with image input. It alternates two quite different attention layers: local ones with narrow heads, and global ones with wide heads whose keys are also used as values. <a href="diffusiongemma-26b.html">DiffusionGemma</a> is a block diffusion relative.</p>
+        </div>
+      </header>
+
+      <section class="section" aria-labelledby="s-arch">
+        <h2 id="s-arch">Architecture</h2>
+        <figure class="wide ll-zoomfig">
+          <div class="frame ll-diagram"><div class="ll-zoom"><svg style="--at:29.34%" class="arch ll-win" viewBox="0 396 440 548" role="img" aria-label="The two attention layer types"><rect x="2" y="400" width="436" height="244" rx="18" fill="#eef2f7" stroke="#d07a2e" stroke-width="3"/><text x="220" y="434" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">50 local layers</text><text x="220" y="468" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="middle">32 query heads, 16 key-value, width 256</text><text x="220" y="497" font-size="15.5" font-weight="700" fill="#1e2a3b" text-anchor="middle">W_Q 5,376 × 8,192</text><text x="220" y="526" font-size="15.5" font-weight="700" fill="#1e2a3b" text-anchor="middle">W_K, W_V 5,376 × 4,096</text><text x="220" y="555" font-size="15.5" font-weight="700" fill="#1e2a3b" text-anchor="middle">W_O 8,192 × 5,376</text><text x="220" y="584" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="middle">RoPE θ = 10k on all dims</text><text x="220" y="613" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="middle">window of 1,024 tokens</text><rect x="2" y="662" width="436" height="244" rx="18" fill="#eef2f7" stroke="#d07a2e" stroke-width="3"/><text x="220" y="696" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">10 global layers, every 6th</text><text x="220" y="730" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="middle">32 query heads, 4 key-value, width 512</text><text x="220" y="759" font-size="15.5" font-weight="700" fill="#1e2a3b" text-anchor="middle">W_Q 5,376 × 16,384</text><text x="220" y="788" font-size="15.5" font-weight="700" fill="#1e2a3b" text-anchor="middle">W_K 5,376 × 2,048 (also V)</text><text x="220" y="817" font-size="15.5" font-weight="700" fill="#1e2a3b" text-anchor="middle">W_O 16,384 × 5,376</text><text x="220" y="846" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="middle">RoPE θ = 1M on a quarter of dims</text><text x="220" y="875" font-size="15.5" font-weight="400" fill="#64748b" text-anchor="middle">sees every earlier token</text><text x="220" y="936" font-size="14" font-weight="600" fill="#1e2a3b" text-anchor="middle">Q, K: QK-Norm · V: plain RMSNorm · no 1/√d · no bias</text></svg><svg class="arch ll-main" viewBox="204 8 896 1038" role="img" aria-label="Gemma 4 31B decoder layer"><defs><marker id="gemma-4-31b-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="gemma-4-31b-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a6fa5"/></marker></defs><rect x="304" y="250" width="460" height="606" rx="30" fill="#eef2f7" stroke="#94a3b8" stroke-width="2"/><path d="M534,886 L534,827" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><path d="M534,796 L534,782" fill="none" stroke="#334155" stroke-width="2.2"/><path d="M534,650 L534,631" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><path d="M534,600 L534,581" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><path d="M534,552 L534,523" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><path d="M534,492 L534,473" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><path d="M534,410 L534,391" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><path d="M534,360 L534,341" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><path d="M534,312 L534,293" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><path d="M534,264 L534,227" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><rect x="369.0" y="30" width="330" height="52" rx="10" fill="#d5e8d4" stroke="#67a062" stroke-width="2"/><text x="534" y="62.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Softmax (AR Decode)</text><rect x="369.0" y="108" width="330" height="52" rx="10" fill="#e1d5e7" stroke="#8e6ba6" stroke-width="2"/><text x="534" y="140.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Linear (tied) · 30·tanh(x/30)</text><rect x="414.0" y="186" width="240" height="40" rx="10" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="212.0" font-size="16" font-weight="700" fill="#1e2a3b" text-anchor="middle">Final RMSNorm</text><path d="M534,108 L534,83" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><path d="M534,186 L534,161" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><rect x="424.0" y="264" width="220" height="28" rx="10" fill="#eef0f3" stroke="#94a3b8" stroke-width="2"/><text x="534" y="284.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">× layer scalar</text><circle cx="534" cy="566" r="14" fill="#fff2cc" stroke="#c9a94e" stroke-width="2.2"/><text x="534" y="574" font-size="22" font-weight="700" fill="#1e2a3b" text-anchor="middle">+</text><circle cx="534" cy="326" r="14" fill="#fff2cc" stroke="#c9a94e" stroke-width="2.2"/><text x="534" y="334" font-size="22" font-weight="700" fill="#1e2a3b" text-anchor="middle">+</text><rect x="434.0" y="360" width="200" height="30" rx="10" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="381.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">RMSNorm</text><rect x="434.0" y="492" width="200" height="30" rx="10" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="513.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">Pre-RMSNorm</text><rect x="434.0" y="600" width="200" height="30" rx="10" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="621.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">RMSNorm</text><rect x="434.0" y="796" width="200" height="30" rx="10" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="534" y="817.0" font-size="14" font-weight="700" fill="#1e2a3b" text-anchor="middle">Pre-RMSNorm</text><rect x="374.0" y="410" width="320" height="62" rx="10" fill="#dae8fc" stroke="#5b8ec4" stroke-width="2"/><text x="534" y="438.0" font-size="16" font-weight="700" fill="#1e2a3b" text-anchor="middle">GeGLU Feed-Forward</text><text x="534" y="459.0" font-size="12.5" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">5,376 → 21,504 → 5,376</text><rect x="369.0" y="650" width="330" height="70" rx="10" fill="#f8cbad" stroke="#d07a2e" stroke-width="2"/><text x="534" y="682.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Causal GQA (32 query heads)</text><text x="534" y="703.0" font-size="12.5" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">local, or global every 6th</text><path d="M404,782 L664,782" fill="none" stroke="#334155" stroke-width="2.2"/><path d="M404,782 L404,721" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><text x="380" y="774" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Q</text><path d="M534,782 L534,721" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><text x="556" y="774" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">K</text><path d="M664,782 L664,721" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><text x="686" y="774" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">V</text><rect x="422" y="734" width="90" height="26" rx="8" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="467" y="752" font-size="12.5" font-weight="700" fill="#7a5c0a" text-anchor="middle">RoPE</text><path d="M534,840 L348,840 Q334,840 334,826 L334,580 Q334,566 348,566 L518,566" fill="none" stroke="#4a6fa5" stroke-width="2.2" marker-end="url(#gemma-4-31b-b)"/><path d="M534,538 L348,538 Q334,538 334,524 L334,340 Q334,326 348,326 L518,326" fill="none" stroke="#4a6fa5" stroke-width="2.2" marker-end="url(#gemma-4-31b-b)"/><text x="250" y="580" font-size="36" font-weight="700" fill="#4a6fa5" text-anchor="middle">60×</text><text x="250" y="608" font-size="13" font-weight="700" fill="#64748b" text-anchor="middle" class="m">Dense</text><rect x="339.0" y="886" width="390" height="66" rx="10" fill="#fde4d6" stroke="#c87b5a" stroke-width="2"/><text x="534" y="925.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="middle">Embedding × √5376</text><path d="M534,1006 L534,953" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-a)"/><text x="534" y="1034" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Inputs (Token IDs)</text><path d="M707,56 L788,56" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="52" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">Output Probabilities</text><text x="800" y="75" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">[L × 262,144]</text><path d="M707,134 L788,134" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="130" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">5,376 → 262,144 logits</text><text x="800" y="153" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">tied, then soft-capped</text><path d="M702,441 L788,441" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="437" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">GeGLU Feed-Forward</text><text x="800" y="460" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">W_gate, W_up 5,376 × 21,504</text><text x="800" y="480" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">W_down 21,504 × 5,376</text><path d="M707,662 L788,662" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="658" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">Two layer types</text><text x="800" y="681" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">see the window</text><path d="M737,919 L788,919" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="800" y="915" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">262,144 × 5,376</text><text x="800" y="938" font-size="14.5" font-weight="400" fill="#64748b" text-anchor="start">output [L × 5,376]</text><rect x="369" y="650" width="330" height="70" rx="12" fill="none" stroke="#d07a2e" stroke-width="5"/><g class="ll-leader"><path d="M369,650 L204,404" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="10 8" opacity="0.9"/></g><g class="ll-leader"><path d="M369,720 L204,910" fill="none" stroke="#d07a2e" stroke-width="2.2" stroke-dasharray="10 8" opacity="0.9"/></g></svg></div></div>
+          <figcaption>Gemma 4 31B, read from the bottom up. The middle block repeats 60 times, and the window magnifies its attention step. L is the number of tokens in the sequence. Matrix sizes are written input &times; output, from the model's configuration and code.</figcaption>
+        </figure>
+        <figure class="wide">
+          <div class="frame ll-diagram"><svg class="arch ll-img" viewBox="0 0 860 426" role="img" aria-label="Gemma 4 31B image path"><defs><marker id="gemma-4-31b-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs><rect x="20" y="13.0" width="380" height="70" rx="12" fill="#fde4d6" stroke="#c87b5a" stroke-width="2"/><text x="210" y="45.0" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Projection</text><text x="210" y="68.0" font-size="14" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">1,152 → 5,376</text><path d="M408,48.0 L446,48.0" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="458" y="28.0" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">Into the text model</text><text x="458" y="50.0" font-size="15" font-weight="400" fill="#64748b" text-anchor="start">replaces placeholder</text><text x="458" y="71.0" font-size="15" font-weight="400" fill="#64748b" text-anchor="start">tokens</text><rect x="20" y="123.0" width="380" height="70" rx="12" fill="#fff2cc" stroke="#c9a94e" stroke-width="2"/><text x="210" y="155.0" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">3 × 3 Average Pool</text><text x="210" y="178.0" font-size="14" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">280 tokens by default</text><path d="M408,158.0 L446,158.0" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="458" y="148.5" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">Fewer tokens</text><text x="458" y="170.5" font-size="15" font-weight="400" fill="#64748b" text-anchor="start">budgets of 70 to 1,120</text><path d="M210,123.0 L210,85.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-i)"/><rect x="20" y="233.0" width="380" height="70" rx="12" fill="#f8cbad" stroke="#d07a2e" stroke-width="2"/><text x="210" y="265.0" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Vision Encoder: 27 Layers</text><text x="210" y="288.0" font-size="14" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">width 1,152 · 16 heads</text><path d="M408,268.0 L446,268.0" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="458" y="258.5" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">Full attention</text><text x="458" y="280.5" font-size="15" font-weight="400" fill="#64748b" text-anchor="start">over all patches</text><path d="M210,233.0 L210,195.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-i)"/><rect x="20" y="343.0" width="380" height="70" rx="12" fill="#eef0f3" stroke="#94a3b8" stroke-width="2"/><text x="210" y="375.0" font-size="18" font-weight="700" fill="#1e2a3b" text-anchor="middle">Image</text><text x="210" y="398.0" font-size="14" font-weight="600" fill="#1e40af" text-anchor="middle" class="m">16 × 16 pixel patches</text><path d="M408,378.0 L446,378.0" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="7 6"/><text x="458" y="368.5" font-size="17" font-weight="700" fill="#1e2a3b" text-anchor="start">Patches</text><text x="458" y="390.5" font-size="15" font-weight="400" fill="#64748b" text-anchor="start">each mapped to 1,152</text><path d="M210,343.0 L210,305.0" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#gemma-4-31b-i)"/></svg></div>
+          <figcaption>The image path, read from the bottom up. Its outputs take placeholder positions among the text tokens. In local layers the tokens of one image see each other in both directions; otherwise attention is causal.</figcaption>
+        </figure>
+        <dl class="ll-sizes">
+          <dt>Patches</dt><dd>each mapped to 1,152</dd>
+          <dt>Full attention</dt><dd>over all patches</dd>
+          <dt>Fewer tokens</dt><dd>budgets of 70 to 1,120</dd>
+          <dt>Into the text model</dt><dd>replaces placeholder</dd><dd>tokens</dd>
+          <dt>Embedding · 262,144 × 5,376</dt><dd>output [L × 5,376]</dd>
+          <dt>Two layer types</dt><dd>see the window</dd>
+          <dt>GeGLU Feed-Forward</dt><dd>W_gate, W_up 5,376 × 21,504</dd><dd>W_down 21,504 × 5,376</dd>
+          <dt>5,376 → 262,144 logits</dt><dd>tied, then soft-capped</dd>
+          <dt>Output Probabilities</dt><dd>[L × 262,144]</dd>
+        </dl>
+      </section>
+
+      <section class="section" aria-labelledby="s-features">
+        <h2 id="s-features">Features</h2>
+        <ol class="ll-features">
+          <li><strong>Two kinds of layer.</strong> 50 local layers look at the last 1,024 tokens; 10 global layers look at everything.</li>
+          <li><strong>Keys reused as values.</strong> Global layers have no value matrix. With the partial rotary embedding, the report says this cuts their cache by up to 37.5%.</li>
+          <li><strong>No 1/√d.</strong> Queries and keys are normalised per head, and the scores are not rescaled.</li>
+          <li><strong>Long context.</strong> 262,144 tokens.</li>
+        </ol>
+      </section>
+
+      <section class="section" aria-labelledby="s-params">
+        <h2 id="s-params">Parameters</h2>
+        <table class="ll-params">
+          <caption>Model</caption>
+          <tbody>
+            <tr><th scope="row">On Hugging Face since</th><td>April 2026</td></tr>
+            <tr><th scope="row">License</th><td>Apache 2.0</td></tr>
+            <tr><th scope="row">Total parameters</th><td>31,273,088,876</td></tr>
+            <tr><th scope="row">Weight precision</th><td>BF16</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Context and tokens</caption>
+          <tbody>
+            <tr><th scope="row">Context length</th><td>262,144</td></tr>
+            <tr><th scope="row">Knowledge cutoff</th><td>January 2025</td></tr>
+            <tr><th scope="row">Vocabulary</th><td>262,144</td></tr>
+            <tr><th scope="row">Beginning-of-sequence token</th><td>ID 2</td></tr>
+            <tr><th scope="row">End-of-turn token</th><td>ID 106</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Network</caption>
+          <tbody>
+            <tr><th scope="row">Layers</th><td>60</td></tr>
+            <tr><th scope="row">Embedding dimension (hidden size)</th><td>5,376</td></tr>
+            <tr><th scope="row">Embedding matrix</th><td>262,144 &times; 5,376</td></tr>
+            <tr><th scope="row">Feed-forward inner width</th><td>21,504</td></tr>
+            <tr><th scope="row">Activation</th><td>GELU, gated (GeGLU)</td></tr>
+            <tr><th scope="row">Normalisation</th><td>RMSNorm, &epsilon; = 1e-6</td></tr>
+            <tr><th scope="row">Position encoding</th><td>RoPE, &theta; = 10,000 in local layers; &theta; = 1,000,000 on a quarter of dimensions in global layers</td></tr>
+            <tr><th scope="row">Bias terms</th><td>none</td></tr>
+            <tr><th scope="row">Tied embeddings</th><td>yes</td></tr>
+            <tr><th scope="row">Query heads</th><td>32</td></tr>
+            <tr><th scope="row">Local layers</th><td>50: 16 key-value heads of width 256, window 1,024</td></tr>
+            <tr><th scope="row">Global layers</th><td>10: 4 key-value heads of width 512, no window</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Where the weights are</caption>
+          <tbody>
+            <tr><th scope="row">Embedding, shared with output</th><td>1,409,286,144</td></tr>
+            <tr><th scope="row">Attention, local layer</th><td>132,121,088</td></tr>
+            <tr><th scope="row">Attention, global layer</th><td>187,171,840</td></tr>
+            <tr><th scope="row">Feed-forward, per layer</th><td>346,816,512</td></tr>
+            <tr><th scope="row">All 60 layers</th><td>29,288,053,820</td></tr>
+            <tr><th scope="row">Image encoder and projection</th><td>575,743,536</td></tr>
+          </tbody>
+        </table>
+        <table class="ll-params">
+          <caption>Default sampling</caption>
+          <tbody>
+            <tr><th scope="row">Temperature</th><td>1.0</td></tr>
+            <tr><th scope="row">Top-k</th><td>64</td></tr>
+            <tr><th scope="row">Top-p</th><td>0.95</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="shell">
+      <span>© <span id="year">2026</span> Chris Shakkour<span class="views" hidden> · <span id="views"></span> views</span></span>
+      <ul class="icon-links footer-links" aria-label="Contact">
+        <li><a href="https://www.linkedin.com/in/chris-shakkour-489190187/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2.2" fill="currentColor"/>
+          <g style="fill: var(--paper)"><circle cx="4.6" cy="4.6" r="1.25"/><rect x="3.5" y="6.6" width="2.2" height="6.1"/>
+          <path d="M7.3 6.6h2.1v.9c.35-.6 1.05-1.1 2.1-1.1 1.9 0 2.4 1.25 2.4 3v3.3h-2.2V9.8c0-.8-.2-1.45-1-1.45-.85 0-1.25.6-1.25 1.55v2.8H7.3z"/></g></svg></a></li>
+        <li><a href="mailto:chrisshakkour@gmail.com" aria-label="Email" title="Email">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">
+          <rect x="1.5" y="3.2" width="13" height="9.6" rx="1.4"/><path d="M2 4l6 4.8L14 4"/></svg></a></li>
+        <li><a href="https://github.com/ChrisShakkour" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></li>
+        <li><a href="#" aria-label="CV (PDF)" title="CV">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/><path d="M5.5 8h5M5.5 10.2h5M5.5 12.4h3"/></svg></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
+  <script data-goatcounter="https://chrisshakkour.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script src="../assets/js/main.js" defer></script>
+</body>
+</html>

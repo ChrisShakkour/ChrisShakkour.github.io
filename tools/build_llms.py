@@ -13,6 +13,7 @@ from pathlib import Path
 from code_models import SPECS
 from diffusion_models import SPECS as DIFFUSION
 from block_models import SPECS as BLOCK
+from dense_models import SPECS as DENSE
 from model_pages import stamp, write_page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +37,7 @@ REWORD = {"Designed natively to run on **1× 80 GB H100** in MXFP4": "Ships nati
           "google-gemma/gemma": "google-deepmind/gemma"}   # the old address is a 404
 # Models that have their own page: key in arch_cards.models -> its row in the tables.
 PAGES = {"qwen3-8b": ("ar", "Qwen3"), "llada-8b": ("diffusion", "LLaDA-8B")}
-PAGES.update({key: spec["row"] for key, spec in {**SPECS, **DIFFUSION, **BLOCK}.items()})
+PAGES.update({key: spec["row"] for key, spec in {**SPECS, **DIFFUSION, **BLOCK, **DENSE}.items()})
 # Where the catalog disagrees with the paper or the released weights: (model, column) -> (old, new).
 CORRECTIONS = {("DiffuLLaMA / DiffuGPT", "idea"): ("attention-mask annealing + shifted <code>+1</code> logit alignment",
                                                   "shifted <code>+1</code> logit alignment, with attention-mask annealing for DiffuGPT only"),
@@ -54,7 +55,25 @@ CORRECTIONS = {("DiffuLLaMA / DiffuGPT", "idea"): ("attention-mask annealing + s
                ("LLaDA 2.0-mini / 2.1-mini", "idea"): ("128K ctx", "32K ctx"),
                ("E2D2", "size"): ("~170M–1B", "~100M–1.7B"),
                ("E2D2", "base"): ("<em>(scratch)</em>", "<em>(scratch)</em>; Qwen3-1.7B for the GSM8K model"),
-               ("D2F (Discrete Diffusion Forcing)", "org"): ("ICLR", "Shanghai Jiao Tong University — ICLR 2026")}
+               ("D2F (Discrete Diffusion Forcing)", "org"): ("ICLR", "Shanghai Jiao Tong University — ICLR 2026"),
+               ("Qwen2.5", "idea"): ("128K ctx", "128K ctx (32K below 7B)"),
+               ("Gemma 4", "size"): ("E4B, ", "E4B, 12B, "),
+               ("Gemma 4", "idea"): ("5:1 Sliding/Global GQA", "5:1 Sliding/Global GQA (4:1 in E2B)"),
+               ("Gemma 3", "size"): ("1B, ", "270M, 1B, "),
+               ("Gemma 3", "idea"): ("128K ctx", "128K ctx (4B–27B; 32K below)"),
+               ("Llama 3 / 3.1 / 3.2", "idea"): ("(32Q/8KV), SwiGLU, RoPE (θ=500k), 128K ctx",
+                                               "(8 KV heads), SwiGLU, RoPE (θ=500k), 128K ctx (3.1 and 3.2; 8K in 3)"),
+               ("OLMo 2 / OLMo 3", "size"): ("7B, 13B, 32B", "1B, 7B, 13B, 32B <em>(1B and 13B: OLMo 2 only)</em>"),
+               ("OLMo 2 / OLMo 3", "code"): (
+                   'href="https://github.com/allenai/OLMo" target="_blank" rel="noopener">allenai/OLMo<',
+                   'href="https://github.com/allenai/OLMo-core" target="_blank" rel="noopener">allenai/OLMo-core<'),
+               ("DeepSeek-R1-Distill", "size"): ("14B, 32B", "14B, 32B, 70B"),
+               ("Mistral 7B & Small 3.1/3.2", "idea"): ("Sliding Window Attention (7B)", "Sliding Window Attention (7B v0.1 only)"),
+               ("GLM-4", "idea"): ("(128K ctx)", "(0414 release: 32K native, 128K with YaRN)"),
+               ("EXAONE 4.0", "idea"): ("hybrid local/global attention", "hybrid local/global attention (32B)"),
+               ("SmolLM2 / SmolLM3", "idea"): ("compact GQA decoders", "compact decoders (GQA except SmolLM2-1.7B)"),
+               ("Llama 3.3-70B", "size"): ("70B / 70B", "70B"),
+               ("Qwen2.5-72B", "size"): ("72B / 72B", "72B")}
 
 
 def inline(text):
