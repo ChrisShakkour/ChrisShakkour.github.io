@@ -41,7 +41,20 @@ PAGES.update({key: spec["row"] for key, spec in {**SPECS, **DIFFUSION, **BLOCK}.
 CORRECTIONS = {("DiffuLLaMA / DiffuGPT", "idea"): ("attention-mask annealing + shifted <code>+1</code> logit alignment",
                                                   "shifted <code>+1</code> logit alignment, with attention-mask annealing for DiffuGPT only"),
                ("Dimple-7B", "idea"): ("Qwen2-VL", "Qwen2.5-VL"),
-               ("LLaDA-MoE-v2-30B-A3B", "org"): ("GSAI-ML / inclusionAI", "Renmin University / Ant Group")}
+               ("LLaDA-MoE-v2-30B-A3B", "org"): ("GSAI-ML / inclusionAI", "Renmin University / Ant Group"),
+               ("Seed-Coder-8B", "idea"): ("Qwen2 arch", "Llama arch"),
+               ("Stable-DiffCoder-8B", "base"): ("<code>Qwen2</code> arch", "<code>Llama</code> arch"),
+               ("Stable-DiffCoder-8B", "code"): (
+                   'href="https://github.com/ByteDance-Seed/Seed-Coder" target="_blank" rel="noopener">ByteDance-Seed/Seed-Coder<',
+                   'href="https://github.com/ByteDance-Seed/Stable-DiffCoder" target="_blank" rel="noopener">ByteDance-Seed/Stable-DiffCoder<'),
+               ("TraDo", "size"): ("<em>(Instruct &amp; Thinking)</em>", "<em>(Instruct)</em>; 8B <em>(Thinking)</em>"),
+               ("TraDo", "idea"): ("for long-CoT math &amp; code", "for math &amp; code reasoning; 8B-Thinking adds long-CoT SFT"),
+               ("WeDLM-7B / WeDLM-8B", "idea"): ("than vLLM AR (up to 10× low-entropy)",
+                   "than vLLM AR on math (2–3× code, 1.5–2× open QA; up to 10× on counting-type tasks)"),
+               ("LLaDA 2.0-mini / 2.1-mini", "idea"): ("128K ctx", "32K ctx"),
+               ("E2D2", "size"): ("~170M–1B", "~100M–1.7B"),
+               ("E2D2", "base"): ("<em>(scratch)</em>", "<em>(scratch)</em>; Qwen3-1.7B for the GSM8K model"),
+               ("D2F (Discrete Diffusion Forcing)", "org"): ("ICLR", "Shanghai Jiao Tong University — ICLR 2026")}
 
 
 def inline(text):
@@ -100,7 +113,7 @@ def main():
         rows = parse(kb / file, groups)
         if pid == "block":   # listed in the catalog as a note under the MoE table
             rows.append({"name": "LLaDA 2.0-flash", "org": "inclusionAI", "group": "Sparse MoE",
-                         "size": "100B / 6.1B active", "base": "Ling-flash-2.0",
+                         "size": "103B / 6.1B active", "base": "Ling-flash-2.0",
                          "idea": "The large model of the LLaDA 2.0 family",
                          "paper": inline("[arXiv:2512.15745](https://arxiv.org/abs/2512.15745)"),
                          "code": inline("[inclusionAI/LLaDA2.X](https://github.com/inclusionAI/LLaDA2.X)")})

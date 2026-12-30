@@ -21,15 +21,24 @@ def block_page(model, page, mask, mask_caption):
     return model, page
 
 
+def active(model, rows):
+    """With finished blocks cached, only `rows` tokens pass through the layers; K and V still span L."""
+    model["window"]["dims"] = model["window"]["dims"].replace("L × ", f"{rows} × ", 1)
+    model["notes"] = [tuple(x.replace("output [L × ", f"output [{rows} × ") if isinstance(x, str) else x for x in note)
+                      for note in model["notes"]]
+
+
 def standard(a):
     """A block diffusion model on an ordinary transformer backbone."""
     def go():
         B = a["block"]
-        spec = dict(a, direction="Block-causal", input="Inputs (prefix + a block of [MASK])",
+        spec = dict(a, direction="Block-causal", input=a.get("input") or "Inputs (prefix + a block of [MASK])",
                     out_note=a.get("out_note") or [f"[{B} × {n(a['vocab'])}]", f"the active block of {B}"])
         spec.setdefault("attn_extra", [f"Q [{a['qh']} × {B} × {a['head']}] · K,V [{a['kvh']} × L × {a['head']}]"])
         model, page = transformer(spec)
         model["input"] = spec["input"]
+        if a.get("cached", True):
+            active(model, B)
         if "total_row" in a:
             page["params"]["Model"] = [("Total parameters", a["total_row"]) if k == "Total parameters" else (k, v)
                                        for k, v in page["params"]["Model"]]
@@ -52,7 +61,7 @@ def bd3lm():
         name="BD3-LM", developer="Kuleshov Group, Cornell", size="170M", d=768, heads=12, layers=12, score=False,
         total=169_627_218, released="February 2025", license="Apache 2.0",
         links=[paper("2503.09573"), code("kuleshov-group/bd3lms"), weights("kuleshov-group/bd3lm-owt-block_size16")],
-        abstract="BD3-LM introduced block diffusion: a language model that writes blocks from left to right and runs "
+        abstract="BD3-LM introduced block discrete diffusion: a language model that writes blocks from left to right and runs "
                  "diffusion inside each block. It moves between autoregressive decoding, at a block of one token, and "
                  "full diffusion. This page describes the release with blocks of 16, trained on OpenWebText.",
         features=[
@@ -66,6 +75,11 @@ def bd3lm():
                     ("Nucleus p", "0.9")]))
     page["params"]["Generation, as in the released scripts"] = page["params"].pop("Default generation")
     model["attn"] = "Block-causal MHA (12 heads)"
+    active(model, 16)
+    model["notes"] = [tuple(x.replace("Q, K, V [12 × L × 64]", "Q [12 × 16 × 64] · K,V [12 × L × 64]")
+                            if isinstance(x, str) else x for x in note) for note in model["notes"]]
+    model["notes"] = [tuple(x.replace("[L × 50,258]", "[16 × 50,258]") if isinstance(x, str) else x for x in note)
+                      for note in model["notes"]]
     model["input"] = "Inputs (prefix + a block of [MASK])"
     page["caption"] = page["caption"].replace("24 times", "12 times")
     steps = loop(16)
@@ -108,7 +122,7 @@ def e2d2():
         (922, 749, "50,258 × 768", "shared with the output", "[MASK] ID 50,257")]
     model["image"] = [
         ("x", "Finished Blocks", "clean tokens", "The text so far", "block size 4"),
-        ("emb", "Shared Embedding", "50,258 × 768", "Same table as above", "and as both outputs"),
+        ("emb", "Shared Embedding", "50,258 × 768", "Same table as above", "and as the output table"),
         ("attn", "10 × Encoder Layer", "block-causal GQA · SwiGLU", "A Qwen3-style layer", "Q 768 × 2,048 · K, V 768 × 1,024",
          "O 2,048 × 768", "FFN 768 → 3,072 → 768"),
         ("norm", "Final RMSNorm", "h", "Sent to the decoder", "re-used before every", "decoder layer, unchanged")]
@@ -139,7 +153,7 @@ LORA = 32 * (4096 + 4096) * 4 * 32    # rank 32 on four matrices in each of 32 l
 def d2f():
     model, page = standard(dict(
         LLADA, name="D2F on LLaDA-8B", developer="Shanghai Jiao Tong University and others",
-        size="8B plus 34M of adapters", released="August 2025", license="Apache 2.0 adapters; base is MIT", block=32,
+        size="8B plus 34M of adapters", released="August 2025", license="Apache 2.0 adapters; base is MIT", block=32, cached=False,
         total_row=n(8_015_581_184 + LORA),
         links=[paper("2508.09192"), code("SJTU-DENG-Lab/Discrete-Diffusion-Forcing"),
                weights("SJTU-DENG-Lab/D2F_LLaDA_Instruct_8B_Lora", "adapter weights")],
@@ -160,12 +174,13 @@ def d2f():
         context=[("Maximum sequence length", "4,096")], tokens=[("Mask token", "ID 126,336")],
         loop=[("Inside a block", "full attention, both directions"), ("Across blocks", "causal: earlier blocks only"),
               ("Pipeline", "start a block when the last is", "10% filled; make it fully active",
-               "once the one before is 95% filled"),
+               "once the one before is 50% filled"),
               ("Each step", "one pass over all open blocks", "accept tokens above 0.9 confidence;",
                "a fully active block takes at least one")],
         extra={"The adapter": [("Rank and alpha", "32 and 32"), ("Targets", "q_proj, k_proj, v_proj, attn_out"),
                                ("Adapter parameters", n(LORA))],
-               "Default generation, demo": [("Block length", "32"), ("Confidence", "0.9"), ("Temperature", "0")]}))()
+               "Default generation, demo": [("Block length", "32"), ("Confidence", "0.9"),
+                                             ("Completion threshold", "0.5; the paper uses 0.95"), ("Temperature", "0")]}))()
     page["caption"] = page["caption"].replace("number of tokens in the sequence", "number of tokens not yet cached")
     return model, page
 
@@ -184,7 +199,7 @@ def flash_like(moe_note):
 
 def llada2(a):
     d, q, kv = a["d"], a["qh"] * 128, a["kvh"] * 128
-    a = dict(a, window_extra=dict(fused=f"{n(d)} × {n(q + 2 * kv)}", rope="½ RoPE"),
+    a = dict(a, window_extra=dict(fused=f"{n(d)} × {n(q + 2 * kv)}", rope="½ RoPE"), cached=False,
              out_note=[f"[L × {n(a['vocab'])}]", "only the block of 32 is read"],
              attn_extra=[f"Q [{a['qh']} × L × 128] · K,V [{a['kvh']} × L × 128]"],
              mask_caption="Tokens see their whole block, in both directions, and every earlier block. Finished blocks "
@@ -332,7 +347,7 @@ SPECS = {
                       "shared: 4,096 × 1,024 and back", "layer 1 is dense, 9,216 wide"]),
         links=[paper("2512.15745"), code("inclusionAI/LLaDA2.X"), weights("inclusionAI/LLaDA2.0-flash")],
         abstract="LLaDA 2.0-flash is the large model of the LLaDA 2.0 family, converted from Ling-flash-2.0. It is "
-                 "100B weights outside the embedding and output layers, of which about 4.9B work on any token.",
+                 "about 102B weights outside the embedding and output layers, of which about 4.9B work on any token.",
         features=BAILING_FEATURES + [("Very few key heads", "4 key and value heads serve 32 query heads.")],
         training=[("Training, per the model card", "about 20 trillion tokens")],
         context=[("Maximum sequence length", "32,768")],
@@ -420,7 +435,7 @@ def gemma_layer():
     path(f"M{cx},668 L{cx},660 L322,660 Q314,660 314,652 L314,338 Q314,330 322,330 L{cx - 17},330", BLUE)
     t(250, 500, "30×", 36, 700, BLUE)
     t(250, 528, "layers", 13, 700, GREY, mono=True)
-    box(cx, 932, 390, 66, "emb", "Embedding × √2816", "+ self-conditioning from the last step", 17)
+    box(cx, 932, 390, 66, "emb", "Embedding × √2816", "+ self-conditioning, then RMSNorm", 17)
     path(f"M{cx},1024 L{cx},1001")
     t(cx, 1054, "Canvas (256 token IDs, random at first)", 18, 700)
     note(56, cx + 165, "Accept or redraw", "low-entropy spots take the new", "token, the rest become random")
