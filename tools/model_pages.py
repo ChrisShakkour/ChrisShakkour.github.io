@@ -10,6 +10,7 @@ from arch_cards import make, mask_figure, models, pipeline
 from code_models import SPECS, build
 from diffusion_models import SPECS as DIFFUSION
 from block_models import SPECS as BLOCK
+from layer_maps import figures as layer_figures
 from dense_models import SPECS as DENSE
 
 LLMS = Path(__file__).resolve().parent.parent / "llms"
@@ -154,13 +155,18 @@ def write_page(key):
           <figcaption>{page["image_caption"]}</figcaption>
         </figure>''')
     if m.get("mask"):
+        own_mask = key != "diffusiongemma-26b"    # its two grids come with the layer map
         sizes += "\n" + "\n".join(f"          <dt>{head}</dt>" + "".join(f"<dd>{s}</dd>" for s in lines)
                                   for head, *lines in m["mask"]["notes"])
-        image += f'''
+        image += '' if not own_mask else f'''
         <figure class="wide">
           <div class="frame ll-diagram">{mask_figure(m["mask"], m["name"] + " attention mask and decoding")}</div>
           <figcaption>{page["mask_caption"]}</figcaption>
         </figure>'''
+    maps, map_words = layer_figures(key, m["name"], page["pillar"], m)
+    if maps:
+        image = maps + image
+        sizes += "\n" + map_words
     params = "\n".join(
         f'        <table class="ll-params">\n          <caption>{group}</caption>\n          <tbody>\n'
         + "".join(f'            <tr><th scope="row">{k}</th><td>{v}</td></tr>\n' for k, v in rows)

@@ -16,6 +16,7 @@ tools/code_models.py     sizes and page text for the code models; weight totals 
 tools/diffusion_models.py  the other diffusion models: diffusion transformers, sparse experts and image models
 tools/block_models.py      the block diffusion models, with their attention-mask figures
 tools/dense_models.py      the dense autoregressive models, with layers that normalise after each step
+tools/layer_maps.py        each page's layer-by-layer map and attention grid
 tools/arch_cards.py      architecture diagrams and text per model; add it to PAGES in build_llms.py
 tools/model_pages.py     writes llms/<model>.html (generated, do not edit)
 about/index.html         redirect to the home page (keeps old links working)
