@@ -6,9 +6,10 @@ import hashlib
 import re
 from pathlib import Path
 
-from arch_cards import make, models, pipeline
+from arch_cards import make, mask_figure, models, pipeline
 from code_models import SPECS, build
 from diffusion_models import SPECS as DIFFUSION
+from block_models import SPECS as BLOCK
 
 LLMS = Path(__file__).resolve().parent.parent / "llms"
 
@@ -108,7 +109,7 @@ PAGE = {
 
 for _key, _spec in SPECS.items():
     models[_key], PAGE[_key] = build(_spec)
-for _key, _spec in DIFFUSION.items():
+for _key, _spec in {**DIFFUSION, **BLOCK}.items():
     models[_key], PAGE[_key] = _spec["build"]()
 
 
@@ -151,6 +152,14 @@ def write_page(key):
           <div class="frame ll-diagram">{pipeline(key, m["image"], m["name"] + " image path")}</div>
           <figcaption>{page["image_caption"]}</figcaption>
         </figure>''')
+    if m.get("mask"):
+        sizes += "\n" + "\n".join(f"          <dt>{head}</dt>" + "".join(f"<dd>{s}</dd>" for s in lines)
+                                  for head, *lines in m["mask"]["notes"])
+        image += f'''
+        <figure class="wide">
+          <div class="frame ll-diagram">{mask_figure(m["mask"], m["name"] + " attention mask and decoding")}</div>
+          <figcaption>{page["mask_caption"]}</figcaption>
+        </figure>'''
     params = "\n".join(
         f'        <table class="ll-params">\n          <caption>{group}</caption>\n          <tbody>\n'
         + "".join(f'            <tr><th scope="row">{k}</th><td>{v}</td></tr>\n' for k, v in rows)

@@ -4,7 +4,7 @@ BOX=dict(soft=("#d5e8d4","#67a062"),lin=("#e1d5e7","#8e6ba6"),norm=("#fff2cc","#
 NAVY="#1e2a3b"; GREY="#64748b"; BLUE="#4a6fa5"
 def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
            scores="softmax(QKᵀ / √128) V", mla=None,
-           dims="L × 4,096 in and out · 32 × 128 = 4,096 inside", fused=None):
+           dims="L × 4,096 in and out · 32 × 128 = 4,096 inside", fused=None, rope="RoPE", inputs=None):
     """An attention block, magnified. Drawn small, level with the block it opens up."""
     o=[]
     def t(x,y,s,size=15,w=400,fill=NAVY,a="middle",mono=False):
@@ -40,7 +40,7 @@ def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
         for x in (90,303): path(f"M{x},856 L{x},839")
     for x,l in [] if mla else [(84,"Q"),(220,"K")]:
         path(f"M{x},644 L{x},591")
-        box(x,646,116,30,"norm","RoPE",fs=14)
+        box(x,646,116,30,"norm",rope,fs=14)
         if qk_norm:
             path(f"M{x},698 L{x},678"); box(x,700,116,30,"norm","QK-Norm",fs=14); path(f"M{x},752 L{x},732")
         else:
@@ -53,6 +53,11 @@ def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
         for x,name,size in [] if fused else [(84,"Linear W_Q",q),(220,"Linear W_K",kv),(356,"Linear W_V",kv)]:
             box(x,754,128,58,"lin",name,size,fs=15)
         if fused: path("M220,862 L220,815")   # one input; the split is above the matrix
+        elif inputs:   # queries read one sequence, keys and values another
+            qin,kvin=inputs
+            path("M84,862 L84,815"); path("M288,862 L288,838",False); path("M220,838 L356,838",False)
+            for x in (220,356): path(f"M{x},838 L{x},815")
+            t(94,856,qin,13,700,"#a85d1c","start"); t(298,856,kvin,13,700,"#a85d1c","start")
         else:
             path("M220,860 L220,838",False); path("M84,838 L356,838",False)
             for x in (84,220,356): path(f"M{x},838 L{x},815")
@@ -88,7 +93,32 @@ def pipeline(p, stages, name):
     return (f'<svg class="arch ll-img" viewBox="0 0 860 {y-24}" role="img" aria-label="{name}">'
             f'<defs>{mk}</defs>{"".join(o)}</svg>')
 
+def mask_figure(spec, name):
+    """Which tokens see which, beside the decoding loop. Twelve squares a side."""
+    o=[]
+    def t(x,y,s,size=16,w=400,fill=NAVY,a="middle"):
+        o.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{w}" fill="{fill}" text-anchor="{a}">{s}</text>')
+    c,x0,y0=26,60,46
+    t(x0+6*c,24,spec["title"],18,700)
+    for r in range(12):
+        for k in range(12):
+            on=spec["sees"](r,k)
+            o.append(f'<rect x="{x0+k*c}" y="{y0+r*c}" width="{c-3}" height="{c-3}" rx="4" fill="{BOX["attn"][0] if on else "#eef0f3"}" stroke="{BOX["attn"][1] if on else "#94a3b8"}" stroke-width="1.2"/>')
+    for e in spec.get("edges",(4,8)):
+        for d in (f"M{x0+e*c-1.5},{y0-4} L{x0+e*c-1.5},{y0+12*c}", f"M{x0-4},{y0+e*c-1.5} L{x0+12*c},{y0+e*c-1.5}"):
+            o.append(f'<path d="{d}" fill="none" stroke="#334155" stroke-width="1.6"/>')
+    o.append(f'<text x="{x0-14}" y="{y0+6*c}" font-size="14" fill="{GREY}" text-anchor="middle" transform="rotate(-90 {x0-14} {y0+6*c})">each token (row)</text>')
+    t(x0+6*c,y0+12*c+22,"the tokens it sees (column)",14,400,GREY)
+    t(x0+6*c,y0+12*c+44,spec["square"],14,600)
+    y=y0+14
+    for head,*lines in spec["notes"]:
+        t(428,y,head,17,700,a="start")
+        for j,l in enumerate(lines): t(428,y+22+j*21,l,15,400,GREY,"start")
+        y+=22+21*len(lines)+20
+    return (f'<svg class="arch ll-img" viewBox="0 0 860 {max(y0+12*c+58,y)}" role="img" aria-label="{name}">{"".join(o)}</svg>')
+
 def make(m):
+    if m.get("svg"): return m["svg"]
     o=[]
     def t(x,y,s,size=16,w=400,fill=NAVY,a="middle",mono=False):
         f=' font-family="JetBrains Mono, Consolas, monospace"' if mono else ''
@@ -119,11 +149,15 @@ def make(m):
     moe=m.get("moe"); d=18 if moe else 0
     box(cx,58-d*0.6,W(416,300),58,"soft",m["soft"]); box(cx,148-d,W(436,310),58,"lin",m["lin"],m.get("lin_sub")); box(cx,230-d,W(304,230),42,"norm",m.get("final",f"Final {norm}"),fs=17)
     up(cx,148-d,119-d*0.6); up(cx,230-d,209-d)
-    rect(W(150,cx-230),292-d,W(700,460),562+d,"#eef2f7","#94a3b8",30)
+    join=m.get("join")   # a second sequence that enters inside every layer, after the residual branches
+    rect(W(150,cx-230),292-d,W(700,460),592 if join else 562+d,"#eef2f7","#94a3b8",30)
     up(cx,283 if moe else 315,275-d)
     up(cx,887,826)
     # residual 1 (attention)
-    path(f"M{cx},834 L{rx+16},834 Q{rx},834 {rx},818 L{rx},592 Q{rx},576 {rx+16},576 L{cx-18},576",BLUE)
+    yb=872 if join else 834
+    path(f"M{cx},{yb} L{rx+16},{yb} Q{rx},{yb} {rx},{yb-16} L{rx},592 Q{rx},576 {rx+16},576 L{cx-18},576",BLUE)
+    if join:
+        t(cx-118,851,join,14,700,"#a85d1c","end"); path(f"M{cx-112},846 L{cx-4},846","#d07a2e",True,"6 5")
     box(cx,780,W(278,220),42,"norm",m.get("pre",f"Pre-{norm}"),fs=17)
     path(f"M{cx},780 L{cx},765",head=False)
     path(f"M{qx},765 L{vx},765",head=False)
@@ -168,8 +202,8 @@ def make(m):
         path("M222,889 L222,251","#d07a2e",False,"6 5")
         for y,x in ((801,cx-110),(610,cx-34),(499,cx-110),(364,cx-34),(251,cx-115)): path(f"M222,{y} L{x-2},{y}","#d07a2e",True,"6 5")
         t(228,686,"c",15,700,"#a85d1c","start")
-    if m.get("splice"):   # image features join after the text embedding, not through it
-        t(cx-118,862,"image features",14,700,"#a85d1c","end")
+    if m.get("splice"):   # something that joins after the text embedding, not through it
+        t(cx-118,862,"image features" if m["splice"] is True else m["splice"],14,700,"#a85d1c","end")
         path(f"M{cx-112},857 L{cx-4},857","#d07a2e",True,"6 5")
     if not Z:
         for y,fx,title,*subs in m["notes"]: note(y,fx,title,*subs)
@@ -223,17 +257,4 @@ models={
    (C3,"In-Place Logits","Each output row predicts the token at its own","position, not the next one."),
    (C4,"Standard MHA","32 key/value heads for 32 query heads,","so K and V are full width.")],
   why=("The from-scratch reference for diffusion LLMs. <tspan font-weight=\"700\">LLaDA-1.5,</tspan>","<tspan font-weight=\"700\">MMaDA and LLaDA-V</tspan> build on it.")),
-"diffusiongemma-26b":dict(soft="Softmax (Canvas Denoising)",lin="Linear (LM Head · tied)",rope="RoPE",attn="Bidirectional Attention (16H · QK-Norm)",attn_sub="over prefix + 256-token canvas",moe=True,enc=True,
-  n="30×",nsub="Attn+MoE",emb="Input Embedding + Self-Conditioning",input="Canvas (256 random tokens)",
-  notes=[(89,742,"Output Probabilities","[256 × 262,144] · commit block, then repeat"),(177,752,"2,816 → 262,144 logits","W 2,816 × 262,144 · tied to embedding"),
-   (436,842,"Two parallel feed-forwards","Shared: W_gate,up 2,816×2,112 · W_down 2,112×2,816","Each expert: 2,816×704 · 704×2,816 · router 2,816×128"),
-   (646,762,"25 sliding-window layers","W_Q 2,816×4,096 · W_K,W_V 2,816×2,048 · W_O 4,096×2,816","Q [16×256×256] · K,V [8×(P+256)×256]"),
-   (728,762,"5 full layers (every 6th)","W_Q 2,816×8,192 · W_K 2,816×1,024 (V = K) · W_O 8,192×2,816","Q [16×256×512] · K,V [2×(P+256)×512]"),
-   (922,749,"262,144 × 2,816","output [256 × 2,816]")],
-  kicker="BLOCK DIFFUSION · MoE · GOOGLE DEEPMIND",name="DiffusionGemma 26B-A4B",meta="arXiv:2608.00146 · 25.2B Total / 3.8B Active",
-  points=[(C1,"Encoder + Decoder","A causal encoder caches the prefix; a","bidirectional decoder refines the canvas. Shared weights."),
-   (C2,"Uniform-State Diffusion","The canvas starts as random","tokens, with no [MASK] token."),
-   (C3,"Two Attention Types","Sliding-window layers (1,024 tokens)","with a full-attention layer every 6th."),
-   (C4,"MoE + Shared FFN","8 of 128 experts run beside a shared","feed-forward, and the two outputs are added.")],
-  why=("Shows how an autoregressive MoE model <tspan font-weight=\"700\">(Gemma 4 26B-A4B)</tspan>","can be turned into a block-diffusion one.")),
 }

@@ -92,7 +92,7 @@ def build(a):
         ff_note = ([f'W_gate, W_up {n(d)} × {n(a["ffn"])}', f'W_down {n(a["ffn"])} × {n(d)}'] if gated else
                    [f'W_up {n(d)} × {n(a["ffn"])}', f'W_down {n(a["ffn"])} × {n(d)}', "with bias terms"])
 
-    direction = "Bidirectional" if diff else "Causal"
+    direction = a.get("direction") or ("Bidirectional" if diff else "Causal")
     if mla:
         attn_label = f"Latent Attention (MLA, {qh}H)"
         attn_title = "Multi-head Latent Attention"
@@ -118,8 +118,12 @@ def build(a):
                       heads=f"{qh} query heads · {kvh} key and value heads",
                       dims=f"L × {n(d)} in and out · {qh} × {h} = {n(q)} inside")
 
+    if a.get("attn_extra"):   # replaces the two tensor-shape lines
+        attn_note = attn_note[:-2] + a["attn_extra"]
+    window.update(a.get("window_extra", {}))
+    ff_note = a.get("ff_note") or ff_note
     soft = "Softmax (Denoising Step)" if diff else "Softmax (AR Decode)"
-    out_note = ([f'[L × {n(vocab)}] · every position, over T steps'] if diff else
+    out_note = a.get("out_note") or ([f'[L × {n(vocab)}] · every position, over T steps'] if diff else
                 [f"[L × {n(vocab)}] · next token from the last row"])
     lm_note = [f"W {n(d)} × {n(vocab)}"] + (["row n − 1 predicts token n" if shift else "row n predicts token n"] if diff else [])
     emb_note = [f"output [L × {n(d)}]"] + ([f'[MASK] ID {n(diff["mask"])}'] if diff else [])
@@ -127,11 +131,12 @@ def build(a):
         name=a["name"], zoom=True, norm=norm, soft=soft, rope="RoPE", attn=attn_label,
         lin=("Linear (LM Head · shifted)" if shift else "Linear (LM Head · in-place)") if diff else "Linear (LM Head)", window=window, ff=ff, ff_sub=ff_sub,
         n=f"{layers}×", nsub="MoE" if moe else "Dense", emb="Input Embedding",
-        input="Inputs (Prompt + [MASK] tokens)" if diff else "Inputs (Token IDs)",
+        input=a.get("input") or ("Inputs (Prompt + [MASK] tokens)" if diff else "Inputs (Token IDs)"),
         notes=[(89, 742, "Output Probabilities", *out_note),
                (177, 752, f"{n(d)} → {n(vocab)} logits", *lm_note),
                (421, 752, ff_title, *ff_note),
                (652, 762, attn_title, *attn_note),
+               (751, 766, "RoPE on half of Q &amp; K", f"64 of {h} dims (θ = {theta_short})") if a.get("half_rope") else
                ((751, 766, "RoPE on part of Q &amp; K", f"{mla['rope']} of {mla['nope'] + mla['rope']} dims (θ = {theta_short})")
                 if mla else (751, 766, f"RoPE on Q &amp; K (θ = {theta_short})")),
                (922, 749, f"{n(vocab)} × {n(d)}", *emb_note)])
