@@ -14,6 +14,7 @@ from code_models import SPECS
 from diffusion_models import SPECS as DIFFUSION
 from block_models import SPECS as BLOCK
 from dense_models import SPECS as DENSE
+import build_sitemap
 from model_pages import stamp, write_page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -157,6 +158,7 @@ def main():
     index.write_text(stamp(index.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
     for key in PAGES:
         write_page(key)
+    build_sitemap.main()
     print(", ".join(f"{p['id']}: {len(p['rows'])}" for p in pillars), "->", out)
 
 
