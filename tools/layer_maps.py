@@ -49,15 +49,15 @@ def layer_map(spec, name):
 def mask_grids(spec, name):
     """One or two grids, twelve tokens a side. A window is drawn four squares wide."""
     cell, o = 26, []
-    panels = ([(274, spec["title"], spec["sees"], spec["under"])] if "sees" in spec else
-              [(66, spec["local_title"], spec["local"], spec["window"]),
-               (482, spec["global_title"], spec["full"], spec["reach"])])
-    for x0, title, sees, under in panels:
+    panels = ([(274, spec["title"], spec["sees"], spec["under"], spec.get("edges", ()))] if "sees" in spec else
+              [(66, spec["local_title"], spec["local"], spec["window"], spec.get("edges", ())),
+               (482, spec["global_title"], spec["full"], spec["reach"], spec.get("full_edges", spec.get("edges", ())))])
+    for x0, title, sees, under, edges in panels:
         o.append(text(x0 + 6 * cell, 24, title, 18, 700))
         for r in range(12):
             for c in range(12):
                 o.append(square(x0 + c * cell, 46 + r * cell, cell - 3, ODD if sees(r, c) else OFF, 4))
-        for e in spec.get("edges", ()):
+        for e in edges:
             for d in (f"M{x0 + e * cell - 1.5},42 L{x0 + e * cell - 1.5},{46 + 12 * cell}",
                       f"M{x0 - 4},{46 + e * cell - 1.5} L{x0 + 12 * cell},{46 + e * cell - 1.5}"):
                 o.append(f'<path d="{d}" fill="none" stroke="#334155" stroke-width="1.6"/>')
@@ -149,6 +149,25 @@ MAPS = {
 }
 
 
+MAPS["gemma-4-26b"] = (
+    local_global("The 30 layers, first to last", 30, 6, "1,024",
+                 notes=["The two kinds also differ in key-value head count and head width (see the drawing).",
+                        cache(30, 5, 1024, 262144, 8192, 4096)]),
+    pair("1,024"), TEXT_ONLY)
+for _size, _layers in (("20b", 24), ("120b", 36)):
+    MAPS[f"gpt-oss-{_size}"] = (
+        local_global(f"The {_layers} layers, first to last", _layers, 2, "128",
+                     notes=["Same matrix sizes in every layer; the two kinds differ only in reach.",
+                            cache(_layers, _layers // 2, 128, 131072, 2048, 2048)]),
+        pair("128"), "Both kinds of layer are causal.")
+MAPS["llama-4-scout"] = (
+    dict(title="The 48 layers, first to last", layers=48, group=4, other=every(4),
+         base="chunked, with rotary positions", odd="full, with no position encoding",
+         notes=["Key–value cache at 1,048,576 tokens, BF16: 49.1 GiB if chunked layers keep one chunk; 192 GiB if all keep everything."]),
+    pair("8,192", local_title="Chunked layer", global_title="Full layer", edges=(4, 8), full_edges=(),
+         local=lambda r, c: r // 4 == c // 4 and c <= r),
+    "Both kinds of layer are causal. A chunked layer starts afresh at each boundary, so it is not a sliding window.")
+
 MAPS["e2d2-owt"] = (dict(title="The 12 layers: encoder, then decoder", layers=12, group=10, other=lambda i: i >= 10,
                          base="encoder layers, run once per block", odd="decoder layers, run at every step"), None, None)
 MAPS["mistral-7b"] = MAPS["starcoder2-15b"] = (None, dict(
@@ -201,6 +220,6 @@ def figures(key, name, pillar, model):
     if masks:
         html += frame(mask_grids(masks, name), caption)
     odd = ", ".join(str(i + 1) for i in range(spec["layers"]) if spec["other"](i))
-    words = ([f'{spec["odd"]}: layers {odd}', f'all other layers: {spec["base"]}'] if odd else
+    words = ([f'{spec["odd"]}: layer{"s" if "," in odd else ""} {odd}', f'all other layers: {spec["base"]}'] if odd else
              [f'{spec["layers"]} {spec["base"]}']) + spec.get("notes", [])
     return html, f'          <dt>{spec["title"]}</dt>' + "".join(f"<dd>{w}</dd>" for w in words)

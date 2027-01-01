@@ -15,6 +15,7 @@ from diffusion_models import SPECS as DIFFUSION
 from block_models import SPECS as BLOCK
 from dense_models import SPECS as DENSE
 import build_sitemap
+from moe_models import SPECS as MOE
 from model_pages import stamp, write_page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,7 +39,7 @@ REWORD = {"Designed natively to run on **1× 80 GB H100** in MXFP4": "Ships nati
           "google-gemma/gemma": "google-deepmind/gemma"}   # the old address is a 404
 # Models that have their own page: key in arch_cards.models -> its row in the tables.
 PAGES = {"qwen3-8b": ("ar", "Qwen3"), "llada-8b": ("diffusion", "LLaDA-8B")}
-PAGES.update({key: spec["row"] for key, spec in {**SPECS, **DIFFUSION, **BLOCK, **DENSE}.items()})
+PAGES.update({key: spec["row"] for key, spec in {**SPECS, **DIFFUSION, **BLOCK, **DENSE, **MOE}.items()})
 # Where the catalog disagrees with the paper or the released weights: (model, column) -> (old, new).
 CORRECTIONS = {("DiffuLLaMA / DiffuGPT", "idea"): ("attention-mask annealing + shifted <code>+1</code> logit alignment",
                                                   "shifted <code>+1</code> logit alignment, with attention-mask annealing for DiffuGPT only"),
@@ -74,7 +75,12 @@ CORRECTIONS = {("DiffuLLaMA / DiffuGPT", "idea"): ("attention-mask annealing + s
                ("EXAONE 4.0", "idea"): ("hybrid local/global attention", "hybrid local/global attention (32B)"),
                ("SmolLM2 / SmolLM3", "idea"): ("compact GQA decoders", "compact decoders (GQA except SmolLM2-1.7B)"),
                ("Llama 3.3-70B", "size"): ("70B / 70B", "70B"),
-               ("Qwen2.5-72B", "size"): ("72B / 72B", "72B")}
+               ("Qwen2.5-72B", "size"): ("72B / 72B", "72B"),
+               ("Ling-mini-2.0", "code"): (
+                   'href="https://huggingface.co/inclusionAI/Ling-mini-2.0" target="_blank" rel="noopener">inclusionAI/Ling-mini-2.0 (HF)<',
+                   'href="https://github.com/inclusionAI/Ling-V2" target="_blank" rel="noopener">inclusionAI/Ling-V2<'),
+               ("Llama 4 Scout", "paper"): ("<em>(Meta Llama 4 Card)</em>",
+                   '<a href="https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md" target="_blank" rel="noopener">Llama 4 model card</a>')}
 
 
 def inline(text):

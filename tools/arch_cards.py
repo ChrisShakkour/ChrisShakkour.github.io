@@ -4,7 +4,7 @@ BOX=dict(soft=("#d5e8d4","#67a062"),lin=("#e1d5e7","#8e6ba6"),norm=("#fff2cc","#
 NAVY="#1e2a3b"; GREY="#64748b"; BLUE="#4a6fa5"
 def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
            scores="softmax(QKᵀ / √128) V", mla=None,
-           dims="L × 4,096 in and out · 32 × 128 = 4,096 inside", fused=None, rope="RoPE", inputs=None):
+           dims="L × 4,096 in and out · 32 × 128 = 4,096 inside", fused=None, rope="RoPE", inputs=None, norm_after=False):
     """An attention block, magnified. Drawn small, level with the block it opens up."""
     o=[]
     def t(x,y,s,size=15,w=400,fill=NAVY,a="middle",mono=False):
@@ -34,15 +34,15 @@ def window(p, kv, qk_norm, heads, q="4,096 × 4,096", out="4,096 × 4,096",
         path("M200,646 L200,612 L246,612",False); path("M292,700 L292,612 L246,612",False); path("M246,612 L246,591")
         small(206,716,"64"); small(298,676,"128"); t(256,608,"K",17,700,a="start")
         path("M390,700 L390,591"); small(384,676,"128","end"); t(400,608,"V",17,700,a="start")
-        box(342,702,164,56,"lin","Latent up",up_,fs=15); path("M342,778 L342,761")
+        box(342,702,164,56,"lin","RMSNorm, latent up",up_,fs=14); path("M342,778 L342,761")
         box(90,780,156,56,"lin","Linear W_Q",q,fs=15); box(303,780,254,56,"lin","Latent down",down,fs=15)
         path("M200,862 L200,856",False); path("M90,856 L303,856",False)
         for x in (90,303): path(f"M{x},856 L{x},839")
     for x,l in [] if mla else [(84,"Q"),(220,"K")]:
         path(f"M{x},644 L{x},591")
-        box(x,646,116,30,"norm",rope,fs=14)
+        box(x,646,116,30,"norm","QK-Norm*" if norm_after else rope,fs=14)
         if qk_norm:
-            path(f"M{x},698 L{x},678"); box(x,700,116,30,"norm","QK-Norm",fs=14); path(f"M{x},752 L{x},732")
+            path(f"M{x},698 L{x},678"); box(x,700,116,30,"norm",rope if norm_after else "QK-Norm",fs=14); path(f"M{x},752 L{x},732")
         else:
             path(f"M{x},752 L{x},678")
         t(x+10,621,l,17,700,a="start")

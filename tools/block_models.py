@@ -365,7 +365,8 @@ SPECS = {
 
 # ---------------------------------------------------------------------------
 # DiffusionGemma has its own layer: norms after each sublayer, two feed-forwards side by side, a layer scalar.
-def gemma_layer():
+def gemma_layer(causal=False):
+    """The layer of DiffusionGemma, or with causal=True of Gemma 4 26B-A4B, which has the same tensors."""
     o = []
     NAVY, cx = "#1e2a3b", 534
 
@@ -399,7 +400,7 @@ def gemma_layer():
         for i, s in enumerate(lines):
             t(800, y + 19 + i * 20, s, 14.5, 400, GREY, "start")
 
-    box(cx, 30, 330, 52, "soft", "Sample the Canvas", fs=17)
+    box(cx, 30, 330, 52, "soft", "Softmax (AR Decode)" if causal else "Sample the Canvas", fs=17)
     box(cx, 110, 330, 52, "lin", "Linear (tied) · 30·tanh(x/30)", fs=17)
     box(cx, 190, 240, 40, "norm", "Final RMSNorm")
     path(f"M{cx},110 L{cx},85")
@@ -433,7 +434,8 @@ def gemma_layer():
     path(f"M{cx},712 L{cx},699")
     box(cx, 714, 180, 30, "norm", "RMSNorm", fs=14)
     path(f"M{cx},760 L{cx},747")
-    box(cx, 762, 330, 56, "attn", "Bidirectional Attention", "sliding or full · over cache + canvas", 17)
+    box(cx, 762, 330, 56, "attn", "Causal Attention" if causal else "Bidirectional Attention",
+        "sliding, or full every 6th" if causal else "sliding or full · over cache + canvas", 17)
     path(f"M{cx},838 L{cx},821")
     box(cx, 840, 220, 30, "norm", "RMSNorm", fs=14)
     path(f"M{cx},930 L{cx},873")
@@ -441,26 +443,29 @@ def gemma_layer():
     path(f"M{cx},668 L{cx},660 L322,660 Q314,660 314,652 L314,338 Q314,330 322,330 L{cx - 17},330", BLUE)
     t(250, 500, "30×", 36, 700, BLUE)
     t(250, 528, "layers", 13, 700, GREY, mono=True)
-    box(cx, 932, 390, 66, "emb", "Embedding × √2816", "+ self-conditioning, then RMSNorm", 17)
+    box(cx, 932, 390, 66, "emb", "Embedding × √2816", "one table, also the output" if causal else "+ self-conditioning, then RMSNorm", 17)
     path(f"M{cx},1024 L{cx},1001")
-    t(cx, 1054, "Canvas (256 token IDs, random at first)", 18, 700)
-    note(56, cx + 165, "Accept or redraw", "low-entropy spots take the new", "token, the rest become random")
+    t(cx, 1054, "Inputs (Token IDs)" if causal else "Canvas (256 token IDs, random at first)", 18, 700)
+    if causal:
+        note(56, cx + 165, "Output Probabilities", "[L × 262,144]", "next token from the last row")
+    else:
+        note(56, cx + 165, "Accept or redraw", "low-entropy spots take the new", "token, the rest become random")
     note(136, cx + 165, "262,144 logits", "W 2,816 × 262,144 · tied")
     note(529, cx + 222, "Two feed-forwards", "shared: 2,816 × 2,112, back", "expert: 2,816 × 704, back", "router 2,816 × 128")
     note(790, cx + 165, "16 heads", "see the window")
-    note(965, cx + 195, "262,144 × 2,816", "self-conditioning MLP", "2,816 → 2,112 → 2,816")
+    note(965, cx + 195, "262,144 × 2,816", *(["output [L × 2,816]"] if causal else ["self-conditioning MLP", "2,816 → 2,112 → 2,816"]))
     mk = lambda i, c: (f'<marker id="gm-{i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" '
                        f'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>')
-    main = (f'<svg class="arch ll-main" viewBox="204 8 896 1084" role="img" aria-label="DiffusionGemma decoder layer">'
+    main = (f'<svg class="arch ll-main" viewBox="204 8 896 1084" role="img" aria-label="{"Gemma 4 26B-A4B" if causal else "DiffusionGemma"} decoder layer">'
             f'<defs>{mk("a", "#334155")}{mk("b", BLUE)}</defs>{"".join(o)}</svg>')
 
     o = []   # the window: the two kinds of attention layer
     for y, title, lines in ((400, "25 sliding-window layers", ["16 query heads, 8 key-value, width 256",
                              "W_Q 2,816 × 4,096", "W_K, W_V 2,816 × 2,048", "W_O 4,096 × 2,816",
-                             "RoPE θ = 10k on all dims", "sees ~1,024 prefix tokens + canvas"]),
+                             "RoPE θ = 10k on all dims", "sees the last 1,024 tokens" if causal else "sees ~1,024 prefix tokens + canvas"]),
                             (662, "5 full layers, every 6th", ["16 query heads, 2 key-value, width 512",
                              "W_Q 2,816 × 8,192", "W_K 2,816 × 1,024 (also V)", "W_O 8,192 × 2,816",
-                             "RoPE θ = 1M on a quarter of dims", "sees the whole prefix + canvas"])):
+                             "RoPE θ = 1M on a quarter of dims", "sees every earlier token" if causal else "sees the whole prefix + canvas"])):
         rect(2, y, 436, 244, "#eef2f7", BOX["attn"][1], 18, 3)
         t(220, y + 34, title, 18, 700)
         for i, s in enumerate(lines):

@@ -13,6 +13,7 @@ from block_models import SPECS as BLOCK
 from layer_maps import figures as layer_figures
 import head_figures
 from dense_models import SPECS as DENSE
+from moe_models import SPECS as MOE
 
 LLMS = Path(__file__).resolve().parent.parent / "llms"
 
@@ -112,7 +113,7 @@ PAGE = {
 
 for _key, _spec in SPECS.items():
     models[_key], PAGE[_key] = build(_spec)
-for _key, _spec in {**DIFFUSION, **BLOCK, **DENSE}.items():
+for _key, _spec in {**DIFFUSION, **BLOCK, **DENSE, **MOE}.items():
     models[_key], PAGE[_key] = _spec["build"]()
 
 

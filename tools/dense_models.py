@@ -516,7 +516,7 @@ def gemma4():
                  "block diffusion relative.",
         features=[
             ("Two kinds of layer", "50 local layers look at the last 1,024 tokens; 10 global layers look at everything."),
-            ("Keys reused as values", "Global layers have no value matrix. With the partial rotary embedding, the report says this cuts their cache by up to 37.5%."),
+            ("Keys reused as values", "Global layers have no value matrix. With the partial rotary embedding, the report says this cuts their cache by up to 37.5%; the cache sizes on this page do not include that saving."),
             ("No 1/√d", "Queries and keys are normalised per head, and the scores are not rescaled."),
             ("Long context", "262,144 tokens."),
         ],
@@ -560,10 +560,10 @@ def gemma4():
     model["image"] = [
         ("x", "Image", "16 × 16 pixel patches", "Patches", "each mapped to 1,152"),
         ("attn", "Vision Encoder: 27 Layers", "width 1,152 · 16 heads", "Full attention", "over all patches"),
-        ("norm", "3 × 3 Average Pool", "280 tokens by default", "Fewer tokens", "budgets of 70 to 1,120"),
+        ("norm", "3 × 3 Average Pool", "up to 280 by default", "Fewer tokens", "budgets of 70 to 1,120"),
         ("emb", "Projection", "1,152 → 5,376", "Into the text model", "replaces placeholder", "tokens")]
     page["image_caption"] = ("The image path, read from the bottom up. Its outputs take placeholder positions among the text "
-                             "tokens. In local layers the tokens of one image see each other in both directions; otherwise "
+                             "tokens. In local layers the tokens of one image see each other in both directions, within the window; otherwise "
                              "attention is causal.")
     return model, page
 

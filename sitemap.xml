@@ -7,6 +7,7 @@
   <url><loc>https://chrisshakkour.github.io/llms/d2f-llada.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/deepseek-coder-v2-lite.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/deepseek-r1-distill-32b.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/deepseek-v2-lite.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/devstral-24b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/diffucoder-7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/diffullama-7b.html</loc></url>
@@ -18,9 +19,13 @@
   <url><loc>https://chrisshakkour.github.io/llms/exaone-4-32b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/fast-dllm-v2-7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/gemma-3-12b.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/gemma-4-26b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/gemma-4-31b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/glm-4-9b.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/gpt-oss-120b.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/gpt-oss-20b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/lavida-llada.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/ling-mini-2.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/llada-1-5.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/llada-8b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/llada-moe-7b.html</loc></url>
@@ -30,14 +35,17 @@
   <url><loc>https://chrisshakkour.github.io/llms/llada2-mini.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/llama-3-1-8b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/llama-3-3-70b.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/llama-4-scout.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/mdlm-owt.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/mistral-7b.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/mixtral-8x7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/mmada-8b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/olmo-3-7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/phi-4-14b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/qwen2-5-72b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/qwen2-5-7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/qwen2-5-coder-7b.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/qwen3-30b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/qwen3-8b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/qwen3-coder-30b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/rnd1-base.html</loc></url>

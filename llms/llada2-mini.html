@@ -88,7 +88,7 @@
           <dt>Inside a block</dt><dd>full attention, both directions</dd>
           <dt>Across blocks</dt><dd>causal: earlier blocks only</dd>
           <dt>Decoding</dt><dd>fill a block of 32 with [MASK]</dd><dd>unmask the confident positions</dd><dd>repeat, then move to the next block</dd>
-          <dt>The 20 layers, first to last</dt><dd>ordinary feed-forward (the first): layers 1</dd><dd>all other layers: with routed experts</dd><dd>Attention is the same in every layer.</dd>
+          <dt>The 20 layers, first to last</dt><dd>ordinary feed-forward (the first): layer 1</dd><dd>all other layers: with routed experts</dd><dd>Attention is the same in every layer.</dd>
           <dt>Attention heads</dt><dd>16 query heads, 4 key and value heads</dd><dd>Each key and value head serves 4 query heads.</dd><dd>Keys and values for 1,000 tokens, BF16: 39 MiB; with 16 key and value heads, 156 MiB.</dd>
           <dt>Where the weights are</dt><dd>Embedding: 0.32B, 2.0%</dd><dd>Attention: 0.21B, 1.3%</dd><dd>Feed-forward and experts: 15.40B, 94.7%</dd><dd>Output head: 0.32B, 2.0%</dd><dd>Norms: 84k, under 0.1%</dd>
         </dl>
@@ -155,6 +155,7 @@
             <tr><th scope="row">Output layer</th><td>321,912,832</td></tr>
             <tr><th scope="row">Attention, per layer</th><td>10,486,016</td></tr>
             <tr><th scope="row">Router and experts, per layer</th><td>808,976,384</td></tr>
+            <tr><th scope="row">Layer norms, per layer</th><td>4,096</td></tr>
             <tr><th scope="row">Router and experts used per token, per layer</th><td>28,835,840</td></tr>
             <tr><th scope="row">Dense feed-forward, first layer</th><td>31,457,280</td></tr>
             <tr><th scope="row">All 20 layers</th><td>15,611,810,816</td></tr>

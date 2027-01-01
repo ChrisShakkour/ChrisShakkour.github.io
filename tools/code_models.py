@@ -51,10 +51,14 @@ def count(a):
             attn += 2 * h
         if a.get("qk_whole"):    # one norm over all heads at once
             attn += q + kv
+    if a.get("sinks"):    # one learned extra score per query head
+        attn += qh
     norms = a.get("norms") or (4 * d if a.get("layernorm") else 2 * d)
     dense = 3 * d * a["ffn"] if a.get("gated", True) else 2 * d * a["ffn"] + a["ffn"] + d
     if moe:
         sparse = d * moe["experts"] + moe["experts"] * 3 * d * moe["inner"] + 3 * d * moe.get("shared", 0)
+        if moe.get("bias"):    # on each expert and on the router
+            sparse += moe["experts"] * (2 * moe["inner"] + d) + moe["experts"]
     else:
         sparse = dense
     first = moe.get("dense_layers", 0) if moe else 0
@@ -139,6 +143,8 @@ def build(a):
     norm_all = layers * c["norms"] + (2 * d if a.get("layernorm") else d)
     first = moe.get("dense_layers", 0) if moe else 0
     ff_all = first * c["dense"] + (layers - first) * c["sparse"]
+    if mla:    # the norm on the compressed vector counts as a norm
+        attn_all, norm_all = attn_all - layers * mla["rank"], norm_all + layers * mla["rank"]
     model_facts = None
     if not a.get("blocks"):    # where the layers differ, the model brings its own
         model_facts = head_figures.usual(
@@ -191,8 +197,10 @@ def build(a):
     where = [("Token embedding", n(c["emb"])), ("Output layer", "shared with the embedding" if a.get("tied") else n(c["emb"])), ("Attention, per layer", n(c["attn"]))]
     if moe:
         where.append(("Router and experts, per layer", n(c["sparse"])))
+        where.append(("Layer norms, per layer", n(c["norms"])))
         where.append(("Router and experts used per token, per layer",
-                      n(d * moe["experts"] + (moe["top"] * 3 * d * moe["inner"]) + 3 * d * moe.get("shared", 0))))
+                      n(d * moe["experts"] + (moe["top"] * 3 * d * moe["inner"]) + 3 * d * moe.get("shared", 0)
+                        + (moe["top"] * (2 * moe["inner"] + d) + moe["experts"] if moe.get("bias") else 0))))
         if moe.get("dense_layers"):
             where.append(("Dense feed-forward, first layer", n(c["dense"])))
     else:
@@ -323,6 +331,7 @@ SPECS = {
     "deepseek-coder-v2-lite": dict(row=("ar", "DeepSeek-Coder-V2-Lite"), name="DeepSeek-Coder-V2-Lite",
         developer="DeepSeek", size="16B, 2.4B active", released="June 2024", license="DeepSeek Model License",
         d=2048, layers=27, qh=16, kvh=16, head=128, ffn=10944, vocab=102400, theta=10_000, eps="1e-6",
+        window_extra=dict(scores="softmax(1.59 · QKᵀ / √192) V"),
         rope_note=", with YaRN", mla=dict(rank=512, rope=64, nope=128, v=128),
         moe=dict(experts=64, top=6, inner=1408, shared=2816, dense_layers=1), total=15_706_484_224,
         links=[paper("2406.11931"), code("deepseek-ai/DeepSeek-Coder-V2"), weights("deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct")],
