@@ -19,6 +19,7 @@ tools/dense_models.py      the dense autoregressive models, with layers that nor
 tools/layer_maps.py        each page's layer-by-layer map and attention grid
 tools/head_figures.py      the attention-head and weight-bar figures on each model page
 tools/moe_models.py        the sparse mixture-of-experts autoregressive models
+tools/ssm_models.py        the state-space, linear-RNN and hybrid models, with their own drawing
 tools/build_sitemap.py     writes sitemap.xml (build_llms.py runs it too)
 tools/arch_cards.py      architecture diagrams and text per model; add it to PAGES in build_llms.py
 tools/model_pages.py     writes llms/<model>.html (generated, do not edit)

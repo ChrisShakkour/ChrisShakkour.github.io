@@ -125,6 +125,49 @@ def heads_figure(f, name):
     return svg(top + 6, o, f"{name}: attention heads")
 
 
+LENGTHS = (1_000, 8_000, 100_000)    # the same three on every page, so pages can be compared
+
+
+def _size(n):
+    if n >= 2 ** 30:
+        return f"{n / 2 ** 30:.1f} GiB"
+    return f"{n / 2 ** 20:,.0f} MiB" if n >= 10 * 2 ** 20 else f"{n / 2 ** 20:.1f} MiB"
+
+
+def _state_words(s):
+    held = [f"{_size(s['fixed'] + s['per_token'] * L)} after {L:,} tokens" for L in LENGTHS]
+    return s["rows"] + ["Held for one sequence, BF16: " + ", ".join(held) + "."] + ([s["note"]] if s["note"] else [])
+
+
+def state_figure(s, name):
+    """For models that keep a state: what stays between tokens, and how it grows."""
+    o = [text(430, 24, "What is kept between tokens", 18, 700)]
+    y = 56
+    for i, row in enumerate(s["rows"]):
+        o.append(square(62, y - 14, 18, BOX["lin" if i == 0 else "attn"], 4))
+        o.append(text(90, y, row, 14.5, a="start"))
+        y += 26
+    most = s["fixed"] + s["per_token"] * LENGTHS[-1]
+    y += 12
+    for L in LENGTHS:
+        o.append(text(160, y + 19, f"{L:,} tokens", 14.5, 600, a="end"))
+        x = 176.0
+        for colour, value in (("lin", s["fixed"]), ("attn", s["per_token"] * L)):
+            w = 540 * value / most
+            if value:
+                w = max(w, 3)
+                fill, stroke = BOX[colour]
+                o.append(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="28" rx="4" fill="{fill}" stroke="{stroke}" '
+                         'stroke-width="1.4"/>')
+                x += w
+        o.append(text(f"{x + 10:.1f}", y + 19, _size(s["fixed"] + s["per_token"] * L), 14.5, 700, a="start"))
+        y += 40
+    if s["note"]:
+        o.append(text(430, y + 14, s["note"], 14, 400, GREY))
+        y += 24
+    return svg(y + 8, o, f"{name}: what is kept between tokens")
+
+
 def _short(n):
     return f"{n / 1e9:.2f}B" if n >= 1e8 else f"{n / 1e6:.1f}M" if n >= 1e6 else f"{n / 1e3:.0f}k"
 
@@ -167,10 +210,16 @@ def figures(key, name, pillar, f):
           <div class="frame ll-diagram">{body}</div>
           <figcaption>{words}</figcaption>
         </figure>'''
-    html = (frame(heads_figure(f, name), "One square per query head, joined to the keys and values it reads.")
-            + frame(bar_figure(f, name), "Weights by part, counted from the matrix shapes."))
-    words = "          <dt>Attention heads</dt>" + "".join(
-        f"<dd>{w}</dd>" for w in [_title(k) for k in f["heads"]] + _words(f))
+    html, words = "", ""
+    if f["heads"]:
+        html += frame(heads_figure(f, name), "One square per query head, joined to the keys and values it reads.")
+        words += "          <dt>Attention heads</dt>" + "".join(
+            f"<dd>{w}</dd>" for w in [_title(k) for k in f["heads"]] + _words(f))
+    if f.get("state"):
+        html += frame(state_figure(f["state"], name), "Memory held for one sequence while text is generated.")
+        words += ("\n" if words else "") + "          <dt>Kept between tokens</dt>" + "".join(
+            f"<dd>{w}</dd>" for w in _state_words(f["state"]))
+    html += frame(bar_figure(f, name), "Weights by part, counted from the matrix shapes.")
     words += f"\n          <dt>Where the weights are{f.get('scope', '')}</dt>" + "".join(
         f"<dd>{label}: {_short(n)}, {_share(n, f['total'])}</dd>" for label, n, _ in f["parts"])
     return html, words

@@ -17,6 +17,7 @@
   <url><loc>https://chrisshakkour.github.io/llms/dream-coder-7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/e2d2-owt.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/exaone-4-32b.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/falcon-mamba-7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/fast-dllm-v2-7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/gemma-3-12b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/gemma-4-26b.html</loc></url>
@@ -24,6 +25,8 @@
   <url><loc>https://chrisshakkour.github.io/llms/glm-4-9b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/gpt-oss-120b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/gpt-oss-20b.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/granite-4-h-tiny.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/jamba-1-5-mini.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/lavida-llada.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/ling-mini-2.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/llada-1-5.html</loc></url>
@@ -40,6 +43,7 @@
   <url><loc>https://chrisshakkour.github.io/llms/mistral-7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/mixtral-8x7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/mmada-8b.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/nemotron-h-8b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/olmo-3-7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/phi-4-14b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/qwen2-5-72b.html</loc></url>
@@ -49,6 +53,7 @@
   <url><loc>https://chrisshakkour.github.io/llms/qwen3-8b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/qwen3-coder-30b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/rnd1-base.html</loc></url>
+  <url><loc>https://chrisshakkour.github.io/llms/rwkv-7-7b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/sdar-30b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/sdar-8b.html</loc></url>
   <url><loc>https://chrisshakkour.github.io/llms/sedd-medium.html</loc></url>

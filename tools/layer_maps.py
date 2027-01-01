@@ -11,16 +11,44 @@ def text(x, y, s, size=15, w=400, fill=NAVY, a="middle", extra=""):
     return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{w}" fill="{fill}" text-anchor="{a}"{extra}>{s}</text>'
 
 
-def square(x, y, side, colours, r=5):
+def square(x, y, side, colours, r=5, shade=1):
+    faded = f' fill-opacity="{shade:.2f}"' if shade < 1 else ""
     return (f'<rect x="{x}" y="{y}" width="{side}" height="{side}" rx="{r}" fill="{colours[0]}" stroke="{colours[1]}" '
-            f'stroke-width="1.4"/>')
+            f'stroke-width="1.4"{faded}/>')
 
 
 def svg(height, parts, label):
     return f'<svg class="arch ll-img" viewBox="0 0 860 {height}" role="img" aria-label="{label}">{"".join(parts)}</svg>'
 
 
+def _kinds_map(spec, name):
+    """Like layer_map, for layers of several kinds: spec["kinds"] is [(label, colour)], spec["kind"](i) picks one."""
+    layers, per = spec["layers"], spec["group"]
+    side, step, gap = 30, 32, 18
+    across = min(spec.get("across") or max(1, 870 // (per * step + gap)), (layers + per - 1) // per)
+    x0 = (860 - across * per * step - (across - 1) * gap) // 2
+    o = [text(430, 24, spec["title"], 18, 700)]
+    for i in range(layers):
+        g = i // per
+        x = x0 + (g % across) * (per * step + gap) + (i % per) * step
+        y = 44 + (g // across) * 40
+        o.append(square(x, y, side, BOX[spec["kinds"][spec["kind"](i)][1]]))
+        o.append(text(x + side / 2, y + 20, i + 1, 12.5))
+    y = 44 + ((layers - 1) // per // across + 1) * 40 + 22
+    for k, (label, colour) in enumerate(spec["kinds"]):
+        count = sum(1 for i in range(layers) if spec["kind"](i) == k)
+        o.append(square(270, y - 15, 20, BOX[colour]))
+        o.append(text(300, y, f"{count} {label}", 15, a="start"))
+        y += 28
+    for line in spec.get("notes", []):
+        o.append(text(430, y + 6, line, 14.5, 400, GREY))
+        y += 22
+    return svg(y, o, f"{name}: which layers differ")
+
+
 def layer_map(spec, name):
+    if "kinds" in spec:
+        return _kinds_map(spec, name)
     layers, group, other = spec["layers"], spec["group"], spec["other"]
     side, step, gap = 30, 32, 18
     across = max(1, 870 // (group * step + gap))
@@ -56,7 +84,8 @@ def mask_grids(spec, name):
         o.append(text(x0 + 6 * cell, 24, title, 18, 700))
         for r in range(12):
             for c in range(12):
-                o.append(square(x0 + c * cell, 46 + r * cell, cell - 3, ODD if sees(r, c) else OFF, 4))
+                seen = sees(r, c)
+                o.append(square(x0 + c * cell, 46 + r * cell, cell - 3, ODD if seen else OFF, 4, float(seen) if seen else 1))
         for e in edges:
             for d in (f"M{x0 + e * cell - 1.5},42 L{x0 + e * cell - 1.5},{46 + 12 * cell}",
                       f"M{x0 - 4},{46 + e * cell - 1.5} L{x0 + 12 * cell},{46 + e * cell - 1.5}"):
@@ -168,6 +197,46 @@ MAPS["llama-4-scout"] = (
          local=lambda r, c: r // 4 == c // 4 and c <= r),
     "Both kinds of layer are causal. A chunked layer starts afresh at each boundary, so it is not a sliding window.")
 
+
+
+def fading(r, c):
+    """Reached through a state: every earlier token, less and less. The rate drawn is only an illustration."""
+    return max(0.2, 0.82 ** (r - c)) if c <= r else False
+
+
+def _hybrid_grids():
+    return dict(local_title="Mamba layer", global_title="Attention layer", full=causal, window="fading: through a fixed-size state",
+                local=fading, reach="every earlier token, directly")
+
+
+def _state_grid(title):
+    return dict(title=title, sees=fading, under="every earlier token, through the state")
+
+
+SHADE = "The shading is an illustration: how much an earlier token still counts depends on the input."
+MAPS["falcon-mamba-7b"] = (dict(title="The 64 layers, first to last", layers=64, group=8, across=2, kind=lambda i: 0,
+                                kinds=[("Mamba layers", "lin")]), _state_grid("Every layer: Mamba"), SHADE)
+MAPS["rwkv-7-7b"] = (dict(title="The 32 layers, first to last", layers=32, group=8, across=2, kind=lambda i: 0,
+                          kinds=[("layers, each time-mix then channel-mix", "lin")]),
+                     _state_grid("Every layer: a matrix state"), SHADE)
+MAPS["nemotron-h-8b"] = (
+    dict(title="The 52 layers, first to last", layers=52, group=11,
+         kind=lambda i: 2 if i in (7, 18, 29, 40) else 0 if i in (0, 2, 4, 6, 9, 11, 13, 15, 17, 20, 22, 24, 26, 28,
+                                                                 31, 33, 35, 37, 39, 42, 44, 46, 48, 50) else 1,
+         kinds=[("Mamba-2 layers", "lin"), ("feed-forward layers", "ff"), ("attention layers", "attn")]),
+    _hybrid_grids(), SHADE)
+MAPS["granite-4-h-tiny"] = (
+    dict(title="The 40 layers, first to last", layers=40, group=10, kind=lambda i: 1 if i % 10 == 5 else 0,
+         kinds=[("Mamba-2 layers", "lin"), ("attention layers", "attn")],
+         notes=["Every layer is followed by its experts."]),
+    _hybrid_grids(), SHADE)
+MAPS["jamba-1-5-mini"] = (
+    dict(title="The 32 layers, first to last", layers=32, group=8, across=2,
+         kind=lambda i: 2 if i % 8 == 4 else 1 if i % 2 else 0,
+         kinds=[("Mamba layers with a dense feed-forward", "lin"), ("Mamba layers with experts", "ff"),
+                ("attention layers with a dense feed-forward", "attn")]),
+    _hybrid_grids(), SHADE)
+
 MAPS["e2d2-owt"] = (dict(title="The 12 layers: encoder, then decoder", layers=12, group=10, other=lambda i: i >= 10,
                          base="encoder layers, run once per block", odd="decoder layers, run at every step"), None, None)
 MAPS["mistral-7b"] = MAPS["starcoder2-15b"] = (None, dict(
@@ -219,6 +288,10 @@ def figures(key, name, pillar, model):
     html = frame(layer_map(spec, name), "One square per layer, in the order a token passes through them.")
     if masks:
         html += frame(mask_grids(masks, name), caption)
+    if "kinds" in spec:
+        words = [f"{label}: layers " + ", ".join(str(i + 1) for i in range(spec["layers"]) if spec["kind"](i) == k)
+                 for k, (label, _) in enumerate(spec["kinds"])] + spec.get("notes", [])
+        return html, f'          <dt>{spec["title"]}</dt>' + "".join(f"<dd>{w}</dd>" for w in words)
     odd = ", ".join(str(i + 1) for i in range(spec["layers"]) if spec["other"](i))
     words = ([f'{spec["odd"]}: layer{"s" if "," in odd else ""} {odd}', f'all other layers: {spec["base"]}'] if odd else
              [f'{spec["layers"]} {spec["base"]}']) + spec.get("notes", [])
