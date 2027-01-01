@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/css/styles.css">
-  <link rel="stylesheet" href="../assets/css/llms.css?v=0e450d12">
+  <link rel="stylesheet" href="../assets/css/llms.css?v=54378299">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -89,6 +89,24 @@
           <dt>Attention heads</dt><dd>28 query heads, 4 key and value heads</dd><dd>Each key and value head serves 7 query heads.</dd><dd>Keys and values for 1,000 tokens, BF16: 55 MiB; with 28 key and value heads, 383 MiB.</dd><dd>With no causal mask, they are rebuilt at every denoising step.</dd>
           <dt>Where the weights are</dt><dd>Embedding: 0.54B, 7.2%</dd><dd>Attention: 0.82B, 10.8%</dd><dd>Feed-forward: 5.70B, 74.9%</dd><dd>Output head: 0.54B, 7.2%</dd><dd>Norms: 204k, under 0.1%</dd>
         </dl>
+      </section>
+
+      <section class="section" aria-labelledby="s-cmp">
+        <h2 id="s-cmp">Compared with Qwen2.5-Coder-7B</h2>
+        <div class="ll-scroll">
+        <table class="ll-compare">
+          <thead><tr><td></td><th scope="col"><a href="qwen2-5-coder-7b.html">Qwen2.5-Coder-7B</a><span>autoregressive</span></th><th scope="col">Dream-Coder-7B<span>diffusion</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Generates</th><td>One new token per pass</td><td>Masks filled over denoising steps</td></tr>
+            <tr><th scope="row">A token attends to</th><td>Itself and earlier tokens</td><td>Every token, both ways</td></tr>
+            <tr><th scope="row">Each row predicts</th><td>The next token</td><td>The next token, as in the base</td></tr>
+            <tr><th scope="row">Keys and values</th><td>Cached, and added to</td><td>Rebuilt at every step</td></tr>
+            <tr><th scope="row">Mask token</th><td>none</td><td>ID 151,666</td></tr>
+            <tr><th scope="row">Released</th><td>September 2024</td><td>July 2025</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="ll-same"><strong>Same in both:</strong> parameters 7,615,616,512 &middot; layers 28 &middot; hidden size 3,584 &middot; vocabulary 152,064 &middot; query heads 28 &middot; key and value heads 4 &middot; head width 128 &middot; feed-forward width 18,944 &middot; position encoding RoPE, &theta; = 1,000,000 &middot; projection biases on the Q, K and V projections.</p>
       </section>
 
       <section class="section" aria-labelledby="s-features">

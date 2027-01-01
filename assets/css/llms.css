@@ -85,6 +85,12 @@ figure .frame svg.ll-img { display: block; width: 100%; max-width: 760px; min-wi
 .ll-params caption { text-align: left; padding-bottom: 6px; }
 .ll-params th, .ll-params td { white-space: normal; vertical-align: top; }
 .ll-params th { width: 46%; font-weight: 400; color: var(--ink-3); }
+.ll-compare { width: 100%; margin: 0 0 12px; font-size: .88rem; }
+.ll-compare th, .ll-compare td { white-space: normal; vertical-align: top; text-align: left; }
+.ll-compare thead th span { display: block; font-weight: 400; color: var(--ink-3); }
+.ll-compare tbody th { width: 24%; font-weight: 400; color: var(--ink-3); }
+.ll-compare tbody td { width: 38%; }
+.ll-same { font-size: .88rem; }
 
 @media (max-width: 760px) {
   .ll-pillars { grid-template-columns: 1fr; }

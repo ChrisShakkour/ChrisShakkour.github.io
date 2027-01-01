@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/css/styles.css">
-  <link rel="stylesheet" href="../assets/css/llms.css?v=0e450d12">
+  <link rel="stylesheet" href="../assets/css/llms.css?v=54378299">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -99,6 +99,24 @@
           <dt>Attention heads</dt><dd>25 sliding layers: 16 query heads, 8 key and value heads</dd><dd>5 full layers: 16 query heads, 2 key and value heads</dd><dd>Keys and values for 1,000 tokens, BF16: 215 MiB.</dd>
           <dt>Where the weights are, without the image encoder</dt><dd>Embedding, shared with output: 0.74B, 2.9%</dd><dd>Attention: 1.11B, 4.4%</dd><dd>Experts, router and shared: 23.38B, 92.6%</dd><dd>Norms: 594k, under 0.1%</dd><dd>Self-conditioning: 17.8M, under 0.1%</dd>
         </dl>
+      </section>
+
+      <section class="section" aria-labelledby="s-cmp">
+        <h2 id="s-cmp">Compared with Gemma 4 26B-A4B</h2>
+        <div class="ll-scroll">
+        <table class="ll-compare">
+          <thead><tr><td></td><th scope="col"><a href="gemma-4-26b.html">Gemma 4 26B-A4B</a><span>autoregressive</span></th><th scope="col">DiffusionGemma 26B-A4B<span>diffusion</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Generates</th><td>One new token per pass</td><td>A canvas of 256 random tokens, refined</td></tr>
+            <tr><th scope="row">A token attends to</th><td>Itself and earlier tokens</td><td>Prompt: as in the base. Canvas: prompt and whole canvas</td></tr>
+            <tr><th scope="row">Each row predicts</th><td>The next token</td><td>Its own token</td></tr>
+            <tr><th scope="row">Keys and values</th><td>Cached, and added to</td><td>Prompt cached, canvas rebuilt</td></tr>
+            <tr><th scope="row">Parameters</th><td>25,805,936,206</td><td>25,823,781,228</td></tr>
+            <tr><th scope="row">Released</th><td>April 2026</td><td>June 2026</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="ll-same"><strong>Same in both:</strong> layers 30: 25 sliding and 5 full &middot; hidden size 2,816 &middot; vocabulary 262,144 &middot; query heads 16 &middot; key and value heads 8 in sliding layers, 2 in full &middot; experts per layer 128 &middot; experts per token 8 &middot; expert width 704 &middot; projection biases none. Both totals include the image encoder. The extra 17.8M is the self-conditioning network.</p>
       </section>
 
       <section class="section" aria-labelledby="s-features">

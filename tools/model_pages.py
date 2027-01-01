@@ -12,6 +12,7 @@ from diffusion_models import SPECS as DIFFUSION
 from block_models import SPECS as BLOCK
 from layer_maps import figures as layer_figures
 import head_figures
+import compare
 from dense_models import SPECS as DENSE
 from moe_models import SPECS as MOE
 from ssm_models import SPECS as SSM
@@ -203,7 +204,7 @@ def write_page(key):
 {sizes}
         </dl>
       </section>
-
+{compare.section(key, m["name"], PAGE)}
       <section class="section" aria-labelledby="s-features">
         <h2 id="s-features">Features</h2>
         <ol class="ll-features">

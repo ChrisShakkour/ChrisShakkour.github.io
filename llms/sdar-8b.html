@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/css/styles.css">
-  <link rel="stylesheet" href="../assets/css/llms.css?v=0e450d12">
+  <link rel="stylesheet" href="../assets/css/llms.css?v=54378299">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -92,6 +92,25 @@
           <dt>Attention heads</dt><dd>32 query heads, 8 key and value heads</dd><dd>Each key and value head serves 4 query heads.</dd><dd>Keys and values for 1,000 tokens, BF16: 141 MiB; with 32 key and value heads, 562 MiB.</dd>
           <dt>Where the weights are</dt><dd>Embedding: 0.62B, 7.6%</dd><dd>Attention: 1.51B, 18.4%</dd><dd>Feed-forward: 5.44B, 66.4%</dd><dd>Output head: 0.62B, 7.6%</dd><dd>Norms: 299k, under 0.1%</dd>
         </dl>
+      </section>
+
+      <section class="section" aria-labelledby="s-cmp">
+        <h2 id="s-cmp">Compared with Qwen3-8B</h2>
+        <div class="ll-scroll">
+        <table class="ll-compare">
+          <thead><tr><td></td><th scope="col"><a href="qwen3-8b.html">Qwen3-8B</a><span>autoregressive</span></th><th scope="col">SDAR-8B<span>diffusion</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Generates</th><td>One new token per pass</td><td>Blocks of 4, filled from masks</td></tr>
+            <tr><th scope="row">A token attends to</th><td>Itself and earlier tokens</td><td>Its whole block and every earlier one</td></tr>
+            <tr><th scope="row">Each row predicts</th><td>The next token</td><td>Its own token</td></tr>
+            <tr><th scope="row">Keys and values</th><td>Cached, and added to</td><td>Cached for finished blocks</td></tr>
+            <tr><th scope="row">Context in config</th><td>40,960</td><td>32,768</td></tr>
+            <tr><th scope="row">Mask token</th><td>none</td><td>ID 151,669</td></tr>
+            <tr><th scope="row">Released</th><td>April 2025</td><td>August 2025</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="ll-same"><strong>Same in both:</strong> parameters 8,190,735,360 &middot; layers 36 &middot; hidden size 4,096 &middot; vocabulary 151,936 &middot; query heads 32 &middot; key and value heads 8 &middot; head width 128 &middot; feed-forward width 12,288 &middot; position encoding RoPE, &theta; = 1,000,000 &middot; projection biases none.</p>
       </section>
 
       <section class="section" aria-labelledby="s-features">

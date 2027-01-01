@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/css/styles.css">
-  <link rel="stylesheet" href="../assets/css/llms.css?v=0e450d12">
+  <link rel="stylesheet" href="../assets/css/llms.css?v=54378299">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -89,6 +89,25 @@
           <dt>Attention heads</dt><dd>32 query heads, 32 key and value heads</dd><dd>Every query head has its own key and value head.</dd><dd>Keys and values for 1,000 tokens, BF16: 500 MiB.</dd><dd>With no causal mask, they are rebuilt at every denoising step.</dd>
           <dt>Where the weights are</dt><dd>Embedding: 0.13B, 1.9%</dd><dd>Attention: 2.15B, 31.9%</dd><dd>Feed-forward: 4.33B, 64.2%</dd><dd>Output head: 0.13B, 1.9%</dd><dd>Norms: 266k, under 0.1%</dd>
         </dl>
+      </section>
+
+      <section class="section" aria-labelledby="s-cmp">
+        <h2 id="s-cmp">Compared with Llama-2-7B</h2>
+        <div class="ll-scroll">
+        <table class="ll-compare">
+          <thead><tr><td></td><th scope="col">Llama-2-7B<span>autoregressive</span></th><th scope="col">DiffuLLaMA-7B<span>diffusion</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Generates</th><td>One new token per pass</td><td>Masks filled over 64 denoising steps</td></tr>
+            <tr><th scope="row">A token attends to</th><td>Itself and earlier tokens</td><td>Every token, both ways</td></tr>
+            <tr><th scope="row">Each row predicts</th><td>The next token</td><td>The next token, as in the base</td></tr>
+            <tr><th scope="row">Keys and values</th><td>Cached, and added to</td><td>Rebuilt at every step</td></tr>
+            <tr><th scope="row">Mask token</th><td>none</td><td>ID 811</td></tr>
+            <tr><th scope="row">Released</th><td>July 2023</td><td>October 2024</td></tr>
+            <tr><th scope="row">License</th><td>Llama 2 Community License</td><td>Apache 2.0 on the model card; built on Llama 2</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="ll-same"><strong>Same in both:</strong> parameters 6,738,415,616 &middot; layers 32 &middot; hidden size 4,096 &middot; vocabulary 32,000 &middot; query heads 32 &middot; key and value heads 32 &middot; head width 128 &middot; feed-forward width 11,008 &middot; position encoding RoPE, &theta; = 10,000 &middot; projection biases none.</p>
       </section>
 
       <section class="section" aria-labelledby="s-features">
